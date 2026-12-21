@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useMemo, useRef } from 'react'
+import { memo, useState, useEffect, useMemo, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -43,6 +43,131 @@ const MIN_PROFIT_MARGIN = 0.10
 const inputClass =
   'w-full rounded-lg border border-zinc-200 bg-white px-3 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-400/25 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-zinc-500 dark:focus:ring-zinc-500/20'
 
+const copFormatter = new Intl.NumberFormat('es-CO', {
+  style: 'currency',
+  currency: 'COP',
+  minimumFractionDigits: 0
+})
+
+const formatCurrency = (amount: number) => copFormatter.format(amount)
+
+const formatNumber = (value: number): string => {
+  if (!value && value !== 0) return ''
+  return value.toLocaleString('es-CO', { minimumFractionDigits: 0, maximumFractionDigits: 0 })
+}
+
+const parseNumber = (value: string): number => {
+  // Remover puntos y espacios, luego parsear
+  const cleaned = value.replace(/[^\d]/g, '')
+  return cleaned === '' ? 0 : parseFloat(cleaned) || 0
+}
+
+type SaleLineActions = {
+  updatePrice: (itemId: string, newPrice: number) => void
+  priceBlur: (itemId: string) => void
+  updateQuantity: (itemId: string, newQuantity: number) => void
+  quantityInputChange: (itemId: string, value: string) => void
+  removeProduct: (itemId: string) => void
+}
+
+/** Memoizada: al cambiar una línea o escribir en el buscador no se repintan las demás. */
+const SaleLineRow = memo(function SaleLineRow({
+  item,
+  product,
+  actions,
+}: {
+  item: SaleItem
+  product: Product | undefined
+  actions: SaleLineActions
+}) {
+  const warehouseStock = product?.stock?.warehouse || 0
+  const localStock = product?.stock?.store || 0
+  const reference = item.productReferenceCode || product?.reference || 'N/A'
+  
+  return (
+    <div
+      className="rounded-lg border border-zinc-200/90 bg-zinc-50/80 p-4 dark:border-zinc-700 dark:bg-zinc-950/40"
+    >
+      <div className="mb-3 flex items-start justify-between">
+        <div className="min-w-0 flex-1">
+          <h4 className="mb-1 text-base font-semibold text-zinc-900 dark:text-zinc-50">
+            {item.productName}
+          </h4>
+          <div className="mb-2 text-sm text-zinc-500 dark:text-zinc-400">
+            Ref: {reference} · Bodega: {warehouseStock} · Local: {localStock}
+          </div>
+          <div className="flex items-center gap-2">
+            <label className="text-sm font-medium text-zinc-600 dark:text-zinc-400">Precio</label>
+            <input
+              type="text"
+              inputMode="numeric"
+              value={formatNumber(item.unitPrice)}
+              onChange={(e) => {
+                const numericValue = parseNumber(e.target.value)
+                if (numericValue >= 0) {
+                  actions.updatePrice(item.id, numericValue)
+                }
+              }}
+              onBlur={() => actions.priceBlur(item.id)}
+              className="h-8 w-32 rounded-md border border-zinc-200 bg-white px-2 text-sm text-zinc-900 focus:border-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-400/25 dark:border-zinc-600 dark:bg-zinc-900 dark:text-zinc-100"
+              min={product?.cost || 0}
+              step="100"
+              placeholder="0"
+            />
+          </div>
+        </div>
+        <div className="ml-3 text-right">
+          <div className="text-lg font-bold tabular-nums text-zinc-900 dark:text-zinc-50">
+            {formatCurrency(item.total)}
+          </div>
+          <div className="text-sm text-zinc-500 dark:text-zinc-400">Subtotal línea</div>
+        </div>
+      </div>
+      
+      <div className="flex items-center justify-between border-t border-zinc-200 pt-2 dark:border-zinc-700">
+        <div className="flex items-center gap-2">
+          <span className="text-sm font-medium text-zinc-600 dark:text-zinc-400">Cantidad</span>
+          <div className="flex items-center gap-1">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => actions.updateQuantity(item.id, item.quantity - 1)}
+              className="h-8 w-8 p-0"
+            >
+              <Minus className="h-4 w-4" />
+            </Button>
+            <input
+              type="text"
+              value={item.quantity}
+              onChange={(e) => actions.quantityInputChange(item.id, e.target.value)}
+              className="h-8 w-16 rounded-md border border-zinc-200 bg-white text-center text-base font-semibold text-zinc-900 focus:border-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-400/25 dark:border-zinc-600 dark:bg-zinc-900 dark:text-zinc-100"
+              min="1"
+            />
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => actions.updateQuantity(item.id, item.quantity + 1)}
+              className="h-8 w-8 p-0"
+            >
+              <Plus className="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+        
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={() => actions.removeProduct(item.id)}
+          className="h-8 px-3 text-sm text-red-600 hover:bg-red-50 hover:text-red-700 dark:text-red-400 dark:hover:bg-red-950/50"
+        >
+          <X className="mr-1 h-4 w-4" />
+          Quitar
+        </Button>
+      </div>
+    </div>
+  )
+})
+
 export default function NewSalePage() {
   const router = useRouter()
   const { clients, getAllClients } = useClients()
@@ -70,6 +195,7 @@ export default function NewSalePage() {
   const [isSearchingProducts, setIsSearchingProducts] = useState(false)
   const [isCreating, setIsCreating] = useState(false)
   const productRefs = useRef<(HTMLDivElement | null)[]>([])
+  const productSearchRef = useRef<HTMLDivElement>(null)
   const lastSearchTermRef = useRef<string>('')
   const hasAppliedDefaultClient = useRef(false)
   // Cache de productos agregados a la venta para mantener su información de stock
@@ -297,6 +423,18 @@ export default function NewSalePage() {
     return posBestsellerProducts
   }, [productSearch, filteredProducts, posBestsellerProducts])
 
+  // Cerrar la lista de productos al hacer clic fuera del buscador
+  useEffect(() => {
+    if (!showProductDropdown) return
+    const onDocMouseDown = (event: MouseEvent) => {
+      if (!productSearchRef.current?.contains(event.target as Node)) {
+        setShowProductDropdown(false)
+      }
+    }
+    document.addEventListener('mousedown', onDocMouseDown)
+    return () => document.removeEventListener('mousedown', onDocMouseDown)
+  }, [showProductDropdown])
+
   // Limpiar referencias cuando cambian los productos visibles
   useEffect(() => {
     productRefs.current = []
@@ -334,10 +472,18 @@ export default function NewSalePage() {
     return 'bg-gray-100 text-gray-800 border-gray-300 dark:bg-neutral-950/30 dark:text-gray-300 dark:border-neutral-600'
   }
 
+  const closeProductSearch = () => {
+    setProductSearch('')
+    setShowProductDropdown(false)
+    setHighlightedProductIndex(-1)
+  }
+
   const handleAddProduct = (product: Product) => {
     const existingItem = selectedProducts.find(item => item.productId === product.id)
     if (existingItem) {
       handleUpdateQuantity(existingItem.id, existingItem.quantity + 1)
+      // En modo POS no hay lista desplegable: se conserva la rejilla para seguir tocando
+      if (!posMode) closeProductSearch()
       return
     }
 
@@ -370,9 +516,7 @@ export default function NewSalePage() {
     }
 
     setSelectedProducts([...selectedProducts, newItem])
-    setProductSearch('')
-    setShowProductDropdown(false)
-    setHighlightedProductIndex(-1)
+    closeProductSearch()
   }
 
   const handleRemoveProduct = (itemId: string) => {
@@ -431,17 +575,6 @@ export default function NewSalePage() {
   const handleQuantityInputChange = (itemId: string, value: string) => {
     const numValue = parseInt(value) || 0
     handleUpdateQuantity(itemId, numValue)
-  }
-
-  const formatNumber = (value: number): string => {
-    if (!value && value !== 0) return ''
-    return value.toLocaleString('es-CO', { minimumFractionDigits: 0, maximumFractionDigits: 0 })
-  }
-
-  const parseNumber = (value: string): number => {
-    // Remover puntos y espacios, luego parsear
-    const cleaned = value.replace(/[^\d]/g, '')
-    return cleaned === '' ? 0 : parseFloat(cleaned) || 0
   }
 
   const handleUpdatePrice = (itemId: string, newPrice: number) => {
@@ -574,14 +707,6 @@ export default function NewSalePage() {
       warranty: 'Garantía'
     }
     return labels[type] || type
-  }
-
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('es-CO', {
-      style: 'currency',
-      currency: 'COP',
-      minimumFractionDigits: 0
-    }).format(amount)
   }
 
   const moveHighlightedProduct = (direction: 1 | -1) => {
@@ -752,6 +877,25 @@ export default function NewSalePage() {
     !!paymentMethod &&
     !validProducts.some((item) => !item.unitPrice || item.unitPrice <= 0)
 
+  // Acciones estables para SaleLineRow; la ref siempre apunta a los handlers del último render.
+  // Estos hooks deben ir antes del return de modo POS.
+  const currentLineActions: SaleLineActions = {
+    updatePrice: handleUpdatePrice,
+    priceBlur: handlePriceBlur,
+    updateQuantity: handleUpdateQuantity,
+    quantityInputChange: handleQuantityInputChange,
+    removeProduct: handleRemoveProduct,
+  }
+  const lineActionsRef = useRef(currentLineActions)
+  lineActionsRef.current = currentLineActions
+  const lineActions = useMemo<SaleLineActions>(() => ({
+    updatePrice: (id, price) => lineActionsRef.current.updatePrice(id, price),
+    priceBlur: id => lineActionsRef.current.priceBlur(id),
+    updateQuantity: (id, quantity) => lineActionsRef.current.updateQuantity(id, quantity),
+    quantityInputChange: (id, value) => lineActionsRef.current.quantityInputChange(id, value),
+    removeProduct: id => lineActionsRef.current.removeProduct(id),
+  }), [])
+
   if (posPrefReady && posMode) {
     return (
       <RoleProtectedRoute module="sales" requiredAction="create">
@@ -870,7 +1014,7 @@ export default function NewSalePage() {
                     <label className="mb-2 block text-[11px] font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
                       Buscar producto
                     </label>
-                    <div className="relative">
+                    <div ref={productSearchRef} className="relative">
                       <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
                       <input
                         type="text"
@@ -972,96 +1116,14 @@ export default function NewSalePage() {
                         </Badge>
                       </div>
                       <div className="space-y-3">
-                        {orderedSelectedProducts.map(item => {
-                          const product = findProductById(item.productId)
-                          const warehouseStock = product?.stock?.warehouse || 0
-                          const localStock = product?.stock?.store || 0
-                          const reference = item.productReferenceCode || product?.reference || 'N/A'
-                          
-                          return (
-                            <div
-                              key={item.id}
-                              className="rounded-lg border border-zinc-200/90 bg-zinc-50/80 p-4 dark:border-zinc-700 dark:bg-zinc-950/40"
-                            >
-                              <div className="mb-3 flex items-start justify-between">
-                                <div className="min-w-0 flex-1">
-                                  <h4 className="mb-1 text-base font-semibold text-zinc-900 dark:text-zinc-50">
-                                    {item.productName}
-                                  </h4>
-                                  <div className="mb-2 text-sm text-zinc-500 dark:text-zinc-400">
-                                    Ref: {reference} · Bodega: {warehouseStock} · Local: {localStock}
-                                  </div>
-                                  <div className="flex items-center gap-2">
-                                    <label className="text-sm font-medium text-zinc-600 dark:text-zinc-400">Precio</label>
-                                    <input
-                                      type="text"
-                                      inputMode="numeric"
-                                      value={formatNumber(item.unitPrice)}
-                                      onChange={(e) => {
-                                        const numericValue = parseNumber(e.target.value)
-                                        if (numericValue >= 0) {
-                                          handleUpdatePrice(item.id, numericValue)
-                                        }
-                                      }}
-                                      onBlur={() => handlePriceBlur(item.id)}
-                                      className="h-8 w-32 rounded-md border border-zinc-200 bg-white px-2 text-sm text-zinc-900 focus:border-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-400/25 dark:border-zinc-600 dark:bg-zinc-900 dark:text-zinc-100"
-                                      min={product?.cost || 0}
-                                      step="100"
-                                      placeholder="0"
-                                    />
-                                  </div>
-                                </div>
-                                <div className="ml-3 text-right">
-                                  <div className="text-lg font-bold tabular-nums text-zinc-900 dark:text-zinc-50">
-                                    {formatCurrency(item.total)}
-                                  </div>
-                                  <div className="text-sm text-zinc-500 dark:text-zinc-400">Subtotal línea</div>
-                                </div>
-                              </div>
-                              
-                              <div className="flex items-center justify-between border-t border-zinc-200 pt-2 dark:border-zinc-700">
-                                <div className="flex items-center gap-2">
-                                  <span className="text-sm font-medium text-zinc-600 dark:text-zinc-400">Cantidad</span>
-                                  <div className="flex items-center gap-1">
-                                    <Button
-                                      size="sm"
-                                      variant="outline"
-                                      onClick={() => handleUpdateQuantity(item.id, item.quantity - 1)}
-                                      className="h-8 w-8 p-0"
-                                    >
-                                      <Minus className="h-4 w-4" />
-                                    </Button>
-                                    <input
-                                      type="text"
-                                      value={item.quantity}
-                                      onChange={(e) => handleQuantityInputChange(item.id, e.target.value)}
-                                      className="h-8 w-16 rounded-md border border-zinc-200 bg-white text-center text-base font-semibold text-zinc-900 focus:border-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-400/25 dark:border-zinc-600 dark:bg-zinc-900 dark:text-zinc-100"
-                                      min="1"
-                                    />
-                                    <Button
-                                      size="sm"
-                                      variant="outline"
-                                      onClick={() => handleUpdateQuantity(item.id, item.quantity + 1)}
-                                      className="h-8 w-8 p-0"
-                                    >
-                                      <Plus className="h-4 w-4" />
-                                    </Button>
-                                  </div>
-                                </div>
-                                
-                                <Button
-                                  size="sm"
-                                  variant="ghost"
-                                  onClick={() => handleRemoveProduct(item.id)}
-                                  className="h-8 px-3 text-sm text-red-600 hover:bg-red-50 hover:text-red-700 dark:text-red-400 dark:hover:bg-red-950/50"
-                                >
-                                  <X className="mr-1 h-4 w-4" />
-                                  Quitar
-                                </Button>
-                              </div>
-                            </div>
-                          )
-                        })}
+                        {orderedSelectedProducts.map(item => (
+                          <SaleLineRow
+                            key={item.id}
+                            item={item}
+                            product={findProductById(item.productId)}
+                            actions={lineActions}
+                          />
+                        ))}
                       </div>
                     </div>
                   )}
