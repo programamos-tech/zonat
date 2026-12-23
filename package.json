@@ -15,6 +15,7 @@
     "report:weekly-send": "node scripts/send-weekly-report-preview.mjs --send"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@dicebear/core": "^9.4.2",
     "@dicebear/open-peeps": "^9.4.2",
     "@hookform/resolvers": "^5.2.2",
