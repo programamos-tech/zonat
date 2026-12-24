@@ -204,33 +204,41 @@ export class CreditsService {
       const storeId = getCurrentUserStoreId()
       const MAIN_STORE_ID = '00000000-0000-0000-0000-000000000001'
 
-      // Obtener todos los créditos
-      let query = supabase
-        .from('credits')
-        .select('*')
+      // Supabase devuelve máximo 1.000 filas por consulta: traer por bloques
+      // para no dejar por fuera créditos antiguos que aún tienen saldo.
+      const PAGE_SIZE = 1000
+      const creditsById = new Map<string, { id: string }>()
 
-      // Filtrar por store_id:
-      // - Si storeId es null o MAIN_STORE_ID, solo mostrar créditos de la tienda principal (store_id = MAIN_STORE_ID o null)
-      // - Si storeId es una microtienda, solo mostrar créditos de esa microtienda
-      if (!storeId || storeId === MAIN_STORE_ID) {
-        // Tienda principal: solo créditos de la tienda principal (store_id = MAIN_STORE_ID o null)
-        query = query.or(`store_id.is.null,store_id.eq.${MAIN_STORE_ID}`)
-      } else {
-        // Microtienda: solo créditos de esa microtienda
-        query = query.eq('store_id', storeId)
+      for (let offset = 0; ; offset += PAGE_SIZE) {
+        let query = supabase
+          .from('credits')
+          .select('*')
+
+        // Filtrar por store_id:
+        // - Si storeId es null o MAIN_STORE_ID, solo mostrar créditos de la tienda principal (store_id = MAIN_STORE_ID o null)
+        // - Si storeId es una microtienda, solo mostrar créditos de esa microtienda
+        if (!storeId || storeId === MAIN_STORE_ID) {
+          query = query.or(`store_id.is.null,store_id.eq.${MAIN_STORE_ID}`)
+        } else {
+          query = query.eq('store_id', storeId)
+        }
+
+        // El id desempata para que el orden entre bloques sea estable
+        const { data, error } = await query
+          .order('created_at', { ascending: false })
+          .order('id', { ascending: false })
+          .range(offset, offset + PAGE_SIZE - 1)
+
+        if (error) throw error
+
+        // Si entra un crédito nuevo entre bloques, una fila puede repetirse: el Map la deja una sola vez
+        for (const row of data || []) creditsById.set(row.id, row)
+
+        if (!data || data.length < PAGE_SIZE) break
       }
 
-      const { data: creditsData, error: creditsError } = await query.order('created_at', { ascending: false })
-
-      if (creditsError) {
-        // Error silencioso en producción
-        throw creditsError
-      }
-
-      if (!creditsData || creditsData.length === 0) {
-
-        return []
-      }
+      const creditsData = Array.from(creditsById.values())
+      if (creditsData.length === 0) return []
 
       return await this.mapCreditsData(creditsData)
     } catch (error) {
