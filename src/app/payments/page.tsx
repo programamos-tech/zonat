@@ -9,6 +9,7 @@ import { RoleProtectedRoute } from '@/components/auth/role-protected-route'
 import { aggregateCreditsDisplayStatus } from '@/lib/credit-status-ui'
 import { Credit, PaymentRecord } from '@/types'
 import { CreditsService } from '@/lib/credits-service'
+import { bogotaDayRangeForInstant } from '@/lib/bogota-day'
 import { useAuth } from '@/contexts/auth-context'
 
 export default function CreditsPage() {
@@ -201,17 +202,16 @@ export default function CreditsPage() {
     }
   }
 
-  // Calcular total de créditos otorgados hoy (dinero en crédito dado hoy)
+  // Total otorgado hoy (día de Colombia). `credits` viene agrupado por cliente:
+  // se suman las facturas creadas hoy, no el historial completo del cliente.
   const todayPaymentsTotal = useMemo(() => {
-    const today = new Date()
-    today.setHours(0, 0, 0, 0)
-    const tomorrow = new Date(today)
-    tomorrow.setDate(tomorrow.getDate() + 1)
+    const { start, endExclusive } = bogotaDayRangeForInstant()
 
     return credits
+      .flatMap(group => group.credits ?? [group])
       .filter(credit => {
         const creditDate = new Date(credit.createdAt)
-        return creditDate >= today && creditDate < tomorrow && 
+        return creditDate >= start && creditDate < endExclusive &&
                credit.status !== 'cancelled'
       })
       .reduce((sum, credit) => sum + (credit.totalAmount || 0), 0)
