@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -24,6 +24,7 @@ import { StoreBadge } from '@/components/ui/store-badge'
 import { UserAvatar } from '@/components/ui/user-avatar'
 import { cn } from '@/lib/utils'
 import { cardShell } from '@/lib/card-shell'
+import { searchCredits } from '@/lib/credit-search'
 import {
   creditStatusBadgeClass,
   creditStatusIconClass,
@@ -122,14 +123,10 @@ export function CreditTable({
     )
     .reduce((sum, credit) => sum + credit.pendingAmount, 0)
 
-  const filteredCredits = credits.filter(credit => {
-    const matchesSearch =
-      credit.clientName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      credit.invoiceNumber.toLowerCase().includes(searchTerm.toLowerCase())
-    const displayStatus = getConsolidatedCreditDisplayStatus(credit)
-    const matchesStatus = filterStatus === 'all' || displayStatus === filterStatus
-    return matchesSearch && matchesStatus
-  })
+  const matchingCredits = useMemo(() => searchCredits(credits, searchTerm), [credits, searchTerm])
+  const filteredCredits = matchingCredits.filter(
+    credit => filterStatus === 'all' || getConsolidatedCreditDisplayStatus(credit) === filterStatus
+  )
 
   const totalPages = Math.ceil(filteredCredits.length / itemsPerPage)
   const startIndex = (currentPage - 1) * itemsPerPage
