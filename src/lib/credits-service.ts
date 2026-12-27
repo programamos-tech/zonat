@@ -4,6 +4,7 @@ import { AuthService } from './auth-service'
 import { getCurrentUserStoreId, canAccessAllStores, getCurrentUser } from './store-helper'
 import { creditMoney, remainingCreditDebt } from './credit-amounts'
 import { bogotaDayRangeForInstant } from './bogota-day'
+import { runPool } from './supabase-pages'
 
 type PaymentRecordRow = {
   id: string
@@ -88,6 +89,10 @@ function mapCreditFromRow(
     updatedAt: credit.updated_at,
   }
 }
+
+/** Solo lo que usa `mapCreditFromRow`: la tabla tiene más del doble de columnas. */
+const CREDIT_COLUMNS =
+  'id, sale_id, client_id, client_name, invoice_number, total_amount, paid_amount, pending_amount, status, due_date, last_payment_amount, last_payment_date, last_payment_user, created_by, created_by_name, store_id, created_at, updated_at'
 
 export class CreditsService {
   // Crear un nuevo crédito (en navegador usa API para evitar fallos por RLS con vendedores)
@@ -197,54 +202,37 @@ export class CreditsService {
     return newCredit
   }
 
-  // Obtener todos los créditos
+  /**
+   * Todos los créditos de la tienda, del más reciente al más antiguo.
+   * `lastPaymentUser` queda con el id del usuario (la lista no lo muestra).
+   */
   static async getAllCredits(): Promise<Credit[]> {
-    try {
-      const user = getCurrentUser()
-      const storeId = getCurrentUserStoreId()
-      const MAIN_STORE_ID = '00000000-0000-0000-0000-000000000001'
+    const storeId = getCurrentUserStoreId()
+    const MAIN_STORE_ID = '00000000-0000-0000-0000-000000000001'
 
-      // Supabase devuelve máximo 1.000 filas por consulta: traer por bloques
-      // para no dejar por fuera créditos antiguos que aún tienen saldo.
-      const PAGE_SIZE = 1000
-      const creditsById = new Map<string, { id: string }>()
-
-      for (let offset = 0; ; offset += PAGE_SIZE) {
-        let query = supabase
-          .from('credits')
-          .select('*')
-
-        // Filtrar por store_id:
-        // - Si storeId es null o MAIN_STORE_ID, solo mostrar créditos de la tienda principal (store_id = MAIN_STORE_ID o null)
-        // - Si storeId es una microtienda, solo mostrar créditos de esa microtienda
-        if (!storeId || storeId === MAIN_STORE_ID) {
-          query = query.or(`store_id.is.null,store_id.eq.${MAIN_STORE_ID}`)
-        } else {
-          query = query.eq('store_id', storeId)
-        }
-
+    // Supabase devuelve máximo 1.000 filas por consulta: se traen por bloques, a la vez,
+    // para no dejar por fuera créditos antiguos que aún tienen saldo.
+    const PAGE_SIZE = 1000
+    const loadPage = async (index: number) => {
+      const query = supabase.from('credits').select(CREDIT_COLUMNS, index === 0 ? { count: 'exact' } : undefined)
+      const { data, error, count } = await (!storeId || storeId === MAIN_STORE_ID
+        ? query.or(`store_id.is.null,store_id.eq.${MAIN_STORE_ID}`)
+        : query.eq('store_id', storeId))
         // El id desempata para que el orden entre bloques sea estable
-        const { data, error } = await query
-          .order('created_at', { ascending: false })
-          .order('id', { ascending: false })
-          .range(offset, offset + PAGE_SIZE - 1)
-
-        if (error) throw error
-
-        // Si entra un crédito nuevo entre bloques, una fila puede repetirse: el Map la deja una sola vez
-        for (const row of data || []) creditsById.set(row.id, row)
-
-        if (!data || data.length < PAGE_SIZE) break
-      }
-
-      const creditsData = Array.from(creditsById.values())
-      if (creditsData.length === 0) return []
-
-      return await this.mapCreditsData(creditsData)
-    } catch (error) {
-      // Error silencioso en producción
-      throw error
+        .order('created_at', { ascending: false })
+        .order('id', { ascending: false })
+        .range(index * PAGE_SIZE, (index + 1) * PAGE_SIZE - 1)
+      if (error) throw error
+      return { rows: data || [], count: count ?? 0 }
     }
+
+    const first = await loadPage(0)
+    const others = Array.from({ length: Math.max(0, Math.ceil(first.count / PAGE_SIZE) - 1) }, (_, i) => i + 1)
+    const rest = await runPool(others, 5, loadPage)
+
+    // Si entra un crédito nuevo entre bloques, una fila puede repetirse: el Map la deja una sola vez
+    const rowsById = new Map([first, ...rest].flatMap((page) => page.rows).map((row) => [row.id, row]))
+    return Array.from(rowsById.values()).map((row) => mapCreditFromRow(row))
   }
 
   // Método optimizado para dashboard con filtrado por fecha
@@ -750,9 +738,9 @@ export class CreditsService {
   }
 
   // Obtener historial de pagos de un crédito
-  static async getPaymentHistory(creditId: string): Promise<PaymentRecord[]> {
-    // Obtener el crédito para buscar en payments
-    const credit = await this.getCreditById(creditId)
+  static async getPaymentHistory(creditOrId: string | Credit): Promise<PaymentRecord[]> {
+    // Si ya se tiene el crédito cargado, no se vuelve a pedir
+    const credit = typeof creditOrId === 'string' ? await this.getCreditById(creditOrId) : creditOrId
     if (!credit) {
       throw new Error('Crédito no encontrado')
     }
@@ -826,7 +814,7 @@ export class CreditsService {
       return []
     }
 
-    return data.map((payment) => mapPaymentRecordFromRow(payment as PaymentRecordRow, creditId))
+    return data.map((payment) => mapPaymentRecordFromRow(payment as PaymentRecordRow, credit.id))
   }
 
   /** Crédito asociado a una venta (por sale_id o número de factura). */
@@ -1148,7 +1136,7 @@ export class CreditsService {
   }
 
   // Método optimizado para obtener resumen de créditos con soporte para grandes volúmenes
-  static async getCreditsSummary(): Promise<{
+  static async getCreditsSummary(options?: { throwOnError?: boolean }): Promise<{
     totalDebt: number,
     pendingCreditsCount: number
   }> {
@@ -1207,6 +1195,7 @@ export class CreditsService {
       return { totalDebt, pendingCreditsCount }
     } catch (error) {
       console.error('Error en getCreditsSummary:', error)
+      if (options?.throwOnError) throw error
       return { totalDebt: 0, pendingCreditsCount: 0 }
     }
   }

@@ -11,16 +11,16 @@ import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 
 const overlayClass =
-  'fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] backdrop-blur-sm xl:left-60'
+  'zonat-modal-scrim fixed inset-0 z-[100] flex items-center justify-center p-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] backdrop-blur-sm xl:left-60'
 
 const shellClass =
   'flex max-h-[min(92dvh,calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-2rem))] w-full max-w-[min(720px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-700 dark:bg-zinc-900'
 
 const inputClass =
-  'h-10 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm text-zinc-900 transition-colors placeholder:text-zinc-400 focus:border-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-400/30 dark:border-zinc-600 dark:bg-zinc-950/50 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-zinc-500 dark:focus:ring-zinc-500/25 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none'
+  'h-11 w-full rounded-xl border bg-white px-3 text-base text-zinc-900 transition-colors placeholder:text-zinc-400 dark:bg-zinc-950/50 dark:text-zinc-100 dark:placeholder:text-zinc-500 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none border-zinc-300 dark:border-zinc-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30'
 
 const textareaClass =
-  'min-h-[80px] w-full resize-none rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 transition-colors placeholder:text-zinc-400 focus:border-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-400/30 dark:border-zinc-600 dark:bg-zinc-950/50 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-zinc-500 dark:focus:ring-zinc-500/25'
+  'min-h-[80px] w-full resize-none rounded-xl border bg-white px-3 py-2.5 text-base text-zinc-900 transition-colors placeholder:text-zinc-400 dark:bg-zinc-950/50 dark:text-zinc-100 dark:placeholder:text-zinc-500 border-zinc-300 dark:border-zinc-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30'
 
 const panelClass =
   'rounded-xl border border-zinc-200/90 bg-zinc-50/80 dark:border-zinc-700 dark:bg-zinc-950/40'
@@ -139,7 +139,7 @@ export function ReceiveTransferModal({ isOpen, onClose, onConfirm, transfer }: R
         <div className="flex shrink-0 items-center justify-between gap-3 border-b border-zinc-200 px-4 py-4 dark:border-zinc-800 md:px-6">
           <h2
             id="receive-transfer-title"
-            className="min-w-0 text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-50"
+            className="text-xl font-semibold min-w-0 tracking-tight text-zinc-900 dark:text-zinc-50"
           >
             Confirmar recepción — {transferTitle}
           </h2>
@@ -148,7 +148,7 @@ export function ReceiveTransferModal({ isOpen, onClose, onConfirm, transfer }: R
             onClick={onClose}
             variant="ghost"
             size="icon"
-            className="h-9 w-9 shrink-0 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+            className="w-9 shrink-0 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
             aria-label="Cerrar"
           >
             <X className="h-4 w-4" strokeWidth={1.5} />
@@ -162,7 +162,7 @@ export function ReceiveTransferModal({ isOpen, onClose, onConfirm, transfer }: R
             <div className={cn(panelClass, 'px-4 py-4')}>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <p className="text-[11px] font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+                  <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400">
                     Total esperado
                   </p>
                   <p className="mt-1 text-xl font-semibold tabular-nums text-zinc-900 dark:text-zinc-50">
@@ -170,7 +170,7 @@ export function ReceiveTransferModal({ isOpen, onClose, onConfirm, transfer }: R
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className="text-[11px] font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+                  <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400">
                     Total a recibir
                   </p>
                   <p
@@ -191,7 +191,7 @@ export function ReceiveTransferModal({ isOpen, onClose, onConfirm, transfer }: R
               {totalReceived < totalExpected && (
                 <div className="mt-4 flex items-start gap-2 border-t border-zinc-200 pt-4 dark:border-zinc-700">
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-500 dark:text-amber-400" strokeWidth={1.5} />
-                  <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
+                  <p className="text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
                     Estás recibiendo menos unidades de las esperadas. Se registrará como{' '}
                     <span className="font-medium text-zinc-800 dark:text-zinc-300">recepción parcial</span>.
                   </p>
@@ -201,7 +201,7 @@ export function ReceiveTransferModal({ isOpen, onClose, onConfirm, transfer }: R
 
             {/* Lista de productos */}
             <div>
-              <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-zinc-900 dark:text-zinc-50">
+              <h3 className="text-base font-semibold mb-3 flex items-center gap-2 text-zinc-900 dark:text-zinc-50">
                 <Package className="h-4 w-4 text-zinc-400 dark:text-zinc-500" strokeWidth={1.5} />
                 Productos a recibir
               </h3>
@@ -224,7 +224,7 @@ export function ReceiveTransferModal({ isOpen, onClose, onConfirm, transfer }: R
                         <div>
                           <h4 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">{item.productName}</h4>
                           {item.productReference && (
-                            <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+                            <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">
                               SKU: {item.productReference}
                             </p>
                           )}
@@ -232,7 +232,7 @@ export function ReceiveTransferModal({ isOpen, onClose, onConfirm, transfer }: R
 
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                           <div>
-                            <p className="text-[11px] font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+                            <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400">
                               Cantidad esperada
                             </p>
                             <p className="mt-1.5 text-sm font-medium tabular-nums text-zinc-800 dark:text-zinc-200">
@@ -241,7 +241,7 @@ export function ReceiveTransferModal({ isOpen, onClose, onConfirm, transfer }: R
                             </p>
                           </div>
                           <div>
-                            <Label htmlFor={`quantity-${index}`} className="text-[11px] font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+                            <Label htmlFor={`quantity-${index}`} className="text-sm font-medium text-zinc-500 dark:text-zinc-400">
                               Cantidad recibida <span className="text-red-500 dark:text-red-400">*</span>
                             </Label>
                             <input
@@ -276,12 +276,12 @@ export function ReceiveTransferModal({ isOpen, onClose, onConfirm, transfer }: R
                               aria-invalid={isOver}
                             />
                             {isPartial && item.quantityReceived >= 0 && (
-                              <p className="mt-1.5 text-xs text-amber-600 dark:text-amber-400">
+                              <p className="mt-1.5 text-sm text-amber-600 dark:text-amber-400">
                                 Faltan {item.expectedQuantity - item.quantityReceived} unidades
                               </p>
                             )}
                             {isOver && (
-                              <p className="mt-1.5 text-xs text-red-600 dark:text-red-400">
+                              <p className="mt-1.5 text-sm text-red-600 dark:text-red-400">
                                 Excede por {item.quantityReceived - item.expectedQuantity} unidades
                               </p>
                             )}
@@ -289,7 +289,7 @@ export function ReceiveTransferModal({ isOpen, onClose, onConfirm, transfer }: R
                         </div>
 
                         <div>
-                          <Label htmlFor={`note-${index}`} className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+                          <Label htmlFor={`note-${index}`} className="text-sm font-medium text-zinc-500 dark:text-zinc-400">
                             Nota (opcional)
                           </Label>
                           <Textarea

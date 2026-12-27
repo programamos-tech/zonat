@@ -5,6 +5,10 @@ import { StoresService } from './stores-service'
 import { ProductsService } from './products-service'
 import { AuthService } from './auth-service'
 import { getCurrentUserStoreId } from './store-helper'
+import { fetchAllPages } from './supabase-pages'
+
+/** Factura de un traslado: lo que muestran las listas. */
+export type TransferSaleRef = Pick<Sale, 'id' | 'invoiceNumber'>
 
 /** Línea que envía el cliente; `both` solo aplica si el origen es la tienda principal (se expande a store/warehouse). */
 export type CreateTransferLineInput = {
@@ -568,104 +572,109 @@ export class StoreStockTransferService {
   // Obtener transferencia por ID con sus items
   static async getTransferById(transferId: string): Promise<StoreStockTransfer | null> {
     try {
-      // Primero obtener la transferencia sin las relaciones para evitar errores
-      const { data: transfer, error: transferError } = await supabaseAdmin
+      const { data: transfer, error } = await supabaseAdmin
         .from('stock_transfers')
         .select('*')
         .eq('id', transferId)
-        .single()
+        .maybeSingle()
 
-      if (transferError) {
-        // Si es el error PGRST116, intentar sin .single()
-        if (transferError.code === 'PGRST116') {
-          const { data: transfers, error: multiError } = await supabaseAdmin
-            .from('stock_transfers')
-            .select('*')
-            .eq('id', transferId)
-            .limit(1)
-          
-          if (multiError || !transfers || transfers.length === 0) {
-            console.error('Error fetching transfer:', multiError || transferError)
-            return null
-          }
-          
-          // Obtener nombres de las tiendas por separado
-          const fromStoreId = transfers[0].from_store_id
-          const toStoreId = transfers[0].to_store_id
-          
-          const [fromStoreResult, toStoreResult] = await Promise.all([
-            supabaseAdmin.from('stores').select('id, name').eq('id', fromStoreId).single(),
-            supabaseAdmin.from('stores').select('id, name').eq('id', toStoreId).single()
-          ])
-          
-          const transferWithStores = {
-            ...transfers[0],
-            from_store: fromStoreResult.data || { id: fromStoreId, name: null },
-            to_store: toStoreResult.data || { id: toStoreId, name: null }
-          }
-          
-          // Obtener items
-          const { data: items } = await supabaseAdmin
-            .from('transfer_items')
-            .select('*')
-            .eq('transfer_id', transferId)
-            .order('created_at', { ascending: true })
-          
-          return this.mapTransfer(transferWithStores, items || [])
-        }
-        
-        console.error('Error fetching transfer:', transferError)
-        return null
-      }
+      if (error) throw error
+      if (!transfer) return null
 
-      if (!transfer) {
-        return null
-      }
-
-      // Obtener nombres de las tiendas por separado si no están en la relación
-      let fromStore = null
-      let toStore = null
-      
-      if (transfer.from_store_id) {
-        const { data: fromStoreData } = await supabaseAdmin
-          .from('stores')
-          .select('id, name')
-          .eq('id', transfer.from_store_id)
-          .single()
-        fromStore = fromStoreData
-      }
-      
-      if (transfer.to_store_id) {
-        const { data: toStoreData } = await supabaseAdmin
-          .from('stores')
-          .select('id, name')
-          .eq('id', transfer.to_store_id)
-          .single()
-        toStore = toStoreData
-      }
-
-      const transferWithStores = {
-        ...transfer,
-        from_store: fromStore || { id: transfer.from_store_id, name: null },
-        to_store: toStore || { id: transfer.to_store_id, name: null }
-      }
-
-      // Obtener items de la transferencia
-      const { data: items, error: itemsError } = await supabaseAdmin
-        .from('transfer_items')
-        .select('*')
-        .eq('transfer_id', transferId)
-        .order('created_at', { ascending: true })
-
-      if (itemsError) {
-        console.error('Error fetching transfer items:', itemsError)
-      }
-
-      return this.mapTransfer(transferWithStores, items || [])
+      const [mapped] = await this.attachStoresAndItems([transfer])
+      return mapped
     } catch (error) {
       console.error('Error in getTransferById:', error)
       return null
     }
+  }
+
+  /** Agrega tiendas y productos a los traslados con dos consultas en total, no varias por traslado. */
+  private static async attachStoresAndItems(transfers: any[]): Promise<StoreStockTransfer[]> {
+    const storeIds = Array.from(new Set(transfers.flatMap((t) => [t.from_store_id, t.to_store_id]).filter(Boolean)))
+    const transferIds = transfers.map((t) => t.id)
+
+    const [stores, items] = await Promise.all([
+      supabaseAdmin.from('stores').select('id, name').in('id', storeIds),
+      fetchAllPages<any>((from, to) =>
+        supabaseAdmin
+          .from('transfer_items')
+          .select('*')
+          .in('transfer_id', transferIds)
+          // Sin desempatar por id: así los productos salen en el mismo orden de la factura
+          .order('created_at', { ascending: true })
+          .range(from, to)
+      ),
+    ])
+    if (stores.error) throw stores.error
+
+    const storeById = new Map((stores.data || []).map((store: any) => [store.id, store]))
+    const itemsByTransfer = new Map<string, any[]>()
+    for (const item of items) {
+      const list = itemsByTransfer.get(item.transfer_id)
+      if (list) list.push(item)
+      else itemsByTransfer.set(item.transfer_id, [item])
+    }
+
+    return transfers.map((transfer) =>
+      this.mapTransfer(
+        {
+          ...transfer,
+          from_store: storeById.get(transfer.from_store_id),
+          to_store: storeById.get(transfer.to_store_id),
+        },
+        itemsByTransfer.get(transfer.id)
+      )
+    )
+  }
+
+  /**
+   * Factura de cada traslado, para las listas. El traslado y su factura se crean juntos, así que es la
+   * factura más cercana en hora que la tienda de origen le hizo a la tienda de destino.
+   */
+  static async getTransferSales(transfers: StoreStockTransfer[]): Promise<Map<string, TransferSaleRef>> {
+    const result = new Map<string, TransferSaleRef>()
+    if (transfers.length === 0) return result
+
+    const MAIN_STORE_ID = '00000000-0000-0000-0000-000000000001'
+    const MAX_GAP_MS = 2 * 60 * 60 * 1000
+
+    // Ficha de cliente de cada tienda destino
+    const { data: clients, error } = await supabaseAdmin
+      .from('clients')
+      .select('id, store_id')
+      .ilike('document', 'STORE-%')
+      .in('store_id', Array.from(new Set(transfers.map((t) => t.toStoreId))))
+    if (error) throw error
+    if (!clients || clients.length === 0) return result
+    const storeByClient = new Map<string, string>(clients.map((c: any) => [c.id, c.store_id]))
+
+    const times = transfers.map((t) => new Date(t.createdAt).getTime())
+    const sales = await fetchAllPages<any>((from, to) =>
+      supabaseAdmin
+        .from('sales')
+        .select('id, invoice_number, client_id, store_id, created_at')
+        .in('client_id', Array.from(storeByClient.keys()))
+        .gte('created_at', new Date(Math.min(...times) - MAX_GAP_MS).toISOString())
+        .lte('created_at', new Date(Math.max(...times) + MAX_GAP_MS).toISOString())
+        .order('created_at')
+        .order('id')
+        .range(from, to)
+    )
+
+    for (const transfer of transfers) {
+      const createdAt = new Date(transfer.createdAt).getTime()
+      let bestGap = MAX_GAP_MS
+      for (const sale of sales) {
+        if (storeByClient.get(sale.client_id) !== transfer.toStoreId) continue
+        if ((sale.store_id || MAIN_STORE_ID) !== (transfer.fromStoreId || MAIN_STORE_ID)) continue
+        const gap = Math.abs(new Date(sale.created_at).getTime() - createdAt)
+        if (gap > bestGap) continue
+        bestGap = gap
+        result.set(transfer.id, { id: sale.id, invoiceNumber: sale.invoice_number })
+      }
+    }
+    return result
   }
 
   // Obtener transferencias pendientes de recepción para una tienda (con paginación)
@@ -685,13 +694,6 @@ export class StoreStockTransferService {
         countQuery = countQuery.eq('to_store_id', storeId)
       }
       
-      const { count, error: countError } = await countQuery
-      
-      if (countError) {
-        console.error('Error counting pending transfers:', countError)
-        return { transfers: [], total: 0, hasMore: false }
-      }
-      
       // Obtener transferencias paginadas
       let query = supabaseAdmin
         .from('stock_transfers')
@@ -706,7 +708,12 @@ export class StoreStockTransferService {
         query = query.eq('to_store_id', storeId)
       }
       
-      const { data: transfers, error } = await query
+      const [{ count, error: countError }, { data: transfers, error }] = await Promise.all([countQuery, query])
+
+      if (countError) {
+        console.error('Error counting pending transfers:', countError)
+        return { transfers: [], total: 0, hasMore: false }
+      }
 
       if (error) {
         console.error('Error fetching pending transfers:', error)
@@ -717,31 +724,7 @@ export class StoreStockTransferService {
         return { transfers: [], total: count || 0, hasMore: false }
       }
 
-      // Obtener nombres de tiendas y items para cada transferencia
-      const transfersWithItems = await Promise.all(
-        transfers.map(async (transfer: any) => {
-          // Obtener nombres de las tiendas por separado
-          const [fromStoreResult, toStoreResult] = await Promise.all([
-            supabaseAdmin.from('stores').select('id, name').eq('id', transfer.from_store_id).single(),
-            supabaseAdmin.from('stores').select('id, name').eq('id', transfer.to_store_id).single()
-          ])
-
-          const transferWithStores = {
-            ...transfer,
-            from_store: fromStoreResult.data || { id: transfer.from_store_id, name: null },
-            to_store: toStoreResult.data || { id: transfer.to_store_id, name: null }
-          }
-
-          // Obtener items de la transferencia
-          const { data: items } = await supabaseAdmin
-            .from('transfer_items')
-            .select('*')
-            .eq('transfer_id', transfer.id)
-            .order('created_at', { ascending: true })
-
-          return this.mapTransfer(transferWithStores, items || [])
-        })
-      )
+      const transfersWithItems = await this.attachStoresAndItems(transfers)
 
       const total = count || 0
       const hasMore = offset + transfers.length < total
@@ -832,13 +815,6 @@ export class StoreStockTransferService {
         countQuery = countQuery.eq('to_store_id', storeId)
       }
       
-      const { count, error: countError } = await countQuery
-      
-      if (countError) {
-        console.error('Error counting received transfers:', countError)
-        return { transfers: [], total: 0, hasMore: false }
-      }
-      
       // Obtener transferencias paginadas
       let query = supabaseAdmin
         .from('stock_transfers')
@@ -853,7 +829,12 @@ export class StoreStockTransferService {
         query = query.eq('to_store_id', storeId)
       }
       
-      const { data: transfers, error } = await query
+      const [{ count, error: countError }, { data: transfers, error }] = await Promise.all([countQuery, query])
+
+      if (countError) {
+        console.error('Error counting received transfers:', countError)
+        return { transfers: [], total: 0, hasMore: false }
+      }
 
       if (error) {
         console.error('Error fetching received transfers:', error)
@@ -864,31 +845,7 @@ export class StoreStockTransferService {
         return { transfers: [], total: count || 0, hasMore: false }
       }
 
-      // Obtener nombres de tiendas y items para cada transferencia
-      const transfersWithItems = await Promise.all(
-        transfers.map(async (transfer: any) => {
-          // Obtener nombres de las tiendas por separado
-          const [fromStoreResult, toStoreResult] = await Promise.all([
-            supabaseAdmin.from('stores').select('id, name').eq('id', transfer.from_store_id).single(),
-            supabaseAdmin.from('stores').select('id, name').eq('id', transfer.to_store_id).single()
-          ])
-
-          const transferWithStores = {
-            ...transfer,
-            from_store: fromStoreResult.data || { id: transfer.from_store_id, name: null },
-            to_store: toStoreResult.data || { id: transfer.to_store_id, name: null }
-          }
-
-          // Obtener items de la transferencia
-          const { data: items } = await supabaseAdmin
-            .from('transfer_items')
-            .select('*')
-            .eq('transfer_id', transfer.id)
-            .order('created_at', { ascending: true })
-
-          return this.mapTransfer(transferWithStores, items || [])
-        })
-      )
+      const transfersWithItems = await this.attachStoresAndItems(transfers)
 
       const total = count || 0
       const hasMore = offset + transfers.length < total
@@ -987,13 +944,6 @@ export class StoreStockTransferService {
         countQuery = countQuery.or(`from_store_id.eq.${storeId},to_store_id.eq.${storeId}`)
       }
       
-      const { count, error: countError } = await countQuery
-      
-      if (countError) {
-        console.error('Error counting transfers:', countError)
-        return { transfers: [], total: 0, hasMore: false }
-      }
-      
       // Obtener transferencias paginadas
       let query = supabaseAdmin
         .from('stock_transfers')
@@ -1015,7 +965,12 @@ export class StoreStockTransferService {
         query = query.or(`from_store_id.eq.${storeId},to_store_id.eq.${storeId}`)
       }
 
-      const { data: transfers, error } = await query
+      const [{ count, error: countError }, { data: transfers, error }] = await Promise.all([countQuery, query])
+
+      if (countError) {
+        console.error('Error counting transfers:', countError)
+        return { transfers: [], total: 0, hasMore: false }
+      }
 
       if (error) {
         console.error('Error fetching transfers:', error)
@@ -1026,31 +981,7 @@ export class StoreStockTransferService {
         return { transfers: [], total: count || 0, hasMore: false }
       }
 
-      // Obtener nombres de tiendas y items para cada transferencia
-      const transfersWithItems = await Promise.all(
-        transfers.map(async (transfer: any) => {
-          // Obtener nombres de las tiendas por separado
-          const [fromStoreResult, toStoreResult] = await Promise.all([
-            supabaseAdmin.from('stores').select('id, name').eq('id', transfer.from_store_id).single(),
-            supabaseAdmin.from('stores').select('id, name').eq('id', transfer.to_store_id).single()
-          ])
-
-          const transferWithStores = {
-            ...transfer,
-            from_store: fromStoreResult.data || { id: transfer.from_store_id, name: null },
-            to_store: toStoreResult.data || { id: transfer.to_store_id, name: null }
-          }
-
-          // Obtener items de la transferencia
-          const { data: items } = await supabaseAdmin
-            .from('transfer_items')
-            .select('*')
-            .eq('transfer_id', transfer.id)
-            .order('created_at', { ascending: true })
-
-          return this.mapTransfer(transferWithStores, items || [])
-        })
-      )
+      const transfersWithItems = await this.attachStoresAndItems(transfers)
 
       const total = count || 0
       const hasMore = offset + transfers.length < total
@@ -1802,15 +1733,16 @@ export class StoreStockTransferService {
         .eq('from_store_id', saleOriginStoreId)
         .gte('created_at', startDate.toISOString())
         .lte('created_at', endDate.toISOString())
-        .order('created_at', { ascending: false })
-        .limit(1)
       
       if (error || !transfers || transfers.length === 0) {
         return null
       }
       
       // Obtener la transferencia completa con items
-      return await this.getTransferById(transfers[0].id)
+      // Suele haber varios traslados seguidos a la misma tienda: el de esta factura es el más cercano en hora
+      const gap = (transfer: any) => Math.abs(new Date(transfer.created_at).getTime() - saleDate.getTime())
+      const closest = transfers.reduce((best: any, transfer: any) => (gap(transfer) < gap(best) ? transfer : best))
+      return await this.getTransferById(closest.id)
     } catch (error) {
       console.error('[TRANSFER BY SALE] Error in getTransferBySaleId:', error)
       return null
@@ -1819,12 +1751,14 @@ export class StoreStockTransferService {
 
   // Mapear datos de transferencia
   // Obtener la venta asociada a una transferencia
-  static async getTransferSale(transferId: string): Promise<Sale | null> {
+  // Si ya se tiene el traslado cargado, pasarlo evita consultarlo otra vez
+  static async getTransferSale(transferOrId: string | StoreStockTransfer): Promise<Sale | null> {
     try {
       const MAIN_STORE_ID = '00000000-0000-0000-0000-000000000001'
       
       // Obtener la transferencia para saber el toStoreId y la fecha
-      const transfer = await this.getTransferById(transferId)
+      const transfer =
+        typeof transferOrId === 'string' ? await this.getTransferById(transferOrId) : transferOrId
       if (!transfer) {
         return null
       }

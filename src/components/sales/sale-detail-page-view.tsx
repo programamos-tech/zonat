@@ -5,58 +5,48 @@ import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import {
-  Receipt,
-  Calendar,
-  CreditCard,
   AlertTriangle,
-  Truck,
-  FileText,
   ArrowLeft,
   Printer,
   Ban,
   ExternalLink,
-  Hash,
-  DollarSign,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { UserAvatar } from '@/components/ui/user-avatar'
 import { Sale, Credit, StoreStockTransfer } from '@/types'
 import { CreditsService } from '@/lib/credits-service'
 import { StoreStockTransferService } from '@/lib/store-stock-transfer-service'
+import { CreditStatusBadge } from '@/components/credits/credit-status-badge'
 import {
-  creditStatusBadgeClass,
-  creditStatusLabel,
   getEffectiveCreditStatus,
   isCreditCancelled,
 } from '@/lib/credit-status-ui'
 import { displayInvoiceNumber } from '@/lib/invoice-number'
 
+// zonat-preserve-surface: sin él, en modo claro el fondo de los hijos tapa las esquinas del borde
 const panel =
-  'rounded-xl border border-zinc-200/90 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900/50'
-
-const iconMuted = 'shrink-0 text-zinc-500 dark:text-zinc-300'
+  'zonat-preserve-surface rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900/40'
 
 function Field({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
   return (
     <div className={className}>
-      <dt className="text-[11px] font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-500">{label}</dt>
-      <dd className="mt-1 text-sm text-zinc-900 dark:text-zinc-100">{children}</dd>
+      <dt className="text-sm font-medium text-zinc-500 dark:text-zinc-400">{label}</dt>
+      <dd className="mt-0.5 text-base text-zinc-900 dark:text-zinc-100">{children}</dd>
     </div>
   )
 }
 
+// Mismos colores de estado que la lista de Ventas
 function saleStatusBadgeClass(status: string) {
   switch (status) {
     case 'completed':
-      return 'border-emerald-500/20 bg-emerald-500/[0.06] text-emerald-900 dark:border-emerald-500/25 dark:bg-emerald-950/40 dark:text-emerald-300/90'
+      return 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/25 dark:text-emerald-300'
     case 'pending':
-      return 'border-amber-500/25 bg-amber-500/[0.06] text-amber-900 dark:border-amber-500/30 dark:bg-amber-950/40 dark:text-amber-300/90'
-    case 'draft':
-      return 'border-zinc-200 bg-zinc-50 text-zinc-700 dark:border-zinc-600 dark:bg-zinc-800/60 dark:text-zinc-300'
+      return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-400'
     case 'cancelled':
-      return 'border-rose-500/30 bg-rose-500/[0.06] text-rose-900 dark:border-zinc-600 dark:bg-rose-950/35 dark:text-rose-200/90'
+      return 'bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400'
     default:
-      return 'border-zinc-200 bg-zinc-50 text-zinc-700 dark:border-zinc-600 dark:bg-zinc-800/60 dark:text-zinc-300'
+      return 'bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300'
   }
 }
 
@@ -166,13 +156,6 @@ export function SaleDetailPageView({ sale, onBack, onPrint, onCancel }: SaleDeta
       maximumFractionDigits: 0,
     }).format(amount)
 
-  const formatDate = (dateString: string) =>
-    new Date(dateString).toLocaleDateString('es-CO', {
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-    })
-
   const formatDateTime = (dateString: string) =>
     new Date(dateString).toLocaleString('es-CO', {
       day: '2-digit',
@@ -236,6 +219,9 @@ export function SaleDetailPageView({ sale, onBack, onPrint, onCancel }: SaleDeta
     }
   }
 
+  // Venta a crédito cuyo crédito aún no carga: no afirmar que ya se cobró
+  const creditUnknown = sale.paymentMethod === 'credit' && !credit && sale.status !== 'cancelled'
+  const hasDiscounts = sale.items.some((item) => (item.discount || 0) > 0)
   const titleInvoice = getInvoiceNumber(sale)
   const canVoid = sale.status !== 'cancelled' && sale.status !== 'draft' && !transfer && Boolean(onCancel)
   const saleCancelled = sale.status === 'cancelled'
@@ -248,55 +234,71 @@ export function SaleDetailPageView({ sale, onBack, onPrint, onCancel }: SaleDeta
     saleCancelled || creditClosed ? 0 : paidOnCredit
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-gradient-to-b from-zinc-50/90 via-white to-zinc-50/80 pb-28 dark:from-zinc-950 dark:via-zinc-950 dark:to-zinc-900 xl:pb-8">
-      <div className="border-b border-zinc-200/80 bg-white/90 backdrop-blur-sm dark:border-zinc-800 dark:bg-zinc-950/80">
-        <div className="flex w-full min-w-0 flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:py-5 md:px-6">
-          <div className="flex min-w-0 flex-1 items-center gap-2.5">
-            <FileText className="h-6 w-6 shrink-0 text-brand-lime" strokeWidth={1.5} />
-            <div className="min-w-0">
-              <h1 className="truncate text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 md:text-xl">
+    <div className="min-h-screen space-y-4 overflow-x-hidden bg-white py-4 pb-28 dark:bg-neutral-950 md:space-y-6 md:py-6 xl:pb-8">
+      <header className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex min-w-0 items-start gap-2">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            onClick={onBack}
+            disabled={isCancelling}
+            className="-ml-2 shrink-0"
+            aria-label="Volver"
+          >
+            <ArrowLeft className="h-5 w-5" strokeWidth={1.5} />
+          </Button>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 md:text-3xl">
                 Factura {titleInvoice}
               </h1>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">Detalle del registro</p>
-            </div>
-          </div>
-          <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
-            {canVoid && (
-              <Button
-                size="sm"
-                variant="outline"
+              <Badge
                 className={cn(
-                  'border-red-500/40 text-red-700 hover:bg-red-500/[0.08] dark:border-red-500/35 dark:bg-transparent dark:text-red-400 dark:hover:bg-red-950/50'
+                  'inline-flex items-center gap-1.5 border-transparent px-3 py-1 text-sm font-medium',
+                  saleStatusBadgeClass(sale.status)
                 )}
-                onClick={handleShowCancelForm}
-                disabled={isCancelling}
               >
-                <Ban className="h-4 w-4" strokeWidth={1.5} />
-                Anular factura
-              </Button>
-            )}
-            <Button size="sm" variant="outline" type="button" onClick={() => void onPrint(sale)} disabled={isCancelling}>
-              <Printer className="h-4 w-4" strokeWidth={1.5} />
-              Imprimir ticket
-            </Button>
-            <button
-              type="button"
-              onClick={onBack}
-              disabled={isCancelling}
-              className={cn(
-                'inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3.5 text-sm font-medium text-zinc-800 transition-colors',
-                'hover:bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-950/40 dark:text-zinc-200 dark:hover:bg-zinc-900/70',
-                'disabled:pointer-events-none disabled:opacity-50'
+                <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden />
+                {saleStatusLabel(sale.status)}
+              </Badge>
+              {sale.orderSource === 'web' && (
+                <Badge className="border-transparent bg-sky-100 text-sm font-medium text-sky-800 dark:bg-sky-900/25 dark:text-sky-300">
+                  Pedido web
+                </Badge>
               )}
-            >
-              <ArrowLeft className="h-4 w-4" strokeWidth={1.5} />
-              Volver
-            </button>
+            </div>
+            <p className="mt-1 text-base text-zinc-500 dark:text-zinc-400">{formatDateTime(sale.createdAt)}</p>
           </div>
         </div>
-      </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {canVoid && (
+            <Button
+              size="sm"
+              variant="outline"
+              className="h-11 flex-1 whitespace-nowrap border-red-500/40 text-base text-red-700 hover:bg-red-500/[0.08] dark:border-red-500/35 dark:bg-transparent dark:text-red-400 dark:hover:bg-red-950/50 sm:flex-none"
+              onClick={handleShowCancelForm}
+              disabled={isCancelling}
+            >
+              <Ban className="h-4 w-4" strokeWidth={1.5} />
+              Anular factura
+            </Button>
+          )}
+          <Button
+            size="sm"
+            variant="outline"
+            type="button"
+            className="h-11 flex-1 whitespace-nowrap text-base sm:flex-none"
+            onClick={() => void onPrint(sale)}
+            disabled={isCancelling}
+          >
+            <Printer className="h-4 w-4" strokeWidth={1.5} />
+            Imprimir ticket
+          </Button>
+        </div>
+      </header>
 
-      <div className="w-full min-w-0 px-4 py-6 md:px-6">
+      <div className="w-full min-w-0">
         {cancelSuccessMessage && (
           <div
             className={cn(
@@ -316,136 +318,35 @@ export function SaleDetailPageView({ sale, onBack, onPrint, onCancel }: SaleDeta
           </div>
         )}
 
-        <div className="flex min-w-0 flex-col gap-6 lg:flex-row lg:items-start lg:gap-8">
-          <aside className="w-full min-w-0 shrink-0 lg:sticky lg:top-6 lg:w-80">
-            <div className={panel}>
-              <div className="border-b border-zinc-200 px-4 py-3 dark:border-zinc-800">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Estado de la venta</p>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  <Badge
-                    variant="outline"
-                    className={`inline-flex border px-2.5 py-1 text-sm font-medium ${saleStatusBadgeClass(sale.status)}`}
-                  >
-                    {saleStatusLabel(sale.status)}
-                  </Badge>
-                  {sale.orderSource === 'web' && (
-                    <Badge
-                      variant="outline"
-                      className="border-sky-500/25 bg-sky-500/[0.06] text-sky-900 dark:border-sky-500/30 dark:bg-sky-950/40 dark:text-sky-300"
-                    >
-                      Pedido web
-                    </Badge>
-                  )}
-                </div>
-              </div>
-              <dl className="divide-y divide-zinc-100 dark:divide-zinc-800">
-                <div className="px-4 py-3">
-                  <dt className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">Total</dt>
-                  <dd className="mt-1 text-base font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">
-                    {formatCurrency(sale.total)}
-                  </dd>
-                </div>
-                {credit ? (
-                  <>
-                    <div className="px-4 py-3">
-                      <dt className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">Pagado (crédito)</dt>
-                      <dd className="mt-1 text-base font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">
-                        {formatCurrency(displayPaidOnCredit)}
-                      </dd>
-                    </div>
-                    <div className="px-4 py-3">
-                      <dt className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">Pendiente</dt>
-                      <dd
-                        className={cn(
-                          'mt-1 text-base font-semibold tabular-nums',
-                          pendingCredit <= 0
-                            ? 'text-emerald-600 dark:text-emerald-400'
-                            : 'text-red-600 dark:text-red-400'
-                        )}
-                      >
-                        {formatCurrency(pendingCredit)}
-                      </dd>
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <div className="px-4 py-3">
-                      <dt className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">Cobrado</dt>
-                      <dd className="mt-1 text-base font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">
-                        {formatCurrency(saleCancelled ? 0 : paidOnCredit)}
-                      </dd>
-                    </div>
-                    <div className="px-4 py-3">
-                      <dt className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">Pendiente</dt>
-                      <dd className="mt-1 text-base font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">
-                        {formatCurrency(0)}
-                      </dd>
-                    </div>
-                  </>
-                )}
-                <div className="flex gap-3 px-4 py-3">
-                  <Hash className={cn('mt-0.5 h-4 w-4', iconMuted)} strokeWidth={1.5} />
-                  <div className="min-w-0">
-                    <dt className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">ID interno</dt>
-                    <dd className="mt-1 break-all font-mono text-xs leading-relaxed text-zinc-700 dark:text-zinc-300">
-                      {sale.id}
-                    </dd>
-                  </div>
-                </div>
-                <div className="flex gap-3 px-4 py-3">
-                  <Receipt className={cn('mt-0.5 h-4 w-4', iconMuted)} strokeWidth={1.5} />
-                  <div className="min-w-0 flex-1">
-                    <dt className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">Número de factura</dt>
-                    <dd className="mt-1 font-mono text-sm text-zinc-900 dark:text-zinc-100">{titleInvoice}</dd>
-                  </div>
-                </div>
-                <div className="flex gap-3 px-4 py-3">
-                  <Calendar className={cn('mt-0.5 h-4 w-4', iconMuted)} strokeWidth={1.5} />
-                  <div className="min-w-0 flex-1">
-                    <dt className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">Emisión</dt>
-                    <dd className="mt-1 text-sm text-zinc-900 dark:text-zinc-100">{formatDate(sale.createdAt)}</dd>
-                  </div>
-                </div>
-                {credit && (
-                  <div className="flex gap-3 px-4 py-3">
-                    <CreditCard className={cn('mt-0.5 h-4 w-4', iconMuted)} strokeWidth={1.5} />
-                    <div className="min-w-0 flex-1">
-                      <dt className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">Crédito</dt>
-                      <dd className="mt-1">
-                        <Link
-                          href={`/payments/${credit.clientId}/credit/${credit.id}`}
-                          className="inline-flex items-center gap-1 font-mono text-sm font-semibold text-blue-600 hover:underline dark:text-blue-400"
-                        >
-                          #{getCreditId(credit)}
-                          <ExternalLink className="h-3.5 w-3.5" aria-hidden />
-                        </Link>
-                      </dd>
-                    </div>
-                  </div>
-                )}
-                {transfer && (sale.paymentMethod === 'transfer' || sale.paymentMethod === 'mixed') && (
-                  <div className="flex gap-3 px-4 py-3">
-                    <Truck className={cn('mt-0.5 h-4 w-4', iconMuted)} strokeWidth={1.5} />
-                    <div className="min-w-0 flex-1">
-                      <dt className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">Traslado</dt>
-                      <dd className="mt-1 font-mono text-sm text-orange-700 dark:text-orange-400">
-                        {transfer.transferNumber || `#${getTransferId(transfer)}`}
-                      </dd>
-                    </div>
-                  </div>
-                )}
-              </dl>
+        <div className="mb-4 grid grid-cols-2 gap-3 md:mb-6 md:grid-cols-3">
+          {[
+            { label: 'Total', value: sale.total, color: 'text-zinc-900 dark:text-zinc-50' },
+            {
+              label: sale.paymentMethod === 'credit' ? 'Pagado' : 'Cobrado',
+              value: creditUnknown ? null : credit ? displayPaidOnCredit : saleCancelled ? 0 : paidOnCredit,
+              color: 'text-emerald-700 dark:text-emerald-400'
+            },
+            {
+              label: 'Pendiente',
+              value: creditUnknown ? null : pendingCredit,
+              color: pendingCredit > 0 ? 'text-red-600 dark:text-red-400' : 'text-zinc-900 dark:text-zinc-50'
+            }
+          ].map((amount, i) => (
+            <div key={amount.label} className={cn(panel, 'p-4', i === 0 && 'col-span-2 md:col-span-1')}>
+              <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400">{amount.label}</p>
+              <p className={cn('whitespace-nowrap text-xl font-semibold tabular-nums leading-tight lg:text-2xl xl:text-3xl', amount.color)}>
+                {amount.value == null ? '—' : formatCurrency(amount.value)}
+              </p>
             </div>
-          </aside>
+          ))}
+        </div>
 
-          <div className="min-w-0 flex-1 space-y-6">
+        <div className="flex min-w-0 flex-col gap-4 lg:flex-row-reverse lg:items-start lg:gap-6">
+          <aside className="w-full min-w-0 shrink-0 lg:w-80 xl:w-96">
             <div className={panel}>
-              <div className="border-b border-zinc-200 px-4 py-3 dark:border-zinc-800">
-                <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">Datos de la venta</h2>
-                <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">Cliente, vendedor, método y referencias.</p>
-              </div>
+              <h2 className="px-4 pt-4 text-lg font-semibold text-zinc-900 dark:text-zinc-50 md:px-6 md:pt-5">Datos de la venta</h2>
               <section className="divide-y divide-zinc-100 dark:divide-zinc-800">
-                <div className="px-4 py-5 md:px-6">
+                <div className="px-4 py-4 md:px-6">
                   <div className="flex items-center gap-3">
                     <UserAvatar
                       name={sale.clientName || 'Cliente'}
@@ -454,58 +355,63 @@ export function SaleDetailPageView({ sale, onBack, onPrint, onCancel }: SaleDeta
                       className="ring-1 ring-zinc-200/80 dark:ring-zinc-700"
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="text-base font-semibold leading-snug text-zinc-900 dark:text-zinc-50">
+                      <p className="text-lg font-semibold leading-snug text-zinc-900 dark:text-zinc-50">
                         {sale.clientName}
-                      </p>
-                      <p className="mt-1 font-mono text-[11px] text-zinc-500 dark:text-zinc-400" title="ID interno">
-                        {sale.clientId}
                       </p>
                     </div>
                   </div>
                 </div>
-                <div className="px-4 py-5 md:px-6">
-                  <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-x-8">
-                    {sale.sellerName && <Field label="Vendedor">{sale.sellerName}</Field>}
-                    <Field label="Fecha y hora">{formatDateTime(sale.createdAt)}</Field>
-                    <Field label="Tipo de pago">
-                      <Badge
-                        variant="outline"
-                        className={cn(
-                          'mt-1 border px-2.5 py-1',
-                          transfer
-                            ? 'border-orange-500/30 bg-orange-500/10 text-orange-800 dark:border-orange-500/40 dark:bg-orange-950/40 dark:text-orange-300'
-                            : 'border-zinc-200/90 bg-zinc-50 text-zinc-800 dark:border-zinc-600 dark:bg-zinc-900/50 dark:text-zinc-200'
+                <div className="px-4 py-4 md:px-6">
+                  <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1">
+                    {sale.sellerName && (
+                      <Field label="Vendedor">
+                        {sale.sellerName}
+                        {sale.sellerEmail && (
+                          <span className="block break-all text-sm text-zinc-500 dark:text-zinc-400">{sale.sellerEmail}</span>
                         )}
-                      >
-                        {getPaymentMethodLabel(sale.paymentMethod)}
-                      </Badge>
+                      </Field>
+                    )}
+                    <Field label="Tipo de pago">
+                      {transfer ? (
+                        <span className="text-orange-700 dark:text-orange-400">{getPaymentMethodLabel(sale.paymentMethod)}</span>
+                      ) : (
+                        getPaymentMethodLabel(sale.paymentMethod)
+                      )}
                     </Field>
                     {credit && (
-                      <Field label="ID crédito">
+                      <Field label="Crédito">
                         <Link
                           href={`/payments/${credit.clientId}/credit/${credit.id}`}
-                          className="inline-flex items-center gap-1 font-mono text-sm text-blue-600 hover:underline dark:text-blue-400"
+                          className="inline-flex items-center gap-1 font-mono text-base text-blue-600 hover:underline dark:text-blue-400"
                         >
                           #{getCreditId(credit)}
                           <ExternalLink className="h-3.5 w-3.5" />
                         </Link>
                       </Field>
                     )}
+                    {transfer && (sale.paymentMethod === 'transfer' || sale.paymentMethod === 'mixed') && (
+                      <Field label="Traslado">
+                        <span className="font-mono text-orange-700 dark:text-orange-400">
+                          {transfer.transferNumber || `#${getTransferId(transfer)}`}
+                        </span>
+                      </Field>
+                    )}
+                    <Field label="ID interno">
+                      <span className="break-all font-mono text-xs text-zinc-500 dark:text-zinc-400">{sale.id}</span>
+                    </Field>
                   </dl>
                 </div>
                 {sale.paymentMethod === 'mixed' && sale.payments && sale.payments.length > 0 && (
-                  <div className="px-4 py-5 md:px-6">
-                    <h4 className="mb-3 text-xs font-semibold uppercase tracking-wide text-zinc-500">Desglose de pago mixto</h4>
+                  <div className="px-4 py-4 md:px-6">
+                    <h4 className="mb-2 text-sm font-medium text-zinc-500 dark:text-zinc-400">Desglose de pago mixto</h4>
                     <div className="space-y-2">
                       {sale.payments.map((payment, index) => (
                         <div
                           key={index}
-                          className="flex items-center justify-between rounded-lg border border-zinc-200 bg-zinc-50/80 px-3 py-2 dark:border-zinc-700 dark:bg-zinc-950/40"
+                          className="flex items-center justify-between gap-3 text-base"
                         >
-                          <Badge variant="outline" className="text-xs">
-                            {getPaymentMethodLabel(payment.paymentType)}
-                          </Badge>
-                          <span className="font-medium tabular-nums text-zinc-900 dark:text-zinc-100">
+                          <span className="text-zinc-700 dark:text-zinc-300">{getPaymentMethodLabel(payment.paymentType)}</span>
+                          <span className="whitespace-nowrap font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">
                             {formatCurrency(payment.amount)}
                           </span>
                         </div>
@@ -514,8 +420,8 @@ export function SaleDetailPageView({ sale, onBack, onPrint, onCancel }: SaleDeta
                   </div>
                 )}
                 {sale.orderSource === 'web' && (
-                  <div className="px-4 py-5 md:px-6">
-                    <h4 className="mb-3 text-xs font-semibold uppercase tracking-wide text-zinc-500">
+                  <div className="px-4 py-4 md:px-6">
+                    <h4 className="mb-3 text-sm font-medium text-zinc-500 dark:text-zinc-400">
                       Pedido tienda virtual
                     </h4>
                     <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -573,9 +479,9 @@ export function SaleDetailPageView({ sale, onBack, onPrint, onCancel }: SaleDeta
                   </div>
                 )}
                 {sale.status === 'cancelled' && sale.cancellationReason && (
-                  <div className="px-4 py-5 md:px-6">
+                  <div className="px-4 py-4 md:px-6">
                     <div className="rounded-lg border border-red-200/80 bg-red-50/80 p-3 dark:border-red-900/40 dark:bg-red-950/25">
-                      <div className="text-[11px] font-semibold uppercase tracking-wide text-red-800 dark:text-red-300">
+                      <div className="text-xs font-semibold uppercase tracking-wide text-red-800 dark:text-red-300">
                         Motivo de anulación
                       </div>
                       <p className="mt-2 whitespace-pre-wrap text-sm text-zinc-800 dark:text-zinc-200">
@@ -585,7 +491,7 @@ export function SaleDetailPageView({ sale, onBack, onPrint, onCancel }: SaleDeta
                   </div>
                 )}
                 {sale.status !== 'cancelled' && transfer && (
-                  <div className="px-4 py-5 md:px-6">
+                  <div className="px-4 py-4 md:px-6">
                     <p className="flex items-center gap-2 text-sm text-cyan-700 dark:text-cyan-400">
                       <AlertTriangle className="h-4 w-4 shrink-0" />
                       Esta factura solo puede anularse desde Transferencias.
@@ -594,17 +500,70 @@ export function SaleDetailPageView({ sale, onBack, onPrint, onCancel }: SaleDeta
                 )}
               </section>
             </div>
+          </aside>
+
+          <div className="min-w-0 flex-1 space-y-4 lg:space-y-6">
+            <div className={panel}>
+              <h2 className="px-4 pt-4 text-lg font-semibold text-zinc-900 dark:text-zinc-50 md:px-6 md:pt-5">
+                Productos vendidos
+              </h2>
+              <div className="p-4 pt-2 md:px-6 md:pb-5">
+                <div className="overflow-x-auto overscroll-x-contain scrollbar-hide">
+                  <table className="w-full min-w-[480px] text-left text-base">
+                    <thead>
+                      <tr className="border-b border-zinc-200 text-sm font-medium text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
+                        <th className="pb-2 pr-3">Producto</th>
+                        <th className="pb-2 pr-3 text-right">Cantidad</th>
+                        <th className="pb-2 pr-3 text-right">Precio</th>
+                        {hasDiscounts && <th className="pb-2 pr-3 text-right">Descuento</th>}
+                        <th className="pb-2 text-right">Subtotal</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
+                      {sale.items.map((item) => {
+                        const baseTotal = item.quantity * item.unitPrice
+                        const discountAmount =
+                          item.discountType === 'percentage'
+                            ? (baseTotal * (item.discount || 0)) / 100
+                            : item.discount || 0
+                        const subtotalAfterDiscount = Math.max(0, baseTotal - discountAmount)
+                        return (
+                          <tr key={item.id}>
+                            <td className="py-3 pr-3 align-top">
+                              <div className="font-medium text-zinc-900 dark:text-zinc-100">{item.productName}</div>
+                              <div className="text-sm text-zinc-500 dark:text-zinc-400">
+                                Ref: {item.productReferenceCode || 'N/A'}
+                              </div>
+                            </td>
+                            <td className="py-3 pr-3 text-right align-top tabular-nums text-zinc-900 dark:text-zinc-100">{item.quantity}</td>
+                            <td className="whitespace-nowrap py-3 pr-3 text-right align-top tabular-nums text-zinc-700 dark:text-zinc-300">
+                              {formatCurrency(item.unitPrice)}
+                            </td>
+                            {hasDiscounts && (
+                            <td className="py-3 pr-3 whitespace-nowrap text-right align-top text-zinc-600 dark:text-zinc-400">
+                              {item.discount && item.discount > 0
+                                ? item.discountType === 'percentage'
+                                  ? `${item.discount}%`
+                                  : formatCurrency(item.discount)
+                                : '—'}
+                            </td>
+                            )}
+                            <td className="whitespace-nowrap py-3 text-right align-top font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">
+                              {formatCurrency(subtotalAfterDiscount)}
+                            </td>
+                          </tr>
+                        )
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
 
             {credit && sale.paymentMethod === 'credit' && (
               <div className={panel}>
-                <div className="border-b border-zinc-200 px-4 py-3 dark:border-zinc-800">
-                  <h2 className="flex items-center gap-2 text-sm font-semibold text-zinc-900 dark:text-zinc-50">
-                    <CreditCard className={cn('h-4 w-4', iconMuted)} strokeWidth={1.5} />
-                    Crédito asociado
-                  </h2>
-                  <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">Enlazado a esta factura.</p>
-                </div>
-                <div className="px-4 py-5 md:px-6">
+                <h2 className="px-4 pt-4 text-lg font-semibold text-zinc-900 dark:text-zinc-50 md:px-6 md:pt-5">Crédito asociado</h2>
+                <div className="px-4 py-4 md:px-6">
                   <dl className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                     <Field label="Total adeudado">
                       <span className="text-lg font-semibold tabular-nums">
@@ -615,25 +574,11 @@ export function SaleDetailPageView({ sale, onBack, onPrint, onCancel }: SaleDeta
                       {formatCurrency(saleCancelled || creditClosed ? 0 : credit.totalAmount)}
                     </Field>
                     <Field label="Estado">
-                      <Badge
-                        variant="outline"
-                        className={cn(
-                          'mt-1 font-medium',
-                          creditStatusBadgeClass(
-                            saleCancelled || creditClosed
-                              ? 'cancelled'
-                              : getEffectiveCreditStatus(credit),
-                            credit
-                          )
-                        )}
-                      >
-                        {creditStatusLabel(
-                          saleCancelled || creditClosed
-                            ? 'cancelled'
-                            : getEffectiveCreditStatus(credit),
-                          credit
-                        )}
-                      </Badge>
+                      <CreditStatusBadge
+                        status={saleCancelled || creditClosed ? 'cancelled' : getEffectiveCreditStatus(credit)}
+                        credit={credit}
+                        className="mt-1"
+                      />
                     </Field>
                   </dl>
                   <Link
@@ -650,95 +595,25 @@ export function SaleDetailPageView({ sale, onBack, onPrint, onCancel }: SaleDeta
               </div>
             )}
 
-            <div className={panel}>
-              <div className="border-b border-zinc-200 px-4 py-3 dark:border-zinc-800">
-                <h2 className="flex items-center gap-2 text-sm font-semibold text-zinc-900 dark:text-zinc-50">
-                  <DollarSign className={cn('h-4 w-4', iconMuted)} strokeWidth={1.5} />
-                  Productos vendidos
-                </h2>
-                <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">Líneas facturadas en esta venta.</p>
-              </div>
-              <div className="p-4 pt-2 md:px-6 md:pb-5">
-                <div className="overflow-x-auto overscroll-contain scrollbar-hide">
-                  <table className="w-full min-w-[640px] text-left text-sm">
-                    <thead>
-                      <tr className="border-b border-zinc-200 text-[11px] font-semibold uppercase tracking-wide text-zinc-500 dark:border-zinc-800">
-                        <th className="pb-2 pr-3">Producto</th>
-                        <th className="pb-2 pr-3 text-center">Cant.</th>
-                        <th className="pb-2 pr-3 text-right">Precio unit.</th>
-                        <th className="pb-2 pr-3 text-center">Desc.</th>
-                        <th className="pb-2 pr-3 text-right">Subtotal</th>
-                        <th className="pb-2">Vendedor</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
-                      {sale.items.map((item) => {
-                        const baseTotal = item.quantity * item.unitPrice
-                        const discountAmount =
-                          item.discountType === 'percentage'
-                            ? (baseTotal * (item.discount || 0)) / 100
-                            : item.discount || 0
-                        const subtotalAfterDiscount = Math.max(0, baseTotal - discountAmount)
-                        return (
-                          <tr key={item.id}>
-                            <td className="py-3 pr-3 align-top">
-                              <div className="font-medium text-zinc-900 dark:text-zinc-100">{item.productName}</div>
-                              <div className="text-xs text-zinc-500 dark:text-zinc-400">
-                                Ref: {item.productReferenceCode || 'N/A'}
-                              </div>
-                            </td>
-                            <td className="py-3 pr-3 text-center align-top">
-                              <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-zinc-200 bg-zinc-50 text-sm font-medium text-zinc-800 dark:border-zinc-700 dark:bg-zinc-900/60 dark:text-zinc-200">
-                                {item.quantity}
-                              </span>
-                            </td>
-                            <td className="py-3 pr-3 text-right tabular-nums text-zinc-700 dark:text-zinc-300">
-                              {formatCurrency(item.unitPrice)}
-                            </td>
-                            <td className="py-3 pr-3 text-center align-top text-zinc-600 dark:text-zinc-400">
-                              {item.discount && item.discount > 0
-                                ? item.discountType === 'percentage'
-                                  ? `${item.discount}%`
-                                  : formatCurrency(item.discount)
-                                : '—'}
-                            </td>
-                            <td className="py-3 pr-3 text-right font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">
-                              {formatCurrency(subtotalAfterDiscount)}
-                            </td>
-                            <td className="py-3 align-top text-zinc-600 dark:text-zinc-300">
-                              <div>{sale.sellerName || '—'}</div>
-                              {sale.sellerEmail && (
-                                <div className="text-xs text-zinc-500 dark:text-zinc-500">{sale.sellerEmail}</div>
-                              )}
-                            </td>
-                          </tr>
-                        )
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-
             {showCancelForm && (
               <div ref={cancelFormRef} className={panel}>
                 <div className="border-b border-zinc-200 px-4 py-3 dark:border-zinc-800">
-                  <h2 className="flex items-center gap-2 text-sm font-semibold text-red-700 dark:text-red-400">
+                  <h2 className="flex items-center gap-2 text-lg font-semibold text-red-700 dark:text-red-400">
                     <AlertTriangle className="h-4 w-4" strokeWidth={1.5} />
                     Anular factura
                   </h2>
-                  <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+                  <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">
                     Describe el motivo con al menos 10 caracteres.
                   </p>
                 </div>
-                <div className="space-y-4 px-4 py-5 md:px-6">
+                <div className="space-y-4 px-4 py-4 md:px-6">
                   <textarea
                     value={cancelReason}
                     onChange={(e) => setCancelReason(e.target.value)}
                     placeholder="Describe detalladamente el motivo de la anulación…"
                     disabled={isCancelling}
                     rows={4}
-                    className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-400/25 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100"
+                    className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-base text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-400/25 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100"
                   />
                   <div className="text-right text-xs text-zinc-500">
                     <span className={cancelReason.length < 10 ? 'text-red-600' : ''}>

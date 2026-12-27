@@ -8,7 +8,7 @@ import { Product, StockTransfer } from '@/types'
 import { cn } from '@/lib/utils'
 
 const inputBase =
-  'w-full rounded-lg border border-zinc-200/90 bg-white/95 px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 transition-[border-color,box-shadow] focus:border-zinc-400 focus:outline-none focus:ring-1 focus:ring-zinc-400/30 dark:border-zinc-600 dark:bg-zinc-900/95 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-zinc-500 dark:focus:ring-zinc-500/25'
+  'w-full rounded-xl border bg-white px-3 py-2.5 text-base text-zinc-900 placeholder:text-zinc-400 transition-[border-color,box-shadow] dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500 border-zinc-300 dark:border-zinc-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30'
 
 function SectionCard({
   title,
@@ -22,11 +22,11 @@ function SectionCard({
   return (
     <div
       className={cn(
-        'rounded-xl border border-zinc-200/90 bg-white/80 p-3.5 dark:border-zinc-700/80 dark:bg-zinc-900/80',
+        'rounded-xl border border-zinc-200/90 bg-white p-3.5 dark:border-zinc-700/80 dark:bg-zinc-900',
         className
       )}
     >
-      <h3 className="mb-3 text-sm font-semibold text-zinc-900 dark:text-zinc-100">{title}</h3>
+      <h3 className="text-base font-semibold mb-3 text-zinc-900 dark:text-zinc-100">{title}</h3>
       {children}
     </div>
   )
@@ -70,7 +70,7 @@ function LocationToggle({
         </span>
         <span
           className={cn(
-            'text-[11px] font-normal tabular-nums',
+            'text-sm font-normal tabular-nums',
             localSelected ? 'text-white/85' : 'text-zinc-400'
           )}
         >
@@ -96,7 +96,7 @@ function LocationToggle({
         </span>
         <span
           className={cn(
-            'text-[11px] font-normal tabular-nums',
+            'text-sm font-normal tabular-nums',
             bodegaSelected ? 'text-white/85' : 'text-zinc-400'
           )}
         >
@@ -261,22 +261,22 @@ export function StockTransferModal({ isOpen, onClose, onTransfer, product }: Sto
   return createPortal(
     <div className="zonat-modal-scrim fixed inset-0 z-[100] flex items-center justify-center overflow-hidden overscroll-none px-3 py-3 sm:py-5 xl:left-60">
       <div
-        className="zonat-preserve-surface flex max-h-[calc(100dvh-1.5rem)] w-full max-w-[min(68rem,calc(100vw-1.5rem))] touch-auto flex-col overflow-hidden rounded-2xl border border-zinc-200/80 bg-white/95 shadow-2xl dark:border-zinc-700/80 dark:bg-zinc-950/95 sm:max-h-[calc(100dvh-2.5rem)]"
+        className="zonat-preserve-surface flex max-h-[calc(100dvh-1.5rem)] w-full max-w-[min(68rem,calc(100vw-1.5rem))] touch-auto flex-col overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-2xl dark:border-zinc-700/80 dark:bg-zinc-950 sm:max-h-[calc(100dvh-2.5rem)]"
         role="dialog"
         aria-modal="true"
         aria-labelledby="stock-transfer-title"
       >
-        <header className="flex shrink-0 items-center justify-between gap-3 border-b border-zinc-100 bg-white/90 px-4 py-3 md:px-5 dark:border-zinc-800 dark:bg-zinc-950/90">
+        <header className="flex shrink-0 items-center justify-between gap-3 border-b border-zinc-100 bg-white px-4 py-3 md:px-5 dark:border-zinc-800 dark:bg-zinc-950">
           <div className="flex min-w-0 items-center gap-2.5">
             <ArrowRightLeft className="h-5 w-5 shrink-0 text-zinc-400" strokeWidth={1.75} aria-hidden />
             <div className="min-w-0">
               <h2
                 id="stock-transfer-title"
-                className="text-base font-semibold tracking-tight text-zinc-900 dark:text-white"
+                className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-white"
               >
                 Transferir stock
               </h2>
-              <p className="truncate text-xs text-zinc-500 dark:text-zinc-400">
+              <p className="truncate text-sm text-zinc-500 dark:text-zinc-400">
                 {product.name} · {product.reference}
               </p>
             </div>
@@ -304,7 +304,7 @@ export function StockTransferModal({ isOpen, onClose, onTransfer, product }: Sto
                 <div className="space-y-3">
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div>
-                      <span className="mb-1.5 block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                      <span className="mb-1.5 block text-sm font-medium text-zinc-600 dark:text-zinc-400">
                         Desde
                       </span>
                       <LocationToggle
@@ -314,7 +314,7 @@ export function StockTransferModal({ isOpen, onClose, onTransfer, product }: Sto
                       />
                     </div>
                     <div>
-                      <span className="mb-1.5 block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                      <span className="mb-1.5 block text-sm font-medium text-zinc-600 dark:text-zinc-400">
                         Hacia
                       </span>
                       <LocationToggle
@@ -324,7 +324,7 @@ export function StockTransferModal({ isOpen, onClose, onTransfer, product }: Sto
                         stock={product.stock}
                       />
                       {errors.toLocation && (
-                        <p className="mt-1 text-xs text-red-500">{errors.toLocation}</p>
+                        <p className="mt-1 text-sm text-red-500">{errors.toLocation}</p>
                       )}
                     </div>
                   </div>
@@ -333,7 +333,7 @@ export function StockTransferModal({ isOpen, onClose, onTransfer, product }: Sto
                     <div>
                       <label
                         htmlFor="stock-transfer-qty"
-                        className="mb-1 block text-xs font-medium text-zinc-600 dark:text-zinc-400"
+                        className="mb-1 block text-sm font-medium text-zinc-600 dark:text-zinc-400"
                       >
                         Cantidad <span className="text-zinc-400">*</span>
                       </label>
@@ -349,17 +349,17 @@ export function StockTransferModal({ isOpen, onClose, onTransfer, product }: Sto
                         className={cn(inputBase, errors.quantity && 'border-red-400')}
                         placeholder="0"
                       />
-                      <p className="mt-1 text-[11px] text-zinc-500">
+                      <p className="mt-1 text-sm text-zinc-500">
                         Máx: {formatNumber(getAvailableStock())} u.
                       </p>
                       {errors.quantity && (
-                        <p className="mt-1 text-xs text-red-500">{errors.quantity}</p>
+                        <p className="mt-1 text-sm text-red-500">{errors.quantity}</p>
                       )}
                     </div>
                     <div>
                       <label
                         htmlFor="stock-transfer-reason"
-                        className="mb-1 block text-xs font-medium text-zinc-600 dark:text-zinc-400"
+                        className="mb-1 block text-sm font-medium text-zinc-600 dark:text-zinc-400"
                       >
                         Motivo
                       </label>
@@ -377,13 +377,13 @@ export function StockTransferModal({ isOpen, onClose, onTransfer, product }: Sto
                       />
                       <div className="mt-1 flex justify-between gap-2">
                         {errors.reason ? (
-                          <p className="text-xs text-red-500">{errors.reason}</p>
+                          <p className="text-sm text-red-500">{errors.reason}</p>
                         ) : (
                           <span />
                         )}
                         <span
                           className={cn(
-                            'ml-auto text-[11px]',
+                            'ml-auto text-sm',
                             formData.reason.length > 0 && formData.reason.length < 10
                               ? 'text-red-500'
                               : 'text-zinc-500'
@@ -400,13 +400,13 @@ export function StockTransferModal({ isOpen, onClose, onTransfer, product }: Sto
               <SectionCard title="Resumen">
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between gap-3 rounded-lg border border-zinc-200 bg-zinc-50/80 px-3 py-2.5 dark:border-zinc-700 dark:bg-zinc-900/50">
-                    <span className="text-xs text-zinc-500">Ruta</span>
+                    <span className="text-sm text-zinc-500">Ruta</span>
                     <span className="text-sm font-medium text-zinc-900 dark:text-zinc-50">
                       {getLocationLabel(formData.fromLocation)} → {getLocationLabel(formData.toLocation)}
                     </span>
                   </div>
                   <div className="flex items-center justify-between gap-3 rounded-lg border border-zinc-200 bg-zinc-50/80 px-3 py-2.5 dark:border-zinc-700 dark:bg-zinc-900/50">
-                    <span className="text-xs text-zinc-500">Transferir</span>
+                    <span className="text-sm text-zinc-500">Transferir</span>
                     <span className="text-sm font-semibold tabular-nums text-zinc-900 dark:text-zinc-50">
                       {formatNumber(formData.quantity)} u.
                     </span>
@@ -415,7 +415,7 @@ export function StockTransferModal({ isOpen, onClose, onTransfer, product }: Sto
                     <div className="rounded-lg border border-zinc-200 px-3 py-2.5 shadow-sm dark:border-zinc-700">
                       <div className="mb-1 flex items-center gap-1.5">
                         <Store className="h-3.5 w-3.5 text-zinc-400" strokeWidth={1.75} />
-                        <span className="text-xs text-zinc-500">Local después</span>
+                        <span className="text-sm text-zinc-500">Local después</span>
                       </div>
                       <p className="text-sm font-semibold tabular-nums text-zinc-900 dark:text-zinc-50">
                         {formatNumber(Math.max(0, stockAfterStore))} u.
@@ -424,7 +424,7 @@ export function StockTransferModal({ isOpen, onClose, onTransfer, product }: Sto
                     <div className="rounded-lg border border-zinc-200 px-3 py-2.5 shadow-sm dark:border-zinc-700">
                       <div className="mb-1 flex items-center gap-1.5">
                         <Package className="h-3.5 w-3.5 text-zinc-400" strokeWidth={1.75} />
-                        <span className="text-xs text-zinc-500">Bodega después</span>
+                        <span className="text-sm text-zinc-500">Bodega después</span>
                       </div>
                       <p className="text-sm font-semibold tabular-nums text-zinc-900 dark:text-zinc-50">
                         {formatNumber(Math.max(0, stockAfterWarehouse))} u.
@@ -437,13 +437,13 @@ export function StockTransferModal({ isOpen, onClose, onTransfer, product }: Sto
           </div>
 
           <footer
-            className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-zinc-100 bg-white/90 px-4 py-3 md:px-5 dark:border-zinc-800 dark:bg-zinc-950/90"
+            className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-zinc-100 bg-white px-4 py-3 md:px-5 dark:border-zinc-800 dark:bg-zinc-950"
             style={{ paddingBottom: `max(0.75rem, calc(env(safe-area-inset-bottom, 0px) + 0.5rem))` }}
           >
-            <Button type="button" variant="outline" size="sm" onClick={handleClose} className="min-h-9">
+            <Button type="button" variant="outline" size="sm" onClick={handleClose} >
               Cancelar
             </Button>
-            <Button type="submit" size="sm" className="min-h-9 gap-1.5">
+            <Button type="submit" size="sm" className="gap-1.5">
               <ArrowRightLeft className="h-4 w-4" strokeWidth={1.75} />
               Transferir stock
             </Button>

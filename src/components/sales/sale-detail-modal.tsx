@@ -1,5 +1,6 @@
 'use client'
 
+import { formatCreditDueDate } from '@/lib/credit-status-ui'
 import { useState, useRef, useEffect } from 'react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -408,13 +409,7 @@ export default function SaleDetailModal({
             const sorted = [...active].sort(
               (a, b) => new Date(a.paymentDate).getTime() - new Date(b.paymentDate).getTime()
             )
-            const dueStr = creditRow.dueDate
-              ? new Date(creditRow.dueDate).toLocaleDateString('es-CO', {
-                  day: 'numeric',
-                  month: 'long',
-                  year: 'numeric',
-                })
-              : '—'
+            const dueStr = formatCreditDueDate(creditRow.dueDate)
 
             const abonosRows =
               sorted.length > 0

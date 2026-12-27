@@ -82,7 +82,7 @@ export default function ClientsPage() {
   }
 
   return (
-    <div className="space-y-6 bg-gray-50 py-6 dark:bg-neutral-950">
+    <div className="space-y-4 bg-white py-4 dark:bg-neutral-950 max-xl:pb-1 md:space-y-6 md:py-6">
       <ClientTable
         clients={clients}
         onView={(c) => router.push(`/clients/${c.id}`)}

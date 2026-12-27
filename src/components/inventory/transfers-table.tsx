@@ -1,11 +1,10 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import {
-  Truck,
   ChevronLeft,
   ChevronRight,
   Package,
@@ -15,7 +14,8 @@ import {
   Store as StoreIcon,
 } from 'lucide-react'
 import { StoreBadge } from '@/components/ui/store-badge'
-import { Sale, StoreStockTransfer } from '@/types'
+import { StoreStockTransfer } from '@/types'
+import type { TransferSaleRef } from '@/lib/store-stock-transfer-service'
 import { cn } from '@/lib/utils'
 import { cardShell } from '@/lib/card-shell'
 import { format } from 'date-fns'
@@ -25,7 +25,7 @@ const MAIN_STORE_ID = '00000000-0000-0000-0000-000000000001'
 
 export interface TransfersTableProps {
   transfers: StoreStockTransfer[]
-  transferSales: Map<string, Sale>
+  transferSales: Map<string, TransferSaleRef>
   loadingSalesForList: boolean
   filter: 'all' | 'pending' | 'cancelled' | 'received'
   onFilterChange: (f: 'all' | 'pending' | 'cancelled' | 'received') => void
@@ -81,7 +81,7 @@ function alnum(s: string) {
 /** Búsqueda local sobre la página actual: TRF, UUID transferencia, tienda (nombre o id), venta (id o factura). */
 function filterTransfersBySearch(
   list: StoreStockTransfer[],
-  transferSales: Map<string, Sale>,
+  transferSales: Map<string, TransferSaleRef>,
   raw: string
 ): StoreStockTransfer[] {
   const q = raw.trim().toLowerCase()
@@ -106,12 +106,6 @@ function filterTransfersBySearch(
     return false
   })
 }
-
-const searchInputClass =
-  'w-full rounded-lg border border-zinc-300 bg-white py-2 pl-9 pr-3 text-sm text-zinc-900 shadow-sm placeholder:text-zinc-400 focus:border-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-400/30 md:py-2.5 md:pl-10 dark:border-zinc-700 dark:bg-zinc-900/70 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-zinc-500 dark:focus:ring-zinc-500/25'
-
-const statusSelectClass =
-  'w-full shrink-0 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 shadow-sm focus:border-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-400/30 md:py-2.5 sm:w-[min(280px,28%)] sm:min-w-[200px] dark:border-zinc-700 dark:bg-zinc-900/70 dark:text-zinc-100 dark:focus:border-zinc-500 dark:focus:ring-zinc-500/25'
 
 export function TransfersTable({
   transfers,
@@ -157,26 +151,26 @@ export function TransfersTable({
   const saleCell = (t: StoreStockTransfer) => {
     const isFromMain = t.fromStoreId === MAIN_STORE_ID
     if (!isFromMain) {
-      return <span className="text-xs text-zinc-400">—</span>
+      return <span className="text-sm text-zinc-400">—</span>
     }
     if (loadingSalesForList) {
-      return <span className="text-xs text-zinc-400">…</span>
+      return <span className="text-sm text-zinc-400">…</span>
     }
     const sale = transferSales.get(t.id)
     if (!sale) {
-      return <span className="text-xs text-zinc-400">—</span>
+      return <span className="text-sm text-zinc-400">—</span>
     }
     return (
       <button
         type="button"
-        className="text-left font-mono text-xs text-zinc-800 underline-offset-2 hover:underline dark:text-zinc-200"
+        className="text-left font-mono text-sm text-zinc-800 underline-offset-2 hover:underline dark:text-zinc-200"
         onClick={e => {
           e.stopPropagation()
           onOpenSale(sale.id)
         }}
       >
         <span className="font-semibold">{sale.invoiceNumber || `Venta`}</span>
-        <span className="mt-0.5 block text-[11px] font-normal text-zinc-500 dark:text-zinc-400">
+        <span className="mt-0.5 block text-sm font-normal text-zinc-500 dark:text-zinc-400">
           ID {sale.id.slice(0, 8)}…
         </span>
       </button>
@@ -185,71 +179,59 @@ export function TransfersTable({
 
   return (
     <div className="space-y-4 md:space-y-6">
-      <Card className={cardShell}>
-        <CardHeader className="space-y-0 p-4 md:p-6">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-            <div className="min-w-0 flex-1 space-y-1.5">
-              <CardTitle className="flex flex-wrap items-center gap-2 text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 md:text-xl">
-                <Truck
-                  className="h-5 w-5 shrink-0 text-brand-coral"
-                  strokeWidth={1.5}
-                  aria-hidden
-                />
-                <span>Traslados de inventario</span>
-                <StoreBadge />
-              </CardTitle>
-              <p className="max-w-xl text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
-                Gestiona los traslados de productos entre tiendas
-              </p>
-            </div>
-            <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:justify-end">
-              <Button onClick={onRefresh} variant="secondary" size="sm" className="flex-1 sm:flex-none" disabled={loading}>
-                <RefreshCcw className="h-3.5 w-3.5 shrink-0" />
-                <span className="hidden md:inline">Actualizar</span>
-              </Button>
-              {canManageAllStores && onCreate && (
-                <Button onClick={onCreate} size="sm" className="flex-1 sm:flex-none">
-                  <Plus className="h-3.5 w-3.5 shrink-0" />
-                  <span className="hidden sm:inline">Nuevo traslado</span>
-                  <span className="sm:hidden">Nuevo</span>
-                </Button>
-              )}
-            </div>
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-3xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
+              Traslados
+            </h1>
+            <StoreBadge />
           </div>
-        </CardHeader>
-      </Card>
+          <p className="mt-1 text-base text-zinc-500 dark:text-zinc-400">Productos enviados entre tiendas</p>
+        </div>
+        <div className="flex w-full items-center gap-2 sm:w-auto">
+          <Button onClick={onRefresh} variant="outline" size="sm" className="h-11 flex-1 text-base sm:flex-none" disabled={loading}>
+            <RefreshCcw className="h-4 w-4 shrink-0" />
+            <span>Actualizar</span>
+          </Button>
+          {canManageAllStores && onCreate && (
+            <Button onClick={onCreate} size="sm" className="h-11 flex-1 text-base sm:flex-none">
+              <Plus className="h-4 w-4 shrink-0" />
+              <span className="hidden sm:inline">Nuevo traslado</span>
+              <span className="sm:hidden">Nuevo</span>
+            </Button>
+          )}
+        
+        </div>
+      </header>
 
-      <Card className={cardShell}>
-        <CardContent className="p-3 md:p-4">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center md:gap-4">
-            <div className="relative min-w-0 w-full flex-1 sm:min-w-0">
-              <Search
-                className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400 md:left-3"
-                aria-hidden
-              />
-              <input
-                type="search"
-                value={searchTerm}
-                onChange={e => setSearchTerm(e.target.value)}
-                placeholder="Buscar por ID de venta o tienda…"
-                className={searchInputClass}
-                aria-label="Buscar traslados por venta o tienda"
-              />
-            </div>
-            <select
-              value={filter}
-              onChange={e => onFilterChange(e.target.value as typeof filter)}
-              className={statusSelectClass}
-              aria-label="Filtrar por estado"
-            >
-              <option value="all">Todos los estados</option>
-              <option value="pending">Pendientes</option>
-              <option value="received">Recibidas</option>
-              <option value="cancelled">Canceladas</option>
-            </select>
-          </div>
-        </CardContent>
-      </Card>
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+        <div className="relative min-w-0 flex-1">
+          <Search
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"
+            aria-hidden
+          />
+          <input
+            type="search"
+            value={searchTerm}
+            onChange={e => setSearchTerm(e.target.value)}
+            placeholder="Buscar por ID de venta o tienda…"
+            className="h-11 w-full pl-10 pr-3 placeholder:text-zinc-500 rounded-xl border border-zinc-300 bg-white text-base text-zinc-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:border-zinc-700 dark:bg-zinc-900/60 dark:text-zinc-100"
+            aria-label="Buscar traslados por venta o tienda"
+          />
+        </div>
+        <select
+          value={filter}
+          onChange={e => onFilterChange(e.target.value as typeof filter)}
+          className="h-11 w-full px-3 rounded-xl border border-zinc-300 bg-white text-base text-zinc-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:border-zinc-700 dark:bg-zinc-900/60 dark:text-zinc-100 lg:w-auto lg:min-w-[180px]"
+          aria-label="Filtrar por estado"
+        >
+          <option value="all">Todos los estados</option>
+          <option value="pending">Pendientes</option>
+          <option value="received">Recibidas</option>
+          <option value="cancelled">Canceladas</option>
+        </select>
+      </div>
 
       <Card className={cn('overflow-hidden', cardShell)}>
         <CardContent className="p-0">
@@ -261,7 +243,7 @@ export function TransfersTable({
           ) : transfers.length === 0 ? (
             <div className="py-12 text-center">
               <Package className="mx-auto mb-4 h-12 w-12 text-brand-coral" />
-              <h3 className="mb-2 text-lg font-medium text-zinc-900 dark:text-zinc-50">No hay traslados</h3>
+              <h3 className="text-base font-semibold mb-2 text-zinc-900 dark:text-zinc-50">No hay traslados</h3>
               <p className="text-zinc-500 dark:text-zinc-400">
                 {canManageAllStores
                   ? 'Crea un nuevo traslado para comenzar'
@@ -271,7 +253,7 @@ export function TransfersTable({
           ) : displayedTransfers.length === 0 && hasActiveSearch ? (
             <div className="py-12 text-center">
               <Search className="mx-auto mb-4 h-12 w-12 text-zinc-400 opacity-80" />
-              <h3 className="mb-2 text-lg font-medium text-zinc-900 dark:text-zinc-50">Sin coincidencias</h3>
+              <h3 className="text-base font-semibold mb-2 text-zinc-900 dark:text-zinc-50">Sin coincidencias</h3>
               <p className="text-zinc-500 dark:text-zinc-400">
                 Prueba otro término o cambia de página si el traslado está en otro lote.
               </p>
@@ -282,7 +264,7 @@ export function TransfersTable({
           ) : (
             <>
               {hasActiveSearch && (
-                <div className="border-b border-zinc-200 bg-zinc-50/70 px-4 py-2 text-xs text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900/40 dark:text-zinc-400">
+                <div className="border-b border-zinc-200 bg-zinc-50/70 px-4 py-2 text-sm text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900/40 dark:text-zinc-400">
                   {displayedTransfers.length} coincidencia
                   {displayedTransfers.length !== 1 ? 's' : ''} en esta página
                   {transfers.length !== displayedTransfers.length
@@ -309,13 +291,13 @@ export function TransfersTable({
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0 flex-1">
-                          <div className="font-mono text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+                          <div className="font-mono text-sm font-semibold text-zinc-700 dark:text-zinc-300">
                             {t.transferNumber || `#${t.id.slice(0, 8)}`}
                           </div>
                           {t.fromStoreId === MAIN_STORE_ID && transferSales.get(t.id) && (
                             <button
                               type="button"
-                              className="mt-1 block text-left text-[11px] font-mono text-zinc-500 underline-offset-2 hover:underline"
+                              className="mt-1 block text-left text-sm font-mono text-zinc-500 underline-offset-2 hover:underline"
                               onClick={e => {
                                 e.stopPropagation()
                                 const s = transferSales.get(t.id)
@@ -327,20 +309,20 @@ export function TransfersTable({
                           )}
                           <dl className="mt-3 grid grid-cols-2 gap-2 border-t border-zinc-200/80 pt-3 text-left dark:border-zinc-800">
                             <div>
-                              <dt className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">Desde → Hacia</dt>
-                              <dd className="mt-0.5 text-xs text-zinc-800 dark:text-zinc-200">
+                              <dt className="text-sm font-medium text-zinc-500">Desde → Hacia</dt>
+                              <dd className="mt-0.5 text-base text-zinc-800 dark:text-zinc-200">
                                 {t.fromStoreName} → {t.toStoreName}
                               </dd>
                             </div>
                             <div className="text-right">
-                              <dt className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">Fecha</dt>
-                              <dd className="mt-0.5 text-xs tabular-nums text-zinc-700 dark:text-zinc-300">
+                              <dt className="text-sm font-medium text-zinc-500">Fecha</dt>
+                              <dd className="mt-0.5 text-base tabular-nums text-zinc-700 dark:text-zinc-300">
                                 {date} {time}
                               </dd>
                             </div>
                           </dl>
                           <div className="mt-2">
-                            <Badge className={cn('text-[11px]', transferStatusBadge(t.status))}>
+                            <Badge className={cn('text-sm', transferStatusBadge(t.status))}>
                               {transferStatusLabel(t.status)}
                             </Badge>
                           </div>
@@ -353,28 +335,28 @@ export function TransfersTable({
 
               <div className="hidden md:block">
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[960px] border-collapse text-sm">
+                  <table className="w-full min-w-[960px] border-collapse text-base">
                     <thead>
                       <tr className="border-b border-zinc-200 dark:border-zinc-800">
-                        <th className="whitespace-nowrap bg-zinc-50/80 px-4 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-zinc-500 dark:bg-zinc-900/50 dark:text-zinc-500">
+                        <th className="whitespace-nowrap px-4 py-3 text-left text-sm font-medium text-zinc-500 dark:text-zinc-500">
                           Traslado
                         </th>
-                        <th className="whitespace-nowrap bg-zinc-50/80 px-4 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-zinc-500 dark:bg-zinc-900/50 dark:text-zinc-500">
+                        <th className="whitespace-nowrap px-4 py-3 text-left text-sm font-medium text-zinc-500 dark:text-zinc-500">
                           Venta / ID
                         </th>
-                        <th className="whitespace-nowrap bg-zinc-50/80 px-4 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-zinc-500 dark:bg-zinc-900/50 dark:text-zinc-500">
+                        <th className="whitespace-nowrap px-4 py-3 text-left text-sm font-medium text-zinc-500 dark:text-zinc-500">
                           Desde
                         </th>
-                        <th className="whitespace-nowrap bg-zinc-50/80 px-4 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-zinc-500 dark:bg-zinc-900/50 dark:text-zinc-500">
+                        <th className="whitespace-nowrap px-4 py-3 text-left text-sm font-medium text-zinc-500 dark:text-zinc-500">
                           Hacia
                         </th>
-                        <th className="whitespace-nowrap bg-zinc-50/80 px-4 py-3 text-right text-[11px] font-medium uppercase tracking-wider text-zinc-500 dark:bg-zinc-900/50 dark:text-zinc-500">
+                        <th className="whitespace-nowrap px-4 py-3 text-right text-sm font-medium text-zinc-500 dark:text-zinc-500">
                           Unidades
                         </th>
-                        <th className="whitespace-nowrap bg-zinc-50/80 px-4 py-3 text-center text-[11px] font-medium uppercase tracking-wider text-zinc-500 dark:bg-zinc-900/50 dark:text-zinc-500">
+                        <th className="whitespace-nowrap px-4 py-3 text-center text-sm font-medium text-zinc-500 dark:text-zinc-500">
                           Estado
                         </th>
-                        <th className="whitespace-nowrap bg-zinc-50/80 px-4 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-zinc-500 dark:bg-zinc-900/50 dark:text-zinc-500">
+                        <th className="whitespace-nowrap px-4 py-3 text-left text-sm font-medium text-zinc-500 dark:text-zinc-500">
                           Fecha
                         </th>
                       </tr>
@@ -388,7 +370,7 @@ export function TransfersTable({
                             className="cursor-pointer transition-colors hover:bg-zinc-50/90 dark:hover:bg-zinc-800/25"
                             onClick={() => onView(t)}
                           >
-                            <td className="whitespace-nowrap px-4 py-3 font-mono text-xs font-medium text-zinc-900 dark:text-zinc-100">
+                            <td className="whitespace-nowrap px-4 py-3 font-mono text-sm font-medium text-zinc-900 dark:text-zinc-100">
                               {t.transferNumber || `#${t.id.slice(0, 8)}`}
                             </td>
                             <td className="max-w-[12rem] px-4 py-3" onClick={e => e.stopPropagation()}>
@@ -410,13 +392,13 @@ export function TransfersTable({
                               {totalQty(t)}
                             </td>
                             <td className="px-4 py-3 text-center">
-                              <Badge className={cn('inline-flex w-fit text-[11px]', transferStatusBadge(t.status))}>
+                              <Badge className={cn('inline-flex w-fit text-sm', transferStatusBadge(t.status))}>
                                 {transferStatusLabel(t.status)}
                               </Badge>
                             </td>
                             <td className="whitespace-nowrap px-4 py-3 text-zinc-700 dark:text-zinc-300">
                               <div className="text-sm tabular-nums">{date}</div>
-                              <div className="text-xs text-zinc-500">{time}</div>
+                              <div className="text-sm text-zinc-500">{time}</div>
                             </td>
                           </tr>
                         )
@@ -443,13 +425,13 @@ export function TransfersTable({
                         const showEllipsis = index > 0 && page - array[index - 1] > 1
                         return (
                           <div key={page} className="flex items-center">
-                            {showEllipsis && <span className="px-1 text-xs text-zinc-400">…</span>}
+                            {showEllipsis && <span className="px-1 text-sm text-zinc-400">…</span>}
                             <button
                               type="button"
                               onClick={() => onPageChange(page)}
                               disabled={loading}
                               className={cn(
-                                'h-9 min-w-[36px] rounded border px-2 text-xs transition-colors sm:h-7 sm:min-w-[28px]',
+                                'h-9 min-w-[36px] rounded border px-2 text-sm transition-colors sm:h-7 sm:min-w-[28px]',
                                 page === currentPage
                                   ? 'border-zinc-300 bg-zinc-100 font-medium text-zinc-900 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100'
                                   : 'border-zinc-200 text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800'

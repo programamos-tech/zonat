@@ -60,18 +60,18 @@ export function ConfirmModal({
   return createPortal(
     <div className="zonat-modal-scrim fixed inset-0 z-[100] flex items-center justify-center overflow-hidden overscroll-none px-3 py-3 sm:py-5 xl:left-60">
       <div
-        className="zonat-preserve-surface flex w-full max-w-md flex-col overflow-hidden rounded-2xl border border-zinc-200/80 bg-white/95 shadow-2xl dark:border-zinc-700/80 dark:bg-zinc-950/95"
+        className="zonat-preserve-surface flex w-full max-w-md flex-col overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-2xl dark:border-zinc-700/80 dark:bg-zinc-950"
         role="dialog"
         aria-modal="true"
         aria-labelledby="confirm-modal-title"
         aria-describedby="confirm-modal-desc"
       >
-        <header className="flex shrink-0 items-center justify-between gap-3 border-b border-zinc-100 bg-white/90 px-4 py-3 dark:border-zinc-800 dark:bg-zinc-950/90">
+        <header className="flex shrink-0 items-center justify-between gap-3 border-b border-zinc-100 bg-white px-4 py-3 dark:border-zinc-800 dark:bg-zinc-950">
           <div className="flex min-w-0 items-center gap-2.5">
             <Icon className={cn('h-5 w-5 shrink-0', iconClass)} strokeWidth={1.75} aria-hidden />
             <h2
               id="confirm-modal-title"
-              className="truncate text-base font-semibold tracking-tight text-zinc-900 dark:text-white"
+              className="text-xl font-semibold truncate tracking-tight text-zinc-900 dark:text-white"
             >
               {title}
             </h2>
@@ -93,10 +93,10 @@ export function ConfirmModal({
         </div>
 
         <footer
-          className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-zinc-100 bg-white/90 px-4 py-3 dark:border-zinc-800 dark:bg-zinc-950/90"
+          className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-zinc-100 bg-white px-4 py-3 dark:border-zinc-800 dark:bg-zinc-950"
           style={{ paddingBottom: `max(0.75rem, calc(env(safe-area-inset-bottom, 0px) + 0.5rem))` }}
         >
-          <Button type="button" variant="outline" size="sm" onClick={onClose} className="min-h-9">
+          <Button type="button" variant="outline" size="sm" onClick={onClose} >
             {cancelText}
           </Button>
           <Button

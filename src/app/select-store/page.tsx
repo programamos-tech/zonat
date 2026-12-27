@@ -114,7 +114,7 @@ export default function SelectStorePage() {
               className="object-contain"
             />
           </div>
-          <h1 className="text-xl md:text-2xl font-bold text-gray-900 dark:text-white">
+          <h1 className="text-2xl font-semibold md:text-3xl text-gray-900 dark:text-white">
             Selecciona la tienda a la que deseas acceder
           </h1>
         </div>
@@ -145,7 +145,7 @@ export default function SelectStorePage() {
                     <Crown className="h-2 w-2 md:h-2.5 md:w-2.5" />
                   </div>
                 </div>
-                <p className="text-[10px] md:text-xs font-medium text-gray-900 dark:text-white text-center line-clamp-2 leading-tight">
+                <p className="text-sm md:text-xs font-medium text-gray-900 dark:text-white text-center line-clamp-2 leading-tight">
                   {mainStore.name}
                 </p>
               </CardContent>
@@ -175,11 +175,11 @@ export default function SelectStorePage() {
                     <StoreIcon className="h-6 w-6 md:h-8 md:w-8 text-gray-400 dark:text-gray-500" />
                   )}
                 </div>
-                <p className="text-[10px] md:text-xs font-medium text-gray-900 dark:text-white text-center line-clamp-2 leading-tight">
+                <p className="text-sm md:text-xs font-medium text-gray-900 dark:text-white text-center line-clamp-2 leading-tight">
                   {store.name}
                 </p>
                 {!store.isActive && (
-                  <p className="text-[9px] md:text-[10px] text-red-600 dark:text-red-400 mt-0.5">
+                  <p className="text-sm md:text-xs text-red-600 dark:text-red-400 mt-0.5">
                     Inactiva
                   </p>
                 )}
@@ -213,7 +213,7 @@ export default function SelectStorePage() {
                     <Crown className="h-2.5 w-2.5 md:h-4 md:w-4" />
                   </div>
                 </div>
-                <p className="text-xs md:text-sm font-medium text-gray-900 dark:text-white text-center line-clamp-2 leading-tight">
+                <p className="text-sm font-medium text-gray-900 dark:text-white text-center line-clamp-2 leading-tight">
                   {mainStore.name}
                 </p>
               </CardContent>
@@ -243,11 +243,11 @@ export default function SelectStorePage() {
                     <StoreIcon className="h-8 w-8 md:h-10 md:w-10 text-gray-400 dark:text-gray-500" />
                   )}
                 </div>
-                <p className="text-xs md:text-sm font-medium text-gray-900 dark:text-white text-center line-clamp-2 leading-tight">
+                <p className="text-sm font-medium text-gray-900 dark:text-white text-center line-clamp-2 leading-tight">
                   {store.name}
                 </p>
                 {!store.isActive && (
-                  <p className="text-[10px] md:text-xs text-red-600 dark:text-red-400 mt-0.5">
+                  <p className="text-sm md:text-xs text-red-600 dark:text-red-400 mt-0.5">
                     Inactiva
                   </p>
                 )}

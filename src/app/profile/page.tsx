@@ -5,7 +5,6 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { useAuth } from '@/contexts/auth-context'
 import {
-  User,
   LogOut,
   Mail,
   Shield,
@@ -54,7 +53,7 @@ export default function ProfilePage() {
   if (!user) {
     return (
       <RoleProtectedRoute module="dashboard" requiredAction="view">
-        <div className="flex min-h-screen items-center justify-center bg-gradient-to-b from-zinc-50/90 via-white to-zinc-50/80 dark:from-zinc-950 dark:via-zinc-950 dark:to-zinc-900">
+        <div className="flex min-h-screen items-center justify-center bg-white dark:bg-neutral-950">
           <div className="text-center">
             <div className="mx-auto mb-4 h-9 w-9 animate-spin rounded-full border-2 border-zinc-200 border-t-zinc-600 dark:border-zinc-700 dark:border-t-zinc-300" />
             <p className="text-sm text-zinc-600 dark:text-zinc-400">Cargando perfil…</p>
@@ -66,27 +65,18 @@ export default function ProfilePage() {
 
   return (
     <RoleProtectedRoute module="dashboard" requiredAction="view">
-      <div className="min-h-screen bg-gradient-to-b from-zinc-50/90 via-white to-zinc-50/80 pb-24 dark:from-zinc-950 dark:via-zinc-950 dark:to-zinc-900 xl:pb-8">
-        <div className="py-4 md:py-8">
+      <div className="min-h-screen pb-24 xl:pb-8 bg-white dark:bg-neutral-950">
+        <div className="py-4 md:py-6">
           {/* Encabezado — misma jerarquía que facturador */}
           <div className="mb-6 md:mb-8">
-            <div className="flex flex-wrap items-center gap-2 text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 md:text-xl">
-              <User
-                className="h-5 w-5 shrink-0 text-brand-lime"
-                strokeWidth={1.5}
-                aria-hidden
-              />
-              <span>Mi perfil</span>
-            </div>
-            <p className="mt-1 max-w-xl text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
-              Información de tu cuenta y configuración
-            </p>
+            <h1 className="text-3xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">Mi perfil</h1>
+            <p className="mt-1 text-base text-zinc-500 dark:text-zinc-400">Tu cuenta y tus preferencias</p>
           </div>
 
           {/* En escritorio el tema está en el sidebar; en móvil/tablet también en la barra inferior */}
           <Card className={cn(cardShell, 'mb-4 xl:hidden')}>
             <CardContent className="p-4 md:p-5">
-              <p className="mb-2 text-[10px] font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+              <p className="mb-2 text-sm font-medium text-zinc-500 dark:text-zinc-400">
                 Apariencia
               </p>
               <SidebarThemeToggle className="w-full max-w-sm" />
@@ -95,7 +85,7 @@ export default function ProfilePage() {
 
           <Card className={cn(cardShell, 'mb-4')}>
             <CardContent className="p-4 md:p-5">
-              <p className="mb-3 text-[10px] font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+              <p className="mb-3 text-sm font-medium text-zinc-500 dark:text-zinc-400">
                 Facturación
               </p>
               <SalesPosModeToggle className="border-0 bg-transparent p-0 dark:bg-transparent" />
@@ -112,7 +102,7 @@ export default function ProfilePage() {
                   size="xl"
                   className="ring-1 ring-zinc-200/80 dark:ring-zinc-700"
                 />
-                <h2 className="mt-4 text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
+                <h2 className="text-lg font-semibold mt-4 tracking-tight text-zinc-900 dark:text-zinc-50">
                   {user.name}
                 </h2>
                 <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
@@ -134,7 +124,7 @@ export default function ProfilePage() {
             {/* Detalle */}
             <Card className={cn(cardShell, 'lg:col-span-2')}>
               <CardHeader className="space-y-0 border-b border-zinc-200/80 px-4 pb-3 pt-4 dark:border-zinc-800 md:px-6 md:pb-4 md:pt-5">
-                <CardTitle className="text-base font-medium text-zinc-900 dark:text-zinc-100">
+                <CardTitle className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
                   Información personal
                 </CardTitle>
               </CardHeader>
@@ -147,10 +137,10 @@ export default function ProfilePage() {
                       aria-hidden
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                      <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400">
                         Correo electrónico
                       </p>
-                      <p className="mt-0.5 break-words text-sm text-zinc-900 dark:text-zinc-100">
+                      <p className="mt-0.5 break-words text-base text-zinc-900 dark:text-zinc-100">
                         {user.email}
                       </p>
                     </div>
@@ -162,10 +152,10 @@ export default function ProfilePage() {
                       aria-hidden
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                      <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400">
                         Rol
                       </p>
-                      <p className="mt-0.5 text-sm text-zinc-900 dark:text-zinc-100">
+                      <p className="mt-0.5 text-base text-zinc-900 dark:text-zinc-100">
                         {getRoleLabel(user.role)}
                       </p>
                     </div>
@@ -177,10 +167,10 @@ export default function ProfilePage() {
                       aria-hidden
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                      <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400">
                         Último inicio de sesión
                       </p>
-                      <p className="mt-0.5 text-sm text-zinc-900 dark:text-zinc-100">
+                      <p className="mt-0.5 text-base text-zinc-900 dark:text-zinc-100">
                         {formatDate(user.lastLogin)}
                       </p>
                     </div>
@@ -192,10 +182,10 @@ export default function ProfilePage() {
                       aria-hidden
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                      <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400">
                         Cuenta creada
                       </p>
-                      <p className="mt-0.5 text-sm text-zinc-900 dark:text-zinc-100">
+                      <p className="mt-0.5 text-base text-zinc-900 dark:text-zinc-100">
                         {formatDate(user.createdAt)}
                       </p>
                     </div>
@@ -219,7 +209,7 @@ export default function ProfilePage() {
                         <Badge
                           key={index}
                           variant="outline"
-                          className="rounded-md border-zinc-200/90 bg-zinc-50/90 px-2 py-0.5 text-xs font-medium normal-case text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800/60 dark:text-zinc-300"
+                          className="rounded-md border-zinc-200/90 bg-zinc-50/90 px-2 py-0.5 text-sm font-medium normal-case text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800/60 dark:text-zinc-300"
                         >
                           {permission.module}
                         </Badge>

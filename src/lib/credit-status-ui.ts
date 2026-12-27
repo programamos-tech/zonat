@@ -69,50 +69,38 @@ const iconSize = {
   md: 'h-4 w-4',
 } as const
 
-/**
- * Chip con borde (tablas, listas, Badge outline).
- */
+const STATUS_COLOR = {
+  green: 'border-transparent bg-green-100 text-green-800 hover:bg-green-100 dark:bg-green-900/20 dark:text-green-400 dark:hover:bg-green-900/20',
+  yellow: 'border-transparent bg-yellow-100 text-yellow-800 hover:bg-yellow-100 dark:bg-yellow-900/20 dark:text-yellow-400 dark:hover:bg-yellow-900/20',
+  blue: 'border-transparent bg-sky-100 text-sky-800 hover:bg-sky-100 dark:bg-sky-900/30 dark:text-sky-300 dark:hover:bg-sky-900/30',
+  red: 'border-transparent bg-red-100 text-red-800 hover:bg-red-100 dark:bg-red-900/20 dark:text-red-400 dark:hover:bg-red-900/20',
+  gray: 'border-transparent bg-zinc-100 text-zinc-700 hover:bg-zinc-100 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-800',
+} as const
+
+/** Colores de los estados: los mismos de la lista de Ventas. */
 export function creditStatusBadgeClass(status: string, credit?: Credit | null): string {
-  if (isCreditCancelled(credit)) {
-    return 'border-brand-coral/45 bg-brand-coral-soft text-brand-coral-muted dark:border-brand-coral/50 dark:bg-brand-coral/15 dark:text-brand-coral'
-  }
+  if (isCreditCancelled(credit)) return STATUS_COLOR.red
   switch (status) {
     case 'completed':
-      return 'border-emerald-500/40 bg-emerald-500/[0.11] text-emerald-900 dark:border-emerald-500/45 dark:bg-emerald-950/50 dark:text-emerald-300'
+      return STATUS_COLOR.green
     case 'partial':
-      return 'border-sky-500/40 bg-sky-500/[0.11] text-sky-950 dark:border-sky-400/45 dark:bg-sky-950/45 dark:text-sky-200'
+      return STATUS_COLOR.blue
     case 'pending':
-      return 'border-amber-500/45 bg-amber-500/[0.14] text-amber-950 dark:border-amber-400/50 dark:bg-amber-950/40 dark:text-amber-200'
+      return STATUS_COLOR.yellow
     case 'overdue':
-      return 'border-rose-500/45 bg-rose-500/[0.12] text-rose-950 dark:border-rose-400/50 dark:bg-rose-950/45 dark:text-rose-200'
     case 'cancelled':
-      return 'border-brand-coral/45 bg-brand-coral-soft text-brand-coral-muted dark:border-brand-coral/50 dark:bg-brand-coral/15 dark:text-brand-coral'
+      return STATUS_COLOR.red
     default:
-      return 'border-zinc-200/90 bg-zinc-50 text-zinc-800 dark:border-zinc-600 dark:bg-zinc-900/50 dark:text-zinc-300'
+      return STATUS_COLOR.gray
   }
 }
 
-/**
- * Badge relleno (modales), con hover suave.
- */
-export function creditStatusSolidBadgeClass(status: string, credit?: Credit | null): string {
-  if (isCreditCancelled(credit)) {
-    return 'border-transparent bg-brand-coral text-white shadow-none hover:bg-brand-coral-muted dark:bg-brand-coral dark:text-white dark:hover:bg-brand-coral-muted'
-  }
-  switch (status) {
-    case 'completed':
-      return 'border-transparent bg-emerald-500/18 text-emerald-950 shadow-none dark:bg-emerald-500/22 dark:text-emerald-100 hover:bg-emerald-500/26 dark:hover:bg-emerald-500/30'
-    case 'partial':
-      return 'border-transparent bg-sky-500/18 text-sky-950 shadow-none dark:bg-sky-500/22 dark:text-sky-100 hover:bg-sky-500/26 dark:hover:bg-sky-500/30'
-    case 'pending':
-      return 'border-transparent bg-amber-500/20 text-amber-950 shadow-none dark:bg-amber-500/22 dark:text-amber-100 hover:bg-amber-500/28 dark:hover:bg-amber-500/32'
-    case 'overdue':
-      return 'border-transparent bg-rose-500/18 text-rose-950 shadow-none dark:bg-rose-500/22 dark:text-rose-100 hover:bg-rose-500/28 dark:hover:bg-rose-500/32'
-    case 'cancelled':
-      return 'border-transparent bg-brand-coral text-white shadow-none hover:bg-brand-coral-muted dark:bg-brand-coral dark:text-white dark:hover:bg-brand-coral-muted'
-    default:
-      return 'border-transparent bg-zinc-200/80 text-zinc-900 shadow-none dark:bg-zinc-700/80 dark:text-zinc-100'
-  }
+export const creditStatusSolidBadgeClass = creditStatusBadgeClass
+
+/** El vencimiento es un día sin hora: se muestra tal como se guardó, sin correrlo por la zona horaria. */
+export function formatCreditDueDate(iso: string | undefined | null): string {
+  const date = parseCreditDueDateLocal(iso)
+  return date ? date.toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'
 }
 
 export function creditStatusIconClass(
@@ -123,7 +111,7 @@ export function creditStatusIconClass(
   const dim = iconSize[size]
   const base = `${dim} shrink-0`
   if (isCreditCancelled(credit)) {
-    return `${base} text-brand-coral`
+    return `${base} text-red-600 dark:text-red-400`
   }
   switch (status) {
     case 'completed':
@@ -133,9 +121,9 @@ export function creditStatusIconClass(
     case 'pending':
       return `${base} text-amber-600 dark:text-amber-500`
     case 'overdue':
-      return `${base} text-rose-600 dark:text-rose-400`
+      return `${base} text-red-600 dark:text-red-400`
     case 'cancelled':
-      return `${base} text-brand-coral`
+      return `${base} text-red-600 dark:text-red-400`
     default:
       return `${base} text-zinc-500 dark:text-zinc-400`
   }
@@ -147,7 +135,7 @@ export function creditStatusLabel(
   options?: { completedLabel?: string }
 ): string {
   if (isCreditCancelled(credit)) return 'Anulado'
-  const completed = options?.completedLabel ?? 'Completado'
+  const completed = options?.completedLabel ?? 'Pagado'
   switch (status) {
     case 'pending':
       return 'Pendiente'

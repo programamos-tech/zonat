@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button'
 import { useState, useEffect, useLayoutEffect } from 'react'
 import { createPortal } from 'react-dom'
 import {
@@ -22,7 +23,7 @@ interface ClientModalProps {
 }
 
 const inputBase =
-  'w-full rounded-lg border border-zinc-200/90 bg-white/95 px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 transition-[opacity,background-color,border-color] focus:border-zinc-400 focus:outline-none focus:ring-1 focus:ring-zinc-400/30 dark:border-zinc-600 dark:bg-zinc-900/95 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-zinc-500 dark:focus:ring-zinc-500/25'
+  'w-full rounded-xl border bg-white px-3 py-2.5 text-base text-zinc-900 placeholder:text-zinc-400 transition-[opacity,background-color,border-color] dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500 border-zinc-300 dark:border-zinc-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30'
 
 function SectionCard({
   icon: Icon,
@@ -36,14 +37,14 @@ function SectionCard({
   children: React.ReactNode
 }) {
   return (
-    <div className="rounded-xl border border-zinc-200/90 bg-white/80 p-3.5 dark:border-zinc-700/80 dark:bg-zinc-900/80 md:p-4">
+    <div className="rounded-xl border border-zinc-200/90 bg-white p-3.5 dark:border-zinc-700/80 dark:bg-zinc-900 md:p-4">
       <div className="mb-3 flex items-center gap-2">
         <Icon
           className={cn('h-4 w-4 shrink-0', iconClassName ?? 'text-zinc-500 dark:text-zinc-400')}
           strokeWidth={1.75}
           aria-hidden
         />
-        <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{title}</h3>
+        <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">{title}</h3>
       </div>
       {children}
     </div>
@@ -203,7 +204,7 @@ export function ClientModal({ isOpen, onClose, onSave, client }: ClientModalProp
   const modal = (
     <div className="zonat-modal-scrim fixed inset-0 z-[100] flex items-center justify-center px-3 py-3 sm:py-5 xl:left-60">
       <div
-        className="zonat-preserve-surface flex max-h-[calc(100dvh-1.5rem)] w-full max-w-[min(68rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border border-zinc-200/80 bg-white/95 shadow-2xl dark:border-zinc-700/80 dark:bg-zinc-950/95 sm:max-h-[calc(100dvh-2.5rem)]"
+        className="zonat-preserve-surface flex max-h-[calc(100dvh-1.5rem)] w-full max-w-[min(68rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-2xl dark:border-zinc-700/80 dark:bg-zinc-950 sm:max-h-[calc(100dvh-2.5rem)]"
         role="dialog"
         aria-modal="true"
         aria-labelledby="client-modal-title"
@@ -214,7 +215,7 @@ export function ClientModal({ isOpen, onClose, onSave, client }: ClientModalProp
             <div className="min-w-0">
               <h2
                 id="client-modal-title"
-                className="text-lg font-bold tracking-tight text-zinc-900 dark:text-white"
+                className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-white"
               >
                 {isEdit ? 'Editar Cliente' : 'Nuevo Cliente'}
               </h2>
@@ -240,7 +241,7 @@ export function ClientModal({ isOpen, onClose, onSave, client }: ClientModalProp
                 <div>
                   <label
                     htmlFor="client-name"
-                    className="mb-1.5 block text-xs font-medium text-zinc-600 dark:text-zinc-400"
+                    className="mb-1.5 block text-sm font-medium text-zinc-600 dark:text-zinc-400"
                   >
                     Nombre del Cliente <span className="text-brand-coral">*</span>
                   </label>
@@ -252,11 +253,11 @@ export function ClientModal({ isOpen, onClose, onSave, client }: ClientModalProp
                     placeholder="Ej. Juan Pérez"
                     className={cn(inputBase, errors.name && 'border-red-400')}
                   />
-                  {errors.name && <p className="mt-1 text-xs text-red-500">{errors.name}</p>}
+                  {errors.name && <p className="mt-1 text-sm text-red-500">{errors.name}</p>}
                 </div>
 
                 <div>
-                  <span className="mb-1.5 block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                  <span className="mb-1.5 block text-sm font-medium text-zinc-600 dark:text-zinc-400">
                     Tipo de Cliente
                   </span>
                   <div className="flex rounded-lg border border-zinc-200 bg-zinc-50 p-0.5 dark:border-zinc-700 dark:bg-zinc-900/50">
@@ -269,7 +270,7 @@ export function ClientModal({ isOpen, onClose, onSave, client }: ClientModalProp
                           type="button"
                           onClick={() => handleInputChange('type', opt.value)}
                           className={cn(
-                            'flex min-h-10 flex-1 flex-col items-center justify-center gap-1 rounded-md px-1.5 py-1.5 text-center text-[11px] font-medium transition-colors sm:flex-row sm:gap-1.5 sm:text-sm',
+                            'flex min-h-10 flex-1 flex-col items-center justify-center gap-1 rounded-md px-1.5 py-1.5 text-center text-sm font-medium transition-colors sm:flex-row sm:gap-1.5',
                             active
                               ? getTypeSelectedClass(opt.value)
                               : 'text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200'
@@ -290,7 +291,7 @@ export function ClientModal({ isOpen, onClose, onSave, client }: ClientModalProp
                 <div>
                   <label
                     htmlFor="client-document"
-                    className="mb-1.5 block text-xs font-medium text-zinc-600 dark:text-zinc-400"
+                    className="mb-1.5 block text-sm font-medium text-zinc-600 dark:text-zinc-400"
                   >
                     Cédula/NIT <span className="text-brand-coral">*</span>
                   </label>
@@ -303,14 +304,14 @@ export function ClientModal({ isOpen, onClose, onSave, client }: ClientModalProp
                     className={cn(inputBase, errors.document && 'border-red-400')}
                   />
                   {errors.document && (
-                    <p className="mt-1 text-xs text-red-500">{errors.document}</p>
+                    <p className="mt-1 text-sm text-red-500">{errors.document}</p>
                   )}
                 </div>
 
                 <div>
                   <label
                     htmlFor="client-phone"
-                    className="mb-1.5 block text-xs font-medium text-zinc-600 dark:text-zinc-400"
+                    className="mb-1.5 block text-sm font-medium text-zinc-600 dark:text-zinc-400"
                   >
                     Teléfono
                   </label>
@@ -327,7 +328,7 @@ export function ClientModal({ isOpen, onClose, onSave, client }: ClientModalProp
                 <div>
                   <label
                     htmlFor="client-email"
-                    className="mb-1.5 block text-xs font-medium text-zinc-600 dark:text-zinc-400"
+                    className="mb-1.5 block text-sm font-medium text-zinc-600 dark:text-zinc-400"
                   >
                     Email <span className="font-normal text-zinc-400">(opcional)</span>
                   </label>
@@ -339,8 +340,8 @@ export function ClientModal({ isOpen, onClose, onSave, client }: ClientModalProp
                     placeholder="Ej. correo@ejemplo.com"
                     className={cn(inputBase, errors.email && 'border-red-400')}
                   />
-                  {errors.email && <p className="mt-1 text-xs text-red-500">{errors.email}</p>}
-                  <p className="mt-1.5 text-[11px] leading-relaxed text-zinc-500">
+                  {errors.email && <p className="mt-1 text-sm text-red-500">{errors.email}</p>}
+                  <p className="mt-1.5 text-sm leading-relaxed text-zinc-500">
                     Si no tienes email, déjalo vacío o escribe &quot;N/A&quot;
                   </p>
                 </div>
@@ -352,7 +353,7 @@ export function ClientModal({ isOpen, onClose, onSave, client }: ClientModalProp
                 <div>
                   <label
                     htmlFor="client-address"
-                    className="mb-1.5 block text-xs font-medium text-zinc-600 dark:text-zinc-400"
+                    className="mb-1.5 block text-sm font-medium text-zinc-600 dark:text-zinc-400"
                   >
                     Dirección
                   </label>
@@ -370,7 +371,7 @@ export function ClientModal({ isOpen, onClose, onSave, client }: ClientModalProp
                   <div>
                     <label
                       htmlFor="client-city"
-                      className="mb-1.5 block text-xs font-medium text-zinc-600 dark:text-zinc-400"
+                      className="mb-1.5 block text-sm font-medium text-zinc-600 dark:text-zinc-400"
                     >
                       Ciudad
                     </label>
@@ -386,7 +387,7 @@ export function ClientModal({ isOpen, onClose, onSave, client }: ClientModalProp
                   <div>
                     <label
                       htmlFor="client-state"
-                      className="mb-1.5 block text-xs font-medium text-zinc-600 dark:text-zinc-400"
+                      className="mb-1.5 block text-sm font-medium text-zinc-600 dark:text-zinc-400"
                     >
                       Estado
                     </label>
@@ -438,20 +439,12 @@ export function ClientModal({ isOpen, onClose, onSave, client }: ClientModalProp
           className="flex shrink-0 flex-wrap items-center justify-end gap-3 border-t border-zinc-200 bg-white px-4 py-4 md:px-6 dark:border-zinc-800 dark:bg-zinc-950"
           style={{ paddingBottom: `max(1rem, calc(env(safe-area-inset-bottom, 0px) + 0.75rem))` }}
         >
-          <button
-            type="button"
-            onClick={handleClose}
-            className="inline-flex min-h-10 items-center justify-center rounded-lg border border-zinc-300 bg-transparent px-5 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-100 dark:border-zinc-500/80 dark:text-white dark:hover:bg-zinc-800/80"
-          >
+          <Button type="button" variant="outline" size="sm" onClick={handleClose}>
             Cancelar
-          </button>
-          <button
-            type="button"
-            onClick={handleSave}
-            className="inline-flex min-h-10 items-center justify-center rounded-lg bg-brand-lime px-6 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-lime-muted"
-          >
+          </Button>
+          <Button type="button" size="sm" onClick={handleSave}>
             {isEdit ? 'Actualizar Cliente' : 'Crear Cliente'}
-          </button>
+          </Button>
         </footer>
       </div>
     </div>

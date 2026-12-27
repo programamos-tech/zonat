@@ -296,12 +296,12 @@ export function CSVImportModal({ isOpen, onClose, onImport }: CSVImportModalProp
                               <p className="text-sm font-medium text-gray-900 dark:text-white">
                                 {product.name}
                               </p>
-                              <p className="text-xs text-gray-500 dark:text-gray-400">
+                              <p className="text-sm text-gray-500 dark:text-gray-400">
                                 Ref: {product.reference} | {product.brand}
                               </p>
                             </div>
                           </div>
-                          <div className="text-right text-xs">
+                          <div className="text-right text-sm">
                             <p className="text-gray-600 dark:text-gray-300">
                               ${product.cost.toLocaleString()} → ${product.price.toLocaleString()}
                             </p>

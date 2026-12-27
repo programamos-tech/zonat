@@ -182,8 +182,8 @@ export function CreditDetailModal({ isOpen, onClose, credit, clientCredits = [],
           <div className="flex items-center space-x-3">
             <CreditCard className="h-6 w-6 text-orange-600" />
             <div>
-              <h2 className="text-xl md:text-2xl font-bold text-gray-900 dark:text-white">Detalle de Crédito</h2>
-              <p className="text-xs md:text-sm text-gray-600 dark:text-gray-400">{currentCredit?.invoiceNumber}</p>
+              <h2 className="text-xl font-semibold text-gray-900 dark:text-white">Detalle de Crédito</h2>
+              <p className="text-sm text-gray-600 dark:text-gray-400">{currentCredit?.invoiceNumber}</p>
             </div>
           </div>
           <Button
@@ -229,7 +229,7 @@ export function CreditDetailModal({ isOpen, onClose, credit, clientCredits = [],
                                 <div className="flex items-center gap-3">
                                   <CreditCard className="h-5 w-5 text-orange-600 dark:text-orange-400 flex-shrink-0" />
                                   <div>
-                                    <div className="text-xs text-gray-500 dark:text-gray-400 mb-1">Factura</div>
+                                    <div className="text-sm text-gray-500 dark:text-gray-400 mb-1">Factura</div>
                                     <div className="text-base font-mono font-semibold text-blue-600 dark:text-blue-400">
                                       {c.invoiceNumber}
                                     </div>
@@ -237,7 +237,7 @@ export function CreditDetailModal({ isOpen, onClose, credit, clientCredits = [],
                                 </div>
                                 
                                 <div>
-                                  <div className="text-xs text-gray-500 dark:text-gray-400 mb-1">Estado</div>
+                                  <div className="text-sm text-gray-500 dark:text-gray-400 mb-1">Estado</div>
                                   <Badge
                                     className={cn(
                                       creditStatusSolidBadgeClass(displayStatus, c),
@@ -250,21 +250,21 @@ export function CreditDetailModal({ isOpen, onClose, credit, clientCredits = [],
                                 </div>
                                 
                                 <div>
-                                  <div className="text-xs text-gray-500 dark:text-gray-400 mb-1">Valor factura</div>
+                                  <div className="text-sm text-gray-500 dark:text-gray-400 mb-1">Valor factura</div>
                                   <div className="text-base font-semibold text-gray-900 dark:text-white">
                                     {formatCurrency(c.totalAmount)}
                                   </div>
                                 </div>
                                 
                                 <div>
-                                  <div className="text-xs text-gray-500 dark:text-gray-400 mb-1">Pagado</div>
+                                  <div className="text-sm text-gray-500 dark:text-gray-400 mb-1">Pagado</div>
                                   <div className="text-base font-semibold text-green-600 dark:text-green-400">
                                     {formatCurrency(c.paidAmount || 0)}
                                   </div>
                                 </div>
                                 
                                 <div>
-                                  <div className="text-xs text-gray-500 dark:text-gray-400 mb-1">Total adeudado</div>
+                                  <div className="text-sm text-gray-500 dark:text-gray-400 mb-1">Total adeudado</div>
                                   <div className={`text-base font-semibold ${
                                     c.pendingAmount === 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'
                                   }`}>
@@ -425,7 +425,7 @@ export function CreditDetailModal({ isOpen, onClose, credit, clientCredits = [],
                                   currentCredit?.status === 'cancelled' ? 'text-red-600 dark:text-red-400' : 'text-green-600 dark:text-green-400'
                                 }`} />
                                 <div>
-                                  <div className="text-xs text-gray-500 dark:text-gray-400 mb-1">Monto</div>
+                                  <div className="text-sm text-gray-500 dark:text-gray-400 mb-1">Monto</div>
                                   <div className={`text-xl font-bold ${
                                     currentCredit?.status === 'cancelled' ? 'text-red-600 dark:text-red-400' : 'text-gray-900 dark:text-white'
                                   }`}>
@@ -435,7 +435,7 @@ export function CreditDetailModal({ isOpen, onClose, credit, clientCredits = [],
                               </div>
                               
                               <div>
-                                <div className="text-xs text-gray-500 dark:text-gray-400 mb-1">Método de Pago</div>
+                                <div className="text-sm text-gray-500 dark:text-gray-400 mb-1">Método de Pago</div>
                                 <Badge className={`${getPaymentMethodColor(payment.paymentMethod)} flex items-center gap-1 w-fit text-sm px-3 py-1`}>
                                   {getPaymentMethodIcon(payment.paymentMethod)}
                                   {payment.paymentMethod === 'cash' ? 'Efectivo' :
@@ -444,12 +444,12 @@ export function CreditDetailModal({ isOpen, onClose, credit, clientCredits = [],
                               </div>
                               
                               <div>
-                                <div className="text-xs text-gray-500 dark:text-gray-400 mb-1">Registrado por</div>
+                                <div className="text-sm text-gray-500 dark:text-gray-400 mb-1">Registrado por</div>
                                 <div className="text-sm font-semibold text-gray-900 dark:text-white">{payment.userName}</div>
                               </div>
                               
                               <div>
-                                <div className="text-xs text-gray-500 dark:text-gray-400 mb-1">Fecha</div>
+                                <div className="text-sm text-gray-500 dark:text-gray-400 mb-1">Fecha</div>
                                 <div className="text-sm font-semibold text-gray-900 dark:text-white">
                                   {new Date(payment.paymentDate).toLocaleString('es-CO')}
                                 </div>
@@ -458,7 +458,7 @@ export function CreditDetailModal({ isOpen, onClose, credit, clientCredits = [],
                             
                             {payment.description && (
                               <div className="mt-3 pt-3 border-t border-gray-200 dark:border-neutral-600">
-                                <div className="text-xs text-gray-500 dark:text-gray-400 mb-1">Descripción</div>
+                                <div className="text-sm text-gray-500 dark:text-gray-400 mb-1">Descripción</div>
                                 <p className="text-sm text-gray-700 dark:text-gray-300">
                                   {payment.description}
                                 </p>

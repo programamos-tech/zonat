@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import Image from 'next/image'
-import { Search, Package, Pencil, Globe, ImageIcon } from 'lucide-react'
+import { Search, Package, Pencil, ImageIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { RoleProtectedRoute } from '@/components/auth/role-protected-route'
@@ -61,24 +61,18 @@ export default function VirtualStorePage() {
 
   return (
     <RoleProtectedRoute module="virtual_store" requiredAction="view">
-      <div className="mx-auto w-full max-w-6xl space-y-5 p-4 md:p-6">
+      <div className="space-y-4 bg-white py-4 dark:bg-neutral-950 max-xl:pb-1 md:space-y-6 md:py-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <div className="mb-2 flex items-center gap-2 text-emerald-700 dark:text-emerald-400">
-              <Globe className="h-5 w-5" strokeWidth={1.75} />
-              <span className="text-xs font-semibold uppercase tracking-[0.18em]">Catálogo web</span>
-            </div>
-            <h1 className="text-2xl font-bold text-zinc-900 dark:text-zinc-50">Tienda virtual</h1>
-            <p className="mt-1 max-w-2xl text-sm text-zinc-500 dark:text-zinc-400">
-              Sube la imagen y define el precio público de cada producto para /tienda. El precio por mayor no se publica en la web.
-            </p>
+            <h1 className="text-3xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">Tienda virtual</h1>
+            <p className="mt-1 text-base text-zinc-500 dark:text-zinc-400">Foto y precio público de cada producto en la web</p>
           </div>
-          <Badge variant="outline" className="w-fit border-zinc-300 bg-white px-3 py-1 text-xs dark:border-zinc-600 dark:bg-zinc-900">
+          <Badge variant="outline" className="w-fit border-zinc-300 bg-white px-3 py-1 text-sm dark:border-zinc-600 dark:bg-zinc-900">
             {publishedCount} con precio web · {list.length} productos
           </Badge>
         </div>
 
-        <div className={cn(cardShell, 'p-4')}>
+        <div className="block">
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
             <input
@@ -86,7 +80,7 @@ export default function VirtualStorePage() {
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Buscar por nombre o referencia…"
-              className="h-11 w-full rounded-xl border border-zinc-200 bg-white pl-10 pr-3 text-sm text-zinc-900 outline-none ring-emerald-500/20 focus:border-emerald-500 focus:ring-2 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+              className="h-11 w-full pl-10 pr-3 placeholder:text-zinc-500 rounded-xl border border-zinc-300 bg-white text-base text-zinc-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:border-zinc-700 dark:bg-zinc-900/60 dark:text-zinc-100"
             />
           </div>
         </div>
@@ -129,7 +123,7 @@ export default function VirtualStorePage() {
                       <Badge
                         variant="outline"
                         className={cn(
-                          'border bg-white/95 text-[10px] font-semibold backdrop-blur-sm dark:bg-zinc-900/90',
+                          'border bg-white/95 text-sm font-semibold backdrop-blur-sm dark:bg-zinc-900/90',
                           hasOnlinePrice
                             ? 'border-emerald-300 text-emerald-800 dark:border-emerald-700 dark:text-emerald-300'
                             : 'border-amber-300 text-amber-800 dark:border-amber-700 dark:text-amber-300'
@@ -141,8 +135,8 @@ export default function VirtualStorePage() {
                   </div>
 
                   <div className="flex flex-1 flex-col p-4">
-                    <p className="font-mono text-[11px] font-semibold text-zinc-500">{product.reference}</p>
-                    <h2 className="mt-0.5 line-clamp-2 text-sm font-semibold text-zinc-900 dark:text-zinc-50">
+                    <p className="font-mono text-sm font-semibold text-zinc-500">{product.reference}</p>
+                    <h2 className="text-lg font-semibold mt-0.5 line-clamp-2 text-zinc-900 dark:text-zinc-50">
                       {product.name}
                     </h2>
                     <div className="mt-3 space-y-1 text-sm">
@@ -152,11 +146,11 @@ export default function VirtualStorePage() {
                           {hasOnlinePrice ? formatCOP(product.onlinePrice || 0) : '—'}
                         </span>
                       </div>
-                      <div className="flex items-center justify-between gap-2 text-xs">
+                      <div className="flex items-center justify-between gap-2 text-sm">
                         <span className="text-zinc-400">Por mayor</span>
                         <span className="tabular-nums text-zinc-500">{formatCOP(product.price)}</span>
                       </div>
-                      <div className="flex items-center justify-between gap-2 text-xs">
+                      <div className="flex items-center justify-between gap-2 text-sm">
                         <span className="text-zinc-400">Stock</span>
                         <span className="tabular-nums text-zinc-500">{product.stock.total}</span>
                       </div>

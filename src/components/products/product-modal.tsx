@@ -13,7 +13,7 @@ import { cn } from '@/lib/utils'
 const MAIN_STORE_ID = '00000000-0000-0000-0000-000000000001'
 
 const inputBase =
-  'w-full rounded-lg border border-zinc-200/90 bg-white/95 px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 transition-[opacity,background-color,border-color] focus:border-zinc-400 focus:outline-none focus:ring-1 focus:ring-zinc-400/30 dark:border-zinc-600 dark:bg-zinc-900/95 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-zinc-500 dark:focus:ring-zinc-500/25'
+  'w-full rounded-xl border bg-white px-3 py-2.5 text-base text-zinc-900 placeholder:text-zinc-400 transition-[opacity,background-color,border-color] dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500 border-zinc-300 dark:border-zinc-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30'
 
 function SectionCard({
   title,
@@ -29,15 +29,15 @@ function SectionCard({
   return (
     <div
       className={cn(
-        'product-modal-section rounded-xl border border-zinc-200/90 bg-white/80 p-3.5 transition-opacity duration-200 dark:border-zinc-700/80 dark:bg-zinc-900/80',
+        'product-modal-section rounded-xl border border-zinc-200/90 bg-white p-3.5 transition-opacity duration-200 dark:border-zinc-700/80 dark:bg-zinc-900',
         'focus-within:border-zinc-300 focus-within:bg-white dark:focus-within:border-zinc-600 dark:focus-within:bg-zinc-900',
         className
       )}
     >
       <div className="mb-3">
-        <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{title}</h3>
+        <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">{title}</h3>
         {description ? (
-          <p className="mt-0.5 text-xs leading-snug text-zinc-500 dark:text-zinc-400">{description}</p>
+          <p className="mt-0.5 text-sm leading-snug text-zinc-500 dark:text-zinc-400">{description}</p>
         ) : null}
       </div>
       {children}
@@ -306,19 +306,19 @@ export function ProductModal({ isOpen, onClose, onSave, product, categories }: P
   const modal = (
     <div className="zonat-modal-scrim fixed inset-0 z-[100] flex items-center justify-center px-3 py-3 sm:py-5 xl:left-60">
       <div
-        className="zonat-preserve-surface flex max-h-[calc(100dvh-1.5rem)] w-full max-w-[min(68rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border border-zinc-200/80 bg-white/95 shadow-2xl dark:border-zinc-700/80 dark:bg-zinc-950/95 sm:max-h-[calc(100dvh-2.5rem)]"
+        className="zonat-preserve-surface flex max-h-[calc(100dvh-1.5rem)] w-full max-w-[min(68rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-2xl dark:border-zinc-700/80 dark:bg-zinc-950 sm:max-h-[calc(100dvh-2.5rem)]"
         role="dialog"
         aria-modal="true"
         aria-labelledby="product-modal-title"
       >
-        <header className="flex shrink-0 items-center justify-between gap-3 border-b border-zinc-100 bg-white/90 px-4 py-3 md:px-5 dark:border-zinc-800 dark:bg-zinc-950/90">
+        <header className="flex shrink-0 items-center justify-between gap-3 border-b border-zinc-100 bg-white px-4 py-3 md:px-5 dark:border-zinc-800 dark:bg-zinc-950">
           <div className="flex min-w-0 items-center gap-2.5">
             <Package className="h-5 w-5 shrink-0 text-zinc-400" strokeWidth={1.75} aria-hidden />
             <div className="min-w-0">
-              <h2 id="product-modal-title" className="text-base font-semibold tracking-tight text-zinc-900 dark:text-white">
+              <h2 id="product-modal-title" className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-white">
                 {isEdit ? 'Editar producto' : 'Nuevo producto'}
               </h2>
-              <p className="truncate text-xs text-zinc-500 dark:text-zinc-400">
+              <p className="truncate text-sm text-zinc-500 dark:text-zinc-400">
                 {isEdit ? `Editando ${product.name}` : 'Crea un producto en tu inventario'}
               </p>
             </div>
@@ -347,7 +347,7 @@ export function ProductModal({ isOpen, onClose, onSave, product, categories }: P
                   <div className="space-y-2.5">
                     <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                       <div>
-                        <label htmlFor="product-name" className="mb-1 block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                        <label htmlFor="product-name" className="mb-1 block text-sm font-medium text-zinc-600 dark:text-zinc-400">
                           Nombre <span className="text-zinc-400">*</span>
                         </label>
                         <input
@@ -358,10 +358,10 @@ export function ProductModal({ isOpen, onClose, onSave, product, categories }: P
                           className={cn(inputBase, errors.name && 'border-red-400')}
                           placeholder="Nombre del producto"
                         />
-                        {errors.name && <p className="mt-1 text-xs text-red-500">{errors.name}</p>}
+                        {errors.name && <p className="mt-1 text-sm text-red-500">{errors.name}</p>}
                       </div>
                       <div>
-                        <label htmlFor="product-ref" className="mb-1 block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                        <label htmlFor="product-ref" className="mb-1 block text-sm font-medium text-zinc-600 dark:text-zinc-400">
                           Referencia <span className="text-zinc-400">*</span>
                         </label>
                         <input
@@ -372,12 +372,12 @@ export function ProductModal({ isOpen, onClose, onSave, product, categories }: P
                           className={cn(inputBase, errors.reference && 'border-red-400')}
                           placeholder="REF-001"
                         />
-                        {errors.reference && <p className="mt-1 text-xs text-red-500">{errors.reference}</p>}
+                        {errors.reference && <p className="mt-1 text-sm text-red-500">{errors.reference}</p>}
                       </div>
                     </div>
 
                     <div>
-                      <label htmlFor="product-desc" className="mb-1 block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                      <label htmlFor="product-desc" className="mb-1 block text-sm font-medium text-zinc-600 dark:text-zinc-400">
                         Descripción
                       </label>
                       <textarea
@@ -392,7 +392,7 @@ export function ProductModal({ isOpen, onClose, onSave, product, categories }: P
 
                     <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                       <div>
-                        <label htmlFor="product-brand" className="mb-1 block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                        <label htmlFor="product-brand" className="mb-1 block text-sm font-medium text-zinc-600 dark:text-zinc-400">
                           Marca
                         </label>
                         <input
@@ -405,7 +405,7 @@ export function ProductModal({ isOpen, onClose, onSave, product, categories }: P
                         />
                       </div>
                       <div>
-                        <label htmlFor="product-cat" className="mb-1 block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                        <label htmlFor="product-cat" className="mb-1 block text-sm font-medium text-zinc-600 dark:text-zinc-400">
                           Categoría
                         </label>
                         <select
@@ -449,7 +449,7 @@ export function ProductModal({ isOpen, onClose, onSave, product, categories }: P
                         disabled={uploadingImage}
                         onChange={handleCatalogImageFile}
                       />
-                      <p className="mr-auto hidden text-xs text-zinc-500 sm:block dark:text-zinc-400">
+                      <p className="mr-auto hidden text-sm text-zinc-500 sm:block dark:text-zinc-400">
                         {uploadPreview || catalogImageUrl
                           ? 'Imagen lista para el catálogo'
                           : 'Foto para ficha y listados'}
@@ -470,7 +470,7 @@ export function ProductModal({ isOpen, onClose, onSave, product, categories }: P
                             type="button"
                             variant="ghost"
                             size="sm"
-                            className="h-9 text-zinc-500"
+                            className="text-zinc-500"
                             disabled={uploadingImage}
                             onClick={() => setCatalogImageUrl(null)}
                           >
@@ -485,7 +485,7 @@ export function ProductModal({ isOpen, onClose, onSave, product, categories }: P
                 <SectionCard title="Precios">
                   <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
                     <div>
-                      <label htmlFor="product-price" className="mb-1 block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                      <label htmlFor="product-price" className="mb-1 block text-sm font-medium text-zinc-600 dark:text-zinc-400">
                         Mayor <span className="text-zinc-400">*</span>
                       </label>
                       <div className="relative">
@@ -501,10 +501,10 @@ export function ProductModal({ isOpen, onClose, onSave, product, categories }: P
                           placeholder="0"
                         />
                       </div>
-                      {errors.price && <p className="mt-1 text-xs text-red-500">{errors.price}</p>}
+                      {errors.price && <p className="mt-1 text-sm text-red-500">{errors.price}</p>}
                     </div>
                     <div>
-                      <label htmlFor="product-online-price" className="mb-1 block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                      <label htmlFor="product-online-price" className="mb-1 block text-sm font-medium text-zinc-600 dark:text-zinc-400">
                         Web
                       </label>
                       <div className="relative">
@@ -522,7 +522,7 @@ export function ProductModal({ isOpen, onClose, onSave, product, categories }: P
                       </div>
                     </div>
                     <div>
-                      <label htmlFor="product-cost" className="mb-1 block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                      <label htmlFor="product-cost" className="mb-1 block text-sm font-medium text-zinc-600 dark:text-zinc-400">
                         Costo
                       </label>
                       <div className="relative">
@@ -540,21 +540,21 @@ export function ProductModal({ isOpen, onClose, onSave, product, categories }: P
                       </div>
                     </div>
                   </div>
-                  <p className="mt-2 text-[11px] text-zinc-500">Web en 0 = no aparece en /tienda.</p>
+                  <p className="mt-2 text-sm text-zinc-500">Web en 0 = no aparece en /tienda.</p>
                 </SectionCard>
               </div>
 
               <div className="flex flex-col gap-3">
                 <SectionCard title="Control de stock">
                   {product && (
-                    <p className="mb-2.5 text-xs text-zinc-500 dark:text-zinc-400">
+                    <p className="mb-2.5 text-sm text-zinc-500 dark:text-zinc-400">
                       Solo referencia. Ajusta o transfiere desde la tabla de productos.
                     </p>
                   )}
 
                   {!product && isMainStore && (
                     <div className="mb-3">
-                      <span className="mb-1.5 block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                      <span className="mb-1.5 block text-sm font-medium text-zinc-600 dark:text-zinc-400">
                         Ubicación inicial
                       </span>
                       <div className="flex rounded-lg border border-zinc-200 bg-zinc-50 p-0.5 dark:border-zinc-700 dark:bg-zinc-900/50">
@@ -599,7 +599,7 @@ export function ProductModal({ isOpen, onClose, onSave, product, categories }: P
                     >
                       <div className="mb-1.5 flex items-center gap-1.5">
                         <Store className="h-3.5 w-3.5 text-zinc-400" strokeWidth={1.75} />
-                        <span className="text-xs font-medium text-zinc-700 dark:text-zinc-300">Local</span>
+                        <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Local</span>
                       </div>
                       {product ? (
                         <div className="rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-500 dark:border-zinc-700 dark:bg-zinc-900/60">
@@ -614,7 +614,7 @@ export function ProductModal({ isOpen, onClose, onSave, product, categories }: P
                           placeholder="0"
                         />
                       )}
-                      {errors.stockStore && <p className="mt-1 text-xs text-red-500">{errors.stockStore}</p>}
+                      {errors.stockStore && <p className="mt-1 text-sm text-red-500">{errors.stockStore}</p>}
                     </div>
 
                     {isMainStore && (
@@ -628,7 +628,7 @@ export function ProductModal({ isOpen, onClose, onSave, product, categories }: P
                       >
                         <div className="mb-1.5 flex items-center gap-1.5">
                           <Package className="h-3.5 w-3.5 text-zinc-400" strokeWidth={1.75} />
-                          <span className="text-xs font-medium text-zinc-700 dark:text-zinc-300">Bodega</span>
+                          <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Bodega</span>
                         </div>
                         {product ? (
                           <div className="rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-500 dark:border-zinc-700 dark:bg-zinc-900/60">
@@ -646,14 +646,14 @@ export function ProductModal({ isOpen, onClose, onSave, product, categories }: P
                           />
                         )}
                         {errors.stockWarehouse && (
-                          <p className="mt-1 text-xs text-red-500">{errors.stockWarehouse}</p>
+                          <p className="mt-1 text-sm text-red-500">{errors.stockWarehouse}</p>
                         )}
                       </div>
                     )}
                   </div>
 
                   <div className="mt-3 flex items-center justify-between border-t border-zinc-100 pt-2.5 dark:border-zinc-800">
-                    <span className="text-xs font-medium text-zinc-500">Stock total</span>
+                    <span className="text-sm font-medium text-zinc-500">Stock total</span>
                     <span className="text-sm font-semibold tabular-nums text-zinc-900 dark:text-white">
                       {formatNumber(
                         isMainStore ? formData.stock.warehouse + formData.stock.store : formData.stock.store
@@ -671,7 +671,7 @@ export function ProductModal({ isOpen, onClose, onSave, product, categories }: P
                         type="button"
                         onClick={() => handleInputChange('status', status)}
                         className={cn(
-                          'min-h-9 flex-1 rounded-md px-2.5 text-xs font-medium transition-colors sm:text-sm',
+                          'min-h-9 flex-1 rounded-md px-2.5 text-sm font-medium transition-colors',
                           formData.status === status
                             ? getStatusSelectedClass(status)
                             : 'text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200'
@@ -688,7 +688,7 @@ export function ProductModal({ isOpen, onClose, onSave, product, categories }: P
         </div>
 
         <footer
-          className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-zinc-100 bg-white/90 px-4 py-3 md:px-5 dark:border-zinc-800 dark:bg-zinc-950/90"
+          className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-zinc-100 bg-white px-4 py-3 md:px-5 dark:border-zinc-800 dark:bg-zinc-950"
           style={{ paddingBottom: `max(0.75rem, calc(env(safe-area-inset-bottom, 0px) + 0.5rem))` }}
         >
           <button

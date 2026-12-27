@@ -22,7 +22,7 @@ import { SupplierInvoicesService } from '@/lib/supplier-invoices-service'
 
 /** Bordes más marcados en modo claro (zinc-200/100 casi no se ven sobre blanco). */
 const panel =
-  'overflow-hidden rounded-xl border border-zinc-300 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900/50'
+  'zonat-preserve-surface overflow-hidden rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900/40'
 
 function isPdfAttachment(ref: string, publicUrl: string): boolean {
   const path = ref.split('?')[0].toLowerCase()
@@ -80,8 +80,8 @@ function Field({
 }) {
   return (
     <div className={className}>
-      <dt className="text-[11px] font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-500">{label}</dt>
-      <dd className="mt-1 text-sm text-zinc-900 dark:text-zinc-100">{children}</dd>
+      <dt className="text-sm font-medium text-zinc-500 dark:text-zinc-500">{label}</dt>
+      <dd className="mt-1 text-base text-zinc-900 dark:text-zinc-100">{children}</dd>
     </div>
   )
 }
@@ -177,7 +177,7 @@ export function SupplierInvoiceDetailView({
       <aside className="w-full shrink-0 lg:sticky lg:top-6 lg:w-80 lg:border-r lg:border-zinc-300 lg:pr-8 dark:lg:border-zinc-700">
         <div className={panel}>
           <div className="border-b border-zinc-300 bg-zinc-50/40 px-4 py-3 dark:border-zinc-800 dark:bg-transparent">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Estado de la factura</p>
+            <p className="text-sm font-medium text-zinc-500">Estado de la factura</p>
             <div className="mt-3">
               <Badge
                 variant="outline"
@@ -189,19 +189,19 @@ export function SupplierInvoiceDetailView({
           </div>
           <dl className="divide-y divide-zinc-200 dark:divide-zinc-800">
             <div className="px-4 py-3">
-              <dt className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">Total</dt>
+              <dt className="text-sm font-medium text-zinc-500">Total</dt>
               <dd className="mt-1 text-base font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">
                 {formatCurrency(invoice.totalAmount)}
               </dd>
             </div>
             <div className="px-4 py-3">
-              <dt className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">Pagado</dt>
+              <dt className="text-sm font-medium text-zinc-500">Pagado</dt>
               <dd className="mt-1 text-base font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">
                 {formatCurrency(invoice.paidAmount)}
               </dd>
             </div>
             <div className="px-4 py-3">
-              <dt className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">Pendiente</dt>
+              <dt className="text-sm font-medium text-zinc-500">Pendiente</dt>
               <dd
                 className={`mt-1 text-base font-semibold tabular-nums ${
                   pending <= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'
@@ -213,23 +213,23 @@ export function SupplierInvoiceDetailView({
             <div className="flex gap-3 px-4 py-3">
               <Receipt className={cn('mt-0.5 h-4 w-4', iconMuted)} strokeWidth={1.5} />
               <div className="min-w-0 flex-1">
-                <dt className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">Número de factura</dt>
+                <dt className="text-sm font-medium text-zinc-500">Número de factura</dt>
                 <dd className="mt-1 font-mono text-sm text-zinc-900 dark:text-zinc-100">{invoice.invoiceNumber}</dd>
               </div>
             </div>
             <div className="flex gap-3 px-4 py-3">
               <Calendar className={cn('mt-0.5 h-4 w-4', iconMuted)} strokeWidth={1.5} />
               <div className="min-w-0 flex-1">
-                <dt className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">Emisión</dt>
-                <dd className="mt-1 text-sm text-zinc-900 dark:text-zinc-100">{formatDate(invoice.issueDate)}</dd>
+                <dt className="text-sm font-medium text-zinc-500">Emisión</dt>
+                <dd className="mt-1 text-base text-zinc-900 dark:text-zinc-100">{formatDate(invoice.issueDate)}</dd>
               </div>
             </div>
             {invoice.dueDate && (
               <div className="flex gap-3 px-4 py-3">
                 <Calendar className={cn('mt-0.5 h-4 w-4', iconMuted)} strokeWidth={1.5} />
                 <div className="min-w-0 flex-1">
-                  <dt className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">Vencimiento</dt>
-                  <dd className="mt-1 text-sm text-zinc-900 dark:text-zinc-100">{formatDate(invoice.dueDate)}</dd>
+                  <dt className="text-sm font-medium text-zinc-500">Vencimiento</dt>
+                  <dd className="mt-1 text-base text-zinc-900 dark:text-zinc-100">{formatDate(invoice.dueDate)}</dd>
                 </div>
               </div>
             )}
@@ -240,14 +240,14 @@ export function SupplierInvoiceDetailView({
       <div className="min-w-0 flex-1 space-y-6">
         <div className={panel}>
           <div className="border-b border-zinc-300 bg-zinc-50/40 px-4 py-3 dark:border-zinc-800 dark:bg-transparent">
-            <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">Datos de la factura</h2>
-            <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">Proveedor y referencias.</p>
+            <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-50">Datos de la factura</h2>
+            <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">Proveedor y referencias.</p>
           </div>
           <section className="divide-y divide-zinc-200 dark:divide-zinc-800">
             <div className="px-4 py-5 md:px-6">
               <div className="mb-4 flex items-center gap-2">
                 <Building2 className={cn('h-4 w-4', iconMuted)} strokeWidth={1.5} />
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-zinc-500">Proveedor</h3>
+                <h3 className="text-base font-semibold text-zinc-500">Proveedor</h3>
               </div>
               <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-x-8">
                 <Field label="Nombre">{invoice.supplierName || '—'}</Field>
@@ -262,7 +262,7 @@ export function SupplierInvoiceDetailView({
                     strokeWidth={1.5}
                   />
                   <div className="min-w-0 flex-1">
-                    <p className="text-[11px] font-semibold uppercase tracking-wide text-amber-900/90 dark:text-amber-200/90">
+                    <p className="text-sm font-medium text-amber-900/90 dark:text-amber-200/90">
                       Nota
                     </p>
                     <p className="mt-1.5 text-sm leading-relaxed whitespace-pre-wrap text-amber-950 dark:text-amber-50/95">
@@ -275,7 +275,7 @@ export function SupplierInvoiceDetailView({
             {invoice.status === 'cancelled' && invoice.cancellationReason && (
               <div className="px-4 py-5 md:px-6">
                 <div className="rounded-lg border border-red-200/80 bg-red-50/80 p-3 dark:border-red-900/40 dark:bg-red-950/25">
-                  <div className="text-[11px] font-semibold uppercase tracking-wide text-red-800 dark:text-red-300">
+                  <div className="text-sm font-medium text-red-800 dark:text-red-300">
                     Motivo de anulación
                   </div>
                   <p className="mt-2 text-sm text-zinc-800 dark:text-zinc-200 whitespace-pre-wrap">
@@ -290,11 +290,11 @@ export function SupplierInvoiceDetailView({
         {invoice.attachmentUrls && invoice.attachmentUrls.length > 0 ? (
           <div className={panel}>
             <div className="border-b border-zinc-300 bg-zinc-50/40 px-4 py-3 dark:border-zinc-800 dark:bg-transparent">
-              <h2 className="flex items-center gap-2 text-sm font-semibold text-zinc-900 dark:text-zinc-50">
+              <h2 className="text-lg font-semibold flex items-center gap-2 text-zinc-900 dark:text-zinc-50">
                 <ImageIcon className={cn('h-4 w-4', iconMuted)} strokeWidth={1.5} />
                 Comprobantes
               </h2>
-              <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+              <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">
                 Archivos adjuntos (imagen o PDF), hasta 5.
               </p>
             </div>
@@ -357,11 +357,11 @@ export function SupplierInvoiceDetailView({
 
         <div className={panel}>
           <div className="border-b border-zinc-300 bg-zinc-50/40 px-4 py-3 dark:border-zinc-800 dark:bg-transparent">
-            <h2 className="flex items-center gap-2 text-sm font-semibold text-zinc-900 dark:text-zinc-50">
+            <h2 className="text-lg font-semibold flex items-center gap-2 text-zinc-900 dark:text-zinc-50">
               <DollarSign className={cn('h-4 w-4', iconMuted)} strokeWidth={1.5} />
               Historial de abonos
             </h2>
-            <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">Pagos registrados contra esta factura.</p>
+            <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">Pagos registrados contra esta factura.</p>
           </div>
           <div className="p-4 pt-2 md:px-6 md:pb-5">
             {loadingPayments ? (
@@ -381,19 +381,19 @@ export function SupplierInvoiceDetailView({
                       <div className="flex items-center gap-2">
                         {methodIcon(p.paymentMethod)}
                         <div>
-                          <div className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">Monto</div>
+                          <div className="text-sm font-medium text-zinc-500">Monto</div>
                           <div className="text-lg font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">
                             {formatCurrency(p.amount)}
                           </div>
                         </div>
                       </div>
                       <div>
-                        <div className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">Método</div>
+                        <div className="text-sm font-medium text-zinc-500">Método</div>
                         <div className="font-medium text-zinc-900 dark:text-zinc-100">{methodLabel(p.paymentMethod)}</div>
                         {p.paymentMethod === 'mixed' &&
                           p.cashAmount != null &&
                           p.transferAmount != null && (
-                            <div className="mt-1.5 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
+                            <div className="mt-1.5 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
                               Efectivo {formatCurrency(p.cashAmount)}
                               <span className="mx-1 text-zinc-400">·</span>
                               Transferencia {formatCurrency(p.transferAmount)}
@@ -402,9 +402,9 @@ export function SupplierInvoiceDetailView({
                       </div>
                       <div className="flex items-start justify-between gap-3 border-t border-zinc-300 pt-3 sm:border-t-0 sm:pt-0 dark:border-zinc-800">
                         <div className="min-w-0 flex-1">
-                          <div className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">Fecha</div>
+                          <div className="text-sm font-medium text-zinc-500">Fecha</div>
                           <div className="font-medium text-zinc-900 dark:text-zinc-100">{formatDate(p.paymentDate)}</div>
-                          <div className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">{p.userName}</div>
+                          <div className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{p.userName}</div>
                         </div>
                         {p.imageUrl ? (
                           <div className="flex shrink-0 flex-col items-end gap-1.5">
@@ -426,7 +426,7 @@ export function SupplierInvoiceDetailView({
                               href={p.imageUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-0.5 text-xs font-medium text-zinc-600 underline-offset-2 hover:underline dark:text-zinc-400"
+                              className="inline-flex items-center gap-0.5 text-sm font-medium text-zinc-600 underline-offset-2 hover:underline dark:text-zinc-400"
                             >
                               Ver más
                               <ExternalLink className="h-3 w-3 shrink-0 opacity-70" />
@@ -437,7 +437,7 @@ export function SupplierInvoiceDetailView({
                     </div>
                     {p.notes?.trim() ? (
                       <div className="mt-3 border-t border-zinc-200 pt-3 dark:border-zinc-700">
-                        <div className="text-[11px] font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+                        <div className="text-sm font-medium text-zinc-500 dark:text-zinc-400">
                           Nota
                         </div>
                         <p className="mt-1.5 text-sm leading-relaxed whitespace-pre-wrap text-zinc-800 dark:text-zinc-100">

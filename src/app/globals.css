@@ -53,6 +53,12 @@ html.dark {
   }
 }
 
+/* Letra de la app: Geist (se carga en layout.tsx) */
+@theme inline {
+  --font-sans: var(--font-geist-sans), system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, Menlo, monospace;
+}
+
 @theme {
   /* Primario = lima de marca suavizada (#2CEB26 → #4cbb48) */
   --color-emerald-50: #f0faf0;
@@ -358,7 +364,7 @@ html:has(.tienda-storefront) {
 
 /* Default styles */
 body {
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 

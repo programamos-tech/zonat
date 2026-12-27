@@ -23,7 +23,7 @@ import { cn } from '@/lib/utils'
 import { Sale, StoreStockTransfer } from '@/types'
 
 const panel =
-  'rounded-xl border border-zinc-200/90 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900/50'
+  'zonat-preserve-surface overflow-hidden rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900/40'
 
 const iconMuted = 'shrink-0 text-zinc-500 dark:text-zinc-300'
 
@@ -32,8 +32,8 @@ const MAIN_STORE_ID = '00000000-0000-0000-0000-000000000001'
 function Field({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
   return (
     <div className={className}>
-      <dt className="text-[11px] font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-500">{label}</dt>
-      <dd className="mt-1 text-sm text-zinc-900 dark:text-zinc-100">{children}</dd>
+      <dt className="text-sm font-medium text-zinc-500 dark:text-zinc-500">{label}</dt>
+      <dd className="mt-1 text-base text-zinc-900 dark:text-zinc-100">{children}</dd>
     </div>
   )
 }
@@ -125,16 +125,16 @@ export function TransferDetailPageView({
     })
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-gradient-to-b from-zinc-50/90 via-white to-zinc-50/80 pb-28 dark:from-zinc-950 dark:via-zinc-950 dark:to-zinc-900 xl:pb-8">
-      <div className="border-b border-zinc-200/80 bg-white/90 backdrop-blur-sm dark:border-zinc-800 dark:bg-zinc-950/80">
-        <div className="flex w-full min-w-0 flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:py-5 md:px-6">
+    <div className="min-h-screen overflow-x-hidden pb-28 xl:pb-8 bg-white dark:bg-neutral-950">
+      <div>
+        <div className="flex w-full min-w-0 flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 md:py-6">
           <div className="flex min-w-0 flex-1 items-center gap-2.5">
             <Truck className="h-6 w-6 shrink-0 text-brand-coral" strokeWidth={1.5} />
             <div className="min-w-0">
-              <h1 className="truncate font-mono text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 md:text-xl">
+              <h1 className="text-2xl font-semibold md:text-3xl truncate font-mono tracking-tight text-zinc-900 dark:text-zinc-50">
                 {titleTrf}
               </h1>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">Detalle del traslado</p>
+              <p className="text-sm text-zinc-500 dark:text-zinc-400">Detalle del traslado</p>
             </div>
           </div>
           <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
@@ -160,7 +160,7 @@ export function TransferDetailPageView({
               type="button"
               onClick={onBack}
               className={cn(
-                'inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3.5 text-sm font-medium text-zinc-800 transition-colors',
+                'inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3.5 text-base font-medium text-zinc-800 transition-colors',
                 'hover:bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-950/40 dark:text-zinc-200 dark:hover:bg-zinc-900/70'
               )}
             >
@@ -171,12 +171,12 @@ export function TransferDetailPageView({
         </div>
       </div>
 
-      <div className="w-full min-w-0 px-4 py-6 md:px-6">
+      <div className="w-full min-w-0 pb-6">
         <div className="flex min-w-0 flex-col gap-6 lg:flex-row lg:items-start lg:gap-8">
           <aside className="w-full min-w-0 shrink-0 lg:sticky lg:top-6 lg:w-80">
             <div className={panel}>
               <div className="border-b border-zinc-200 px-4 py-3 dark:border-zinc-800">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Estado</p>
+                <p className="text-sm font-medium text-zinc-500">Estado</p>
                 <div className="mt-3">
                   <Badge
                     variant="outline"
@@ -192,14 +192,14 @@ export function TransferDetailPageView({
               <dl className="divide-y divide-zinc-100 dark:divide-zinc-800">
                 {sale && (
                   <div className="px-4 py-3">
-                    <dt className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">Total venta</dt>
+                    <dt className="text-sm font-medium text-zinc-500">Total venta</dt>
                     <dd className="mt-1 text-base font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">
                       {formatCurrency(sale.total)}
                     </dd>
                   </div>
                 )}
                 <div className="px-4 py-3">
-                  <dt className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">Unidades</dt>
+                  <dt className="text-sm font-medium text-zinc-500">Unidades</dt>
                   <dd className="mt-1 text-base font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">
                     {totalQuantity}
                   </dd>
@@ -207,8 +207,8 @@ export function TransferDetailPageView({
                 <div className="flex gap-3 px-4 py-3">
                   <Hash className={cn('mt-0.5 h-4 w-4', iconMuted)} strokeWidth={1.5} />
                   <div className="min-w-0">
-                    <dt className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">ID interno</dt>
-                    <dd className="mt-1 break-all font-mono text-xs leading-relaxed text-zinc-700 dark:text-zinc-300">
+                    <dt className="text-sm font-medium text-zinc-500">ID interno</dt>
+                    <dd className="mt-1 break-all font-mono text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
                       {transfer.id}
                     </dd>
                   </div>
@@ -216,22 +216,22 @@ export function TransferDetailPageView({
                 <div className="flex gap-3 px-4 py-3">
                   <FileText className={cn('mt-0.5 h-4 w-4', iconMuted)} strokeWidth={1.5} />
                   <div className="min-w-0 flex-1">
-                    <dt className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">Número de traslado</dt>
+                    <dt className="text-sm font-medium text-zinc-500">Número de traslado</dt>
                     <dd className="mt-1 font-mono text-sm text-zinc-900 dark:text-zinc-100">{titleTrf}</dd>
                   </div>
                 </div>
                 <div className="flex gap-3 px-4 py-3">
                   <Calendar className={cn('mt-0.5 h-4 w-4', iconMuted)} strokeWidth={1.5} />
                   <div className="min-w-0 flex-1">
-                    <dt className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">Creación</dt>
-                    <dd className="mt-1 text-sm text-zinc-900 dark:text-zinc-100">{formatDateTime(transfer.createdAt)}</dd>
+                    <dt className="text-sm font-medium text-zinc-500">Creación</dt>
+                    <dd className="mt-1 text-base text-zinc-900 dark:text-zinc-100">{formatDateTime(transfer.createdAt)}</dd>
                   </div>
                 </div>
                 <div className="flex gap-3 px-4 py-3">
                   <StoreIcon className={cn('mt-0.5 h-4 w-4', iconMuted)} strokeWidth={1.5} />
                   <div className="min-w-0 flex-1">
-                    <dt className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">Desde</dt>
-                    <dd className="mt-1 text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                    <dt className="text-sm font-medium text-zinc-500">Desde</dt>
+                    <dd className="mt-1 text-base font-medium text-zinc-900 dark:text-zinc-100">
                       {transfer.fromStoreName || '—'}
                     </dd>
                   </div>
@@ -239,8 +239,8 @@ export function TransferDetailPageView({
                 <div className="flex gap-3 px-4 py-3">
                   <StoreIcon className={cn('mt-0.5 h-4 w-4', iconMuted)} strokeWidth={1.5} />
                   <div className="min-w-0 flex-1">
-                    <dt className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">Hacia</dt>
-                    <dd className="mt-1 text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                    <dt className="text-sm font-medium text-zinc-500">Hacia</dt>
+                    <dd className="mt-1 text-base font-medium text-zinc-900 dark:text-zinc-100">
                       {transfer.toStoreName || '—'}
                     </dd>
                   </div>
@@ -252,8 +252,8 @@ export function TransferDetailPageView({
           <div className="min-w-0 flex-1 space-y-6">
             <div className={panel}>
               <div className="border-b border-zinc-200 px-4 py-3 dark:border-zinc-800">
-                <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">Datos del traslado</h2>
-                <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">Origen, destino y registro.</p>
+                <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-50">Datos del traslado</h2>
+                <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">Origen, destino y registro.</p>
               </div>
               <section className="divide-y divide-zinc-100 dark:divide-zinc-800">
                 {transfer.description && (
@@ -285,11 +285,11 @@ export function TransferDetailPageView({
             {transfer.fromStoreId === MAIN_STORE_ID && (
               <div className={panel}>
                 <div className="border-b border-zinc-200 px-4 py-3 dark:border-zinc-800">
-                  <h2 className="flex items-center gap-2 text-sm font-semibold text-zinc-900 dark:text-zinc-50">
+                  <h2 className="text-lg font-semibold flex items-center gap-2 text-zinc-900 dark:text-zinc-50">
                     <DollarSign className={cn('h-4 w-4', iconMuted)} strokeWidth={1.5} />
                     Venta asociada
                   </h2>
-                  <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">Facturación vinculada a este traslado.</p>
+                  <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">Facturación vinculada a este traslado.</p>
                 </div>
                 <div className="px-4 py-5 md:px-6">
                   {loadingSale ? (
@@ -298,16 +298,16 @@ export function TransferDetailPageView({
                     <div className="space-y-5">
                       <div className="flex flex-wrap items-start justify-between gap-4">
                         <div>
-                          <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Factura</p>
+                          <p className="text-sm font-medium text-zinc-500">Factura</p>
                           <p className="mt-1 font-mono text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
                             {getInvoiceDisplay(sale)}
                           </p>
-                          <p className="mt-2 font-mono text-xs text-zinc-500 dark:text-zinc-400">
+                          <p className="mt-2 font-mono text-sm text-zinc-500 dark:text-zinc-400">
                             ID venta: <span className="break-all">{sale.id}</span>
                           </p>
                         </div>
                         <div className="text-right">
-                          <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Total</p>
+                          <p className="text-sm font-medium text-zinc-500">Total</p>
                           <p className="mt-1 text-2xl font-semibold tabular-nums text-zinc-900 dark:text-zinc-50">
                             {formatCurrency(sale.total)}
                           </p>
@@ -325,7 +325,7 @@ export function TransferDetailPageView({
                       </Link>
                       {sale.payments && sale.payments.length > 0 ? (
                         <div className="border-t border-zinc-200 pt-4 dark:border-zinc-800">
-                          <h4 className="mb-3 text-xs font-semibold uppercase tracking-wide text-zinc-500">Pagos</h4>
+                          <h4 className="mb-3 text-sm font-medium text-zinc-500">Pagos</h4>
                           <div className="space-y-2">
                             {sale.payments.map(p => (
                               <div
@@ -378,11 +378,11 @@ export function TransferDetailPageView({
 
             <div className={panel}>
               <div className="border-b border-zinc-200 px-4 py-3 dark:border-zinc-800">
-                <h2 className="flex items-center gap-2 text-sm font-semibold text-zinc-900 dark:text-zinc-50">
+                <h2 className="text-lg font-semibold flex items-center gap-2 text-zinc-900 dark:text-zinc-50">
                   <Package className={cn('h-4 w-4', iconMuted)} strokeWidth={1.5} />
                   Productos ({transfer.items?.length || 1})
                 </h2>
-                <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+                <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">
                   {isReceived
                     ? 'Detalle de recepción por producto: esperado, recibido y faltante.'
                     : 'Líneas enviadas en este traslado.'}
@@ -390,10 +390,10 @@ export function TransferDetailPageView({
               </div>
               <div className="p-4 pt-2 md:px-6 md:pb-5">
                 {transfer.items && transfer.items.length > 0 ? (
-                  <div className="overflow-x-auto overscroll-contain scrollbar-hide">
-                    <table className="w-full min-w-[560px] text-left text-sm">
+                  <div className="overflow-x-auto overscroll-x-contain scrollbar-hide">
+                    <table className="w-full min-w-[560px] text-left text-base">
                       <thead>
-                        <tr className="border-b border-zinc-200 text-[11px] font-semibold uppercase tracking-wide text-zinc-500 dark:border-zinc-800">
+                        <tr className="border-b border-zinc-200 text-sm font-medium text-zinc-500 dark:border-zinc-800">
                           <th className="pb-2 pr-3">Producto</th>
                           <th className="pb-2 pr-3 text-center">Esperada</th>
                           <th className="pb-2 pr-3 text-center">Origen</th>
@@ -418,7 +418,7 @@ export function TransferDetailPageView({
                               <td className="py-3 pr-3 align-top">
                                 <div className="font-medium text-zinc-900 dark:text-zinc-100">{item.productName}</div>
                                 {item.productReference && (
-                                  <div className="text-xs text-zinc-500 dark:text-zinc-400">Ref: {item.productReference}</div>
+                                  <div className="text-sm text-zinc-500 dark:text-zinc-400">Ref: {item.productReference}</div>
                                 )}
                               </td>
                               <td className="py-3 pr-3 text-center align-top">
@@ -429,7 +429,7 @@ export function TransferDetailPageView({
                               <td className="py-3 pr-3 text-center align-top">
                                 <Badge
                                   variant="outline"
-                                  className="border-zinc-200/90 bg-zinc-50 text-xs text-zinc-800 dark:border-zinc-600 dark:bg-zinc-900/50 dark:text-zinc-200"
+                                  className="border-zinc-200/90 bg-zinc-50 text-sm text-zinc-800 dark:border-zinc-600 dark:bg-zinc-900/50 dark:text-zinc-200"
                                 >
                                   {item.fromLocation === 'warehouse'
                                     ? 'Bodega'
@@ -464,7 +464,7 @@ export function TransferDetailPageView({
                                     <Badge
                                       variant="outline"
                                       className={cn(
-                                        'text-[11px]',
+                                        'text-sm',
                                         noneReceived
                                           ? 'border-rose-500/30 bg-rose-500/[0.06] text-rose-900 dark:border-rose-500/35 dark:bg-rose-950/35 dark:text-rose-200/90'
                                           : partial

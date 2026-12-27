@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from 'react'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import {
   FileText,
@@ -20,6 +20,7 @@ import {
   StickyNote,
 } from 'lucide-react'
 import { SupplierInvoice } from '@/types'
+import { cardShell } from '@/lib/card-shell'
 import { StoreBadge } from '@/components/ui/store-badge'
 import { cn } from '@/lib/utils'
 
@@ -163,14 +164,6 @@ export function SupplierInvoiceTable({
   const formatIssueDateAndTime = (inv: SupplierInvoice) =>
     `${formatDate(inv.issueDate)} · ${formatRegisteredTime(inv.createdAt)}`
 
-  const pendingTotal = useMemo(
-    () =>
-      invoices
-        .filter((i) => i.status !== 'cancelled' && i.status !== 'paid')
-        .reduce((sum, i) => sum + Math.max(0, i.totalAmount - i.paidAmount), 0),
-    [invoices]
-  )
-
   const filteredSorted = useMemo(() => {
     const list = invoices.filter((inv) => {
       const name = (inv.supplierName || '').toLowerCase()
@@ -205,135 +198,96 @@ export function SupplierInvoiceTable({
   return (
     <div className="space-y-4 md:space-y-6">
       {!embedded && (
-        <Card className="border-zinc-300 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900/40">
-          <CardHeader className="space-y-0 p-4 md:p-6">
-            <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-              <div className="min-w-0 flex-1 space-y-1.5">
-                <CardTitle className="flex flex-wrap items-center gap-2 text-lg font-semibold tracking-tight text-zinc-900 md:text-xl dark:text-zinc-50">
-                  <FileText
-                    className="h-5 w-5 shrink-0 text-brand-gold"
-                    aria-hidden
-                  />
-                  <span>Facturas de proveedores</span>
-                  <StoreBadge />
-                </CardTitle>
-                <p className="max-w-xl text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
-                  Cuentas por pagar: registra facturas recibidas y abonos al proveedor
-                </p>
-                <p className="text-sm text-zinc-600 dark:text-zinc-400 lg:hidden">
-                  <span className="text-zinc-500">Por pagar</span>{' '}
-                  <span className="font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">
-                    {formatCurrency(pendingTotal)}
-                  </span>
-                </p>
-              </div>
-              <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-end sm:justify-end lg:w-auto lg:min-w-[12rem]">
-                <div className="hidden text-right lg:block">
-                  <div className="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-500">
-                    Total por pagar
-                  </div>
-                  <div className="mt-0.5 text-2xl font-semibold tracking-tight tabular-nums text-zinc-900 dark:text-zinc-50">
-                    {formatCurrency(pendingTotal)}
-                  </div>
-                </div>
-                <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:justify-end">
-                  {onRefresh && (
-                    <Button
-                      onClick={onRefresh}
-                      variant="secondary"
-                      size="sm"
-                      className="flex-1 sm:flex-none"
-                    >
-                      <RefreshCcw className="h-3.5 w-3.5 shrink-0" />
-                      <span className="hidden md:inline">Actualizar</span>
-                    </Button>
-                  )}
-                  {canCreate && (
-                    <Button onClick={onCreate} size="sm" className="flex-1 sm:flex-none">
-                      <Plus className="h-3.5 w-3.5 shrink-0" />
-                      <span className="hidden sm:inline">Nueva factura</span>
-                      <span className="sm:hidden">Nueva</span>
-                    </Button>
-                  )}
-                </div>
-              </div>
-            </div>
-          </CardHeader>
-        </Card>
+        <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-3xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
+              Facturas de proveedores
+            </h1>
+            <StoreBadge />
+          </div>
+          <p className="mt-1 text-base text-zinc-500 dark:text-zinc-400">Cuentas por pagar y abonos</p>
+        </div>
+        <div className="flex w-full items-center gap-2 sm:w-auto">
+              {onRefresh && (
+                <Button
+                  onClick={onRefresh}
+                  variant="outline"
+                  size="sm"
+                  className="h-11 flex-1 text-base sm:flex-none"
+                >
+                  <RefreshCcw className="h-4 w-4 shrink-0" />
+                  <span>Actualizar</span>
+                </Button>
+              )}
+              {canCreate && (
+                <Button onClick={onCreate} size="sm" className="h-11 flex-1 text-base sm:flex-none">
+                  <Plus className="h-4 w-4 shrink-0" />
+                  <span className="hidden sm:inline">Nueva factura</span>
+                  <span className="sm:hidden">Nueva</span>
+                </Button>
+              )}
+            
+        </div>
+      </header>
       )}
 
-      <Card className="border-zinc-300 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900/40">
-        <CardContent className="p-3 md:p-4">
-          <div className="flex flex-col gap-2 md:h-11 md:min-h-[2.75rem] md:flex-row md:gap-0 md:overflow-hidden md:rounded-xl md:border md:border-zinc-300 md:bg-white md:shadow-sm dark:md:border-zinc-700 dark:md:bg-zinc-950">
-            <div className="relative min-w-0 flex-1">
-              <Search className="pointer-events-none absolute left-3 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-zinc-400" />
-              <input
-                type="text"
-                placeholder={embedded ? 'Buscar por factura…' : 'Buscar por proveedor o factura...'}
-                value={searchTerm}
-                onChange={(e) => {
-                  setSearchTerm(e.target.value)
-                  setCurrentPage(1)
-                }}
-                className="h-11 w-full min-w-0 rounded-lg border border-zinc-300 bg-white py-2 pl-10 pr-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-400/25 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-500 dark:focus:ring-zinc-500/20 md:h-full md:rounded-none md:border-0 md:focus-visible:ring-inset md:focus-visible:ring-2 md:focus-visible:ring-zinc-400/35 dark:md:bg-transparent dark:md:focus-visible:ring-zinc-500/30"
-              />
-            </div>
-            <div
-              className={
-                embedded
-                  ? 'md:contents'
-                  : 'grid grid-cols-1 gap-2 sm:grid-cols-2 md:contents'
-              }
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+        <div className="relative min-w-0 flex-1">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+          <input
+            type="text"
+            placeholder={embedded ? 'Buscar por factura…' : 'Buscar por proveedor o factura...'}
+            value={searchTerm}
+            onChange={(e) => {
+              setSearchTerm(e.target.value)
+              setCurrentPage(1)
+            }}
+            className="h-11 w-full pl-10 pr-3 placeholder:text-zinc-500 rounded-xl border border-zinc-300 bg-white text-base text-zinc-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:border-zinc-700 dark:bg-zinc-900/60 dark:text-zinc-100"
+          />
+        </div>
+        <div
+          className={
+            embedded
+              ? 'md:contents'
+              : 'grid grid-cols-1 gap-2 sm:grid-cols-2 md:contents'
+          }
+        >
+          {!embedded && (
+            <select
+              value={filterSupplierId}
+              onChange={(e) => {
+                setFilterSupplierId(e.target.value)
+                setCurrentPage(1)
+              }}
+              className="h-11 w-full px-3 rounded-xl border border-zinc-300 bg-white text-base text-zinc-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:border-zinc-700 dark:bg-zinc-900/60 dark:text-zinc-100 lg:w-auto lg:min-w-[180px]"
             >
-              {!embedded && (
-                <select
-                  value={filterSupplierId}
-                  onChange={(e) => {
-                    setFilterSupplierId(e.target.value)
-                    setCurrentPage(1)
-                  }}
-                  className="h-11 w-full min-w-0 cursor-pointer appearance-none rounded-lg border border-zinc-300 bg-white px-3 py-2 pr-9 text-sm text-zinc-900 focus:border-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-400/25 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-500 dark:focus:ring-zinc-500/20 md:h-full md:w-[min(18rem,32vw)] md:min-w-[14rem] md:shrink-0 md:rounded-none md:border-0 md:border-l md:border-zinc-300 md:focus-visible:ring-inset md:focus-visible:ring-2 md:focus-visible:ring-zinc-400/35 dark:md:bg-zinc-950 dark:md:border-zinc-700 dark:md:focus-visible:ring-zinc-500/30"
-                  style={{
-                    backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2371717a' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")`,
-                    backgroundRepeat: 'no-repeat',
-                    backgroundPosition: 'right 0.65rem center',
-                    backgroundSize: '1rem',
-                  }}
-                >
-                  <option value="all">Todos los proveedores</option>
-                  {suppliers.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.name}
-                    </option>
-                  ))}
-                </select>
-              )}
-              <select
-                value={filterStatus}
-                onChange={(e) => {
-                  setFilterStatus(e.target.value)
-                  setCurrentPage(1)
-                }}
-                className="h-11 w-full min-w-0 cursor-pointer appearance-none rounded-lg border border-zinc-300 bg-white px-3 py-2 pr-9 text-sm text-zinc-900 focus:border-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-400/25 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-500 dark:focus:ring-zinc-500/20 md:h-full md:w-44 md:shrink-0 md:rounded-none md:border-0 md:border-l md:border-zinc-300 md:focus-visible:ring-inset md:focus-visible:ring-2 md:focus-visible:ring-zinc-400/35 dark:md:bg-zinc-950 dark:md:border-zinc-700 dark:md:focus-visible:ring-zinc-500/30"
-                style={{
-                  backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2371717a' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")`,
-                  backgroundRepeat: 'no-repeat',
-                  backgroundPosition: 'right 0.65rem center',
-                  backgroundSize: '1rem'
-                }}
-              >
-                <option value="all">Todos los estados</option>
-                <option value="pending">Pendiente</option>
-                <option value="partial">Parcial</option>
-                <option value="paid">Pagada</option>
-                <option value="cancelled">Anulada</option>
-              </select>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+              <option value="all">Todos los proveedores</option>
+              {suppliers.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name}
+                </option>
+              ))}
+            </select>
+          )}
+          <select
+            value={filterStatus}
+            onChange={(e) => {
+              setFilterStatus(e.target.value)
+              setCurrentPage(1)
+            }}
+            className="h-11 w-full px-3 rounded-xl border border-zinc-300 bg-white text-base text-zinc-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:border-zinc-700 dark:bg-zinc-900/60 dark:text-zinc-100 lg:w-auto lg:min-w-[180px]"
+          >
+            <option value="all">Todos los estados</option>
+            <option value="pending">Pendiente</option>
+            <option value="partial">Parcial</option>
+            <option value="paid">Pagada</option>
+            <option value="cancelled">Anulada</option>
+          </select>
+        </div>
+      </div>
 
-      <Card className="overflow-hidden border-zinc-300 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900/40">
+      <Card className={cn('overflow-hidden', cardShell)}>
         <CardContent className="p-0">
           {isLoading ? (
             <div className="py-16 text-center">
@@ -345,7 +299,7 @@ export function SupplierInvoiceTable({
               <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-dashed border-zinc-300 dark:border-zinc-600">
                 <FileText className="h-5 w-5 text-zinc-400" />
               </div>
-              <h3 className="text-base font-medium text-zinc-900 dark:text-zinc-100">No hay facturas</h3>
+              <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">No hay facturas</h3>
               <p className="mx-auto mt-1 max-w-sm text-sm text-zinc-500 dark:text-zinc-400">
                 Registra la primera factura con <span className="font-medium text-zinc-700 dark:text-zinc-300">Nueva factura</span>
               </p>
@@ -376,13 +330,13 @@ export function SupplierInvoiceTable({
                                 <div className="flex min-w-0 items-center gap-1.5">
                                   <FileText className="h-3.5 w-3.5 shrink-0 text-zinc-400" strokeWidth={1.5} />
                                   <span
-                                    className="min-w-0 truncate font-mono text-xs font-medium tabular-nums text-zinc-900 dark:text-zinc-100"
+                                    className="min-w-0 truncate font-mono text-sm font-medium tabular-nums text-zinc-900 dark:text-zinc-100"
                                     title={inv.invoiceNumber}
                                   >
                                     {compactInvoiceNumber(inv.invoiceNumber)}
                                   </span>
                                 </div>
-                                <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+                                <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
                                   Emisión {formatIssueDateAndTime(inv)}
                                 </p>
                               </>
@@ -395,7 +349,7 @@ export function SupplierInvoiceTable({
                                   </span>
                                 </div>
                                 <p
-                                  className="mt-1 truncate font-mono text-[11px] text-zinc-500 tabular-nums dark:text-zinc-400"
+                                  className="mt-1 truncate font-mono text-sm text-zinc-500 tabular-nums dark:text-zinc-400"
                                   title={inv.invoiceNumber}
                                 >
                                   {compactInvoiceNumber(inv.invoiceNumber)}
@@ -405,7 +359,7 @@ export function SupplierInvoiceTable({
                           </div>
                           <Badge
                             variant="outline"
-                            className={`shrink-0 border px-2 py-0.5 text-[11px] font-normal ${getStatusBadgeClass(inv.status)}`}
+                            className={`shrink-0 border px-2 py-0.5 text-xs font-normal ${getStatusBadgeClass(inv.status)}`}
                           >
                             <span className="flex items-center gap-1">
                               {getStatusIcon(inv.status)}
@@ -441,12 +395,12 @@ export function SupplierInvoiceTable({
                             strokeWidth={1.5}
                           />
                           <div className="min-w-0 flex-1">
-                            <p className="text-[11px] font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-500">
+                            <p className="text-sm font-medium text-zinc-500 dark:text-zinc-500">
                               Nota
                             </p>
                             <p
                               className={cn(
-                                'mt-0.5 break-words text-xs leading-relaxed text-zinc-700 dark:text-zinc-300',
+                                'mt-0.5 break-words text-sm leading-relaxed text-zinc-700 dark:text-zinc-300',
                                 noteExpanded && 'whitespace-pre-wrap',
                                 !noteExpanded && noteNeedsToggle && 'line-clamp-3'
                               )}
@@ -454,7 +408,7 @@ export function SupplierInvoiceTable({
                               {noteText}
                             </p>
                             {noteNeedsToggle ? (
-                              <span className="mt-1 inline-block text-xs font-medium text-zinc-500 underline decoration-zinc-400/80 underline-offset-2 dark:text-zinc-400">
+                              <span className="mt-1 inline-block text-sm font-medium text-zinc-500 underline decoration-zinc-400/80 underline-offset-2 dark:text-zinc-400">
                                 {noteExpanded ? 'Ver menos' : 'Ver más'}
                               </span>
                             ) : null}
@@ -469,15 +423,15 @@ export function SupplierInvoiceTable({
                       >
                         <dl className="grid grid-cols-2 gap-3 text-left">
                           <div>
-                            <dt className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">
+                            <dt className="text-sm font-medium text-zinc-500">
                               {embedded ? 'Total' : 'Emisión'}
                             </dt>
-                            <dd className="mt-0.5 text-sm tabular-nums text-zinc-800 dark:text-zinc-200">
+                            <dd className="mt-0.5 text-base tabular-nums text-zinc-800 dark:text-zinc-200">
                               {embedded ? formatCurrency(inv.totalAmount) : formatIssueDateAndTime(inv)}
                             </dd>
                           </div>
                           <div className="text-right">
-                            <dt className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">Pendiente</dt>
+                            <dt className="text-sm font-medium text-zinc-500">Pendiente</dt>
                             <dd
                               className={`mt-0.5 text-sm tabular-nums font-medium ${pending > 0 ? 'text-zinc-900 dark:text-zinc-50' : 'text-zinc-500 dark:text-zinc-400'}`}
                             >
@@ -499,29 +453,29 @@ export function SupplierInvoiceTable({
                     <thead>
                       <tr className="border-b border-zinc-300 dark:border-zinc-800">
                         {!embedded && (
-                          <th className="whitespace-nowrap bg-zinc-50/80 px-4 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-zinc-500 dark:bg-zinc-900/50 dark:text-zinc-500">
+                          <th className="whitespace-nowrap px-4 py-3 text-left text-sm font-medium text-zinc-500 dark:text-zinc-500">
                             Proveedor
                           </th>
                         )}
-                        <th className="w-[6.5rem] max-w-[6.5rem] bg-zinc-50/80 px-3 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-zinc-500 dark:bg-zinc-900/50 dark:text-zinc-500">
+                        <th className="whitespace-nowrap px-3 py-3 text-left text-sm font-medium text-zinc-500 dark:text-zinc-500">
                           Factura
                         </th>
-                        <th className="whitespace-nowrap bg-zinc-50/80 px-3 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-zinc-500 dark:bg-zinc-900/50 dark:text-zinc-500">
+                        <th className="whitespace-nowrap px-3 py-3 text-left text-sm font-medium text-zinc-500 dark:text-zinc-500">
                           Emisión · hora
                         </th>
-                        <th className="min-w-[12rem] max-w-[min(28rem,40vw)] bg-zinc-50/80 px-3 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-zinc-500 dark:bg-zinc-900/50 dark:text-zinc-500">
+                        <th className="min-w-[12rem] max-w-[min(28rem,40vw)] px-3 py-3 text-left text-sm font-medium text-zinc-500 dark:text-zinc-500">
                           Nota
                         </th>
-                        <th className="whitespace-nowrap bg-zinc-50/80 px-4 py-3 text-right text-[11px] font-medium uppercase tracking-wider text-zinc-500 dark:bg-zinc-900/50 dark:text-zinc-500">
+                        <th className="whitespace-nowrap px-4 py-3 text-right text-sm font-medium text-zinc-500 dark:text-zinc-500">
                           Total
                         </th>
-                        <th className="whitespace-nowrap bg-zinc-50/80 px-4 py-3 text-right text-[11px] font-medium uppercase tracking-wider text-zinc-500 dark:bg-zinc-900/50 dark:text-zinc-500">
+                        <th className="whitespace-nowrap px-4 py-3 text-right text-sm font-medium text-zinc-500 dark:text-zinc-500">
                           Pagado
                         </th>
-                        <th className="whitespace-nowrap bg-zinc-50/80 px-4 py-3 text-right text-[11px] font-medium uppercase tracking-wider text-zinc-500 dark:bg-zinc-900/50 dark:text-zinc-500">
+                        <th className="whitespace-nowrap px-4 py-3 text-right text-sm font-medium text-zinc-500 dark:text-zinc-500">
                           Pendiente
                         </th>
-                        <th className="whitespace-nowrap bg-zinc-50/80 px-4 py-3 text-center text-[11px] font-medium uppercase tracking-wider text-zinc-500 dark:bg-zinc-900/50 dark:text-zinc-500">
+                        <th className="whitespace-nowrap px-4 py-3 text-center text-sm font-medium text-zinc-500 dark:text-zinc-500">
                           Estado
                         </th>
                         <th className="w-12 bg-zinc-50/80 px-2 py-3 dark:bg-zinc-900/50" />
@@ -541,8 +495,8 @@ export function SupplierInvoiceTable({
                                 {inv.supplierName || '—'}
                               </td>
                             )}
-                            <td className="w-[6.5rem] max-w-[6.5rem] px-3 py-3 align-top font-mono text-[11px] leading-snug text-zinc-600 dark:text-zinc-400">
-                              <span className="line-clamp-2 break-all" title={inv.invoiceNumber}>
+                            <td className="whitespace-nowrap px-3 py-3 align-top font-mono text-sm leading-snug text-zinc-600 dark:text-zinc-400">
+                              <span title={inv.invoiceNumber}>
                                 {compactInvoiceNumber(inv.invoiceNumber)}
                               </span>
                             </td>
@@ -552,13 +506,13 @@ export function SupplierInvoiceTable({
                             <td className="min-w-[12rem] max-w-[min(28rem,40vw)] px-3 py-3 align-top">
                               {inv.notes?.trim() ? (
                                 <span
-                                  className="line-clamp-3 text-xs leading-snug text-zinc-600 dark:text-zinc-400"
+                                  className="line-clamp-3 text-sm leading-snug text-zinc-600 dark:text-zinc-400"
                                   title={inv.notes.trim()}
                                 >
                                   {inv.notes.trim()}
                                 </span>
                               ) : (
-                                <span className="text-xs text-zinc-400 dark:text-zinc-500">—</span>
+                                <span className="text-sm text-zinc-400 dark:text-zinc-500">—</span>
                               )}
                             </td>
                             <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums text-zinc-800 dark:text-zinc-200">
@@ -575,7 +529,7 @@ export function SupplierInvoiceTable({
                             <td className="px-4 py-3 text-center">
                               <Badge
                                 variant="outline"
-                                className={`inline-flex border px-2 py-0.5 text-[11px] font-normal ${getStatusBadgeClass(inv.status)}`}
+                                className={`inline-flex border px-2 py-0.5 text-xs font-normal ${getStatusBadgeClass(inv.status)}`}
                               >
                                 <span className="flex items-center justify-center gap-1">
                                   {getStatusIcon(inv.status)}

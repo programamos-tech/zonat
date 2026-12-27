@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -11,7 +11,7 @@ import { usePermissions } from '@/hooks/usePermissions'
 import { CreditsService } from '@/lib/credits-service'
 import { StoreStockTransferService } from '@/lib/store-stock-transfer-service'
 import { cn } from '@/lib/utils'
-import { SALES_PAGE_SIZE } from '@/lib/sales-service'
+import { SALES_PAGE_SIZE, SalesService } from '@/lib/sales-service'
 import { cardShell } from '@/lib/card-shell'
 
 interface SalesTableProps {
@@ -28,6 +28,8 @@ interface SalesTableProps {
   onPageChange: (page: number) => void
   onSearch: (searchTerm: string) => Promise<Sale[]>
   onRefresh?: () => void
+  paymentFilter: 'all' | 'cash' | 'credit'
+  onPaymentFilterChange: (filter: 'all' | 'cash' | 'credit') => void
 }
 
 export function SalesTable({ 
@@ -43,7 +45,9 @@ export function SalesTable({
   onPrint,
   onPageChange,
   onSearch,
-  onRefresh
+  onRefresh,
+  paymentFilter: methodFilter,
+  onPaymentFilterChange: setMethodFilter
 }: SalesTableProps) {
   const { canCreate, currentUser } = usePermissions()
   const canCreateSales = canCreate('sales')
@@ -56,6 +60,36 @@ export function SalesTable({
   const [isSearching, setIsSearching] = useState(false)
   const [credits, setCredits] = useState<Record<string, Credit>>({})
   const [transfers, setTransfers] = useState<Record<string, StoreStockTransfer>>({})
+  // Totales de cabecera (ventas del día y saldo por cobrar de la tienda): solo administradores.
+  const canSeeTotals = roleNorm.includes('admin')
+  const storeId = currentUser?.storeId
+  const [kpis, setKpis] = useState<{ today: number | null; todayCount: number | null; receivable: number | null } | null>(null)
+  const [kpiRefresh, setKpiRefresh] = useState(0)
+  const kpiLoad = useRef<{ key: string; newestAt: number; request: number }>({ key: '', newestAt: 0, request: 0 })
+  const newestSaleAt = sales.reduce((max, sale) => Math.max(max, new Date(sale.createdAt).getTime() || 0), 0)
+
+  // Se consultan al entrar, al pulsar Actualizar o cuando aparece una venta más nueva; no al filtrar ni paginar.
+  useEffect(() => {
+    if (!canSeeTotals) return
+    const last = kpiLoad.current
+    const key = `${storeId ?? ''}|${kpiRefresh}`
+    if (last.key === key && newestSaleAt <= last.newestAt) return
+    const request = last.request + 1
+    const sameStore = last.key.startsWith(`${storeId ?? ''}|`)
+    kpiLoad.current = { key, newestAt: sameStore ? Math.max(last.newestAt, newestSaleAt) : newestSaleAt, request }
+
+    Promise.allSettled([
+      SalesService.getTodaySummary(),
+      CreditsService.getCreditsSummary({ throwOnError: true })
+    ]).then(([day, credits]) => {
+      if (kpiLoad.current.request !== request) return
+      setKpis({
+        today: day.status === 'fulfilled' ? day.value.total : null,
+        todayCount: day.status === 'fulfilled' ? day.value.count : null,
+        receivable: credits.status === 'fulfilled' ? credits.value.totalDebt : null
+      })
+    })
+  }, [canSeeTotals, storeId, kpiRefresh, newestSaleAt])
 
   // Cargar créditos para ventas de tipo crédito (por sale_id)
   useEffect(() => {
@@ -366,6 +400,8 @@ export function SalesTable({
   )
   
   const filteredSales = uniqueSales.filter(sale => {
+    if (methodFilter === 'credit' && sale.paymentMethod !== 'credit') return false
+    if (methodFilter === 'cash' && sale.paymentMethod === 'credit') return false
     if (filterStatus === 'all') return true
     const effective = getEffectiveStatus(sale)
     if (filterStatus === 'pending') {
@@ -403,89 +439,122 @@ export function SalesTable({
 
   return (
     <div className="space-y-4 md:space-y-6">
-      {/* Header — mismos patrones que Gestión de créditos (payment-table) */}
-      <Card className={cardShell}>
-        <CardHeader className="space-y-0 p-4 md:p-6">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-            <div className="min-w-0 flex-1 space-y-1.5">
-              <CardTitle className="flex flex-wrap items-center gap-2 text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 md:text-xl">
-                <Receipt
-                  className="h-5 w-5 shrink-0 text-brand-lime"
-                  strokeWidth={1.5}
-                  aria-hidden
-                />
-                <span>Gestión de Ventas</span>
-                <StoreBadge />
-              </CardTitle>
-              <p className="max-w-xl text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
-                Administra tus ventas y genera facturas
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-3xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
+              Ventas
+            </h1>
+            <StoreBadge />
+          </div>
+          <p className="mt-1 text-base text-zinc-500 dark:text-zinc-400 first-letter:uppercase">
+            {new Intl.DateTimeFormat('es-CO', { timeZone: 'America/Bogota', month: 'long', year: 'numeric' }).format(new Date())}
+          </p>
+        </div>
+        <div className="flex w-full items-center gap-2 sm:w-auto">
+          {onRefresh && (
+            <Button
+              onClick={() => {
+                onRefresh()
+                setKpiRefresh(n => n + 1)
+              }}
+              variant="outline" size="sm" className="h-11 flex-1 text-base sm:flex-none">
+              <RefreshCcw className="h-4 w-4 shrink-0" strokeWidth={1.5} />
+              <span>Actualizar</span>
+            </Button>
+          )}
+          {(canCreateSales || isVendedorRole) && (
+            <Button onClick={onCreate} size="sm" className="h-11 flex-1 text-base sm:flex-none">
+              <Plus className="h-4 w-4 shrink-0" strokeWidth={2} />
+              <span className="hidden sm:inline">Nueva venta</span>
+              <span className="sm:hidden">Nueva</span>
+            </Button>
+          )}
+        </div>
+      </header>
+
+      {canSeeTotals && (
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+        {[
+          { label: 'Ventas de hoy', value: kpis?.today != null ? formatCurrency(kpis.today) : '—', icon: Banknote, tone: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' },
+          { label: 'Por cobrar', value: kpis?.receivable != null ? formatCurrency(kpis.receivable) : '—', icon: CreditCard, tone: 'bg-amber-500/10 text-amber-600 dark:text-amber-400' },
+          { label: 'Facturas hoy', value: kpis?.todayCount != null ? String(kpis.todayCount) : '—', icon: Receipt, tone: 'bg-sky-500/10 text-sky-600 dark:text-sky-400' },
+        ].map((kpi, i) => (
+          <div
+            key={kpi.label}
+            className={cn(
+              'flex items-center gap-4 rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900/40',
+              i === 2 && 'col-span-2 md:col-span-1'
+            )}
+          >
+            <span className={cn('hidden h-12 w-12 shrink-0 items-center justify-center rounded-xl lg:flex', kpi.tone)}>
+              <kpi.icon className="h-6 w-6" strokeWidth={1.75} aria-hidden />
+            </span>
+            <div className="min-w-0">
+              <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400">{kpi.label}</p>
+              <p className="whitespace-nowrap text-xl font-semibold tabular-nums leading-tight text-zinc-900 dark:text-zinc-50 lg:text-2xl xl:text-3xl">
+                {kpi.value}
               </p>
             </div>
-            <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:justify-end">
-              {onRefresh && (
-                <Button
-                  onClick={onRefresh}
-                  variant="secondary"
-                  size="sm"
-                  className="flex-1 sm:flex-none"
-                >
-                  <RefreshCcw className="h-3.5 w-3.5 shrink-0" />
-                  <span className="hidden md:inline">Actualizar</span>
-                </Button>
-              )}
-              {(canCreateSales || isVendedorRole) && (
-                <Button
-                  onClick={onCreate}
-                  size="sm"
-                  className="flex-1 sm:flex-none"
-                >
-                  <Plus className="h-3.5 w-3.5 shrink-0" />
-                  <span className="hidden sm:inline">Nueva Venta</span>
-                  <span className="sm:hidden">Nueva</span>
-                </Button>
-              )}
-            </div>
           </div>
-        </CardHeader>
-      </Card>
+        ))}
+      </div>
+      )}
 
-      {/* Search and Filters */}
-      <Card className={cardShell}>
-        <CardContent className="p-3 md:p-4">
-          <div className="flex flex-col sm:flex-row gap-3 md:gap-4">
-            <div className="relative flex-1">
-              <Search className="absolute left-2.5 md:left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-              <input
-                type="text"
-                placeholder={isSearching ? "Buscando..." : "Buscar factura o cliente..."}
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-9 md:pl-10 pr-10 md:pr-4 py-2 md:py-2.5 text-sm border border-gray-300 dark:border-neutral-600 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent bg-white dark:bg-neutral-800 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400"
-              />
-              {isSearching && (
-                <div className="absolute right-2 md:right-3 top-1/2 transform -translate-y-1/2">
-                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-green-500"></div>
-                </div>
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+        <div className="flex shrink-0 items-center gap-1.5" role="group" aria-label="Filtrar por tipo de pago">
+          {([
+            ['all', 'Todas'],
+            ['cash', 'Contado'],
+            ['credit', 'Crédito'],
+          ] as const).map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              onClick={() => setMethodFilter(value)}
+              aria-pressed={methodFilter === value}
+              className={cn(
+                'h-10 rounded-full px-4 text-base font-medium transition-colors',
+                methodFilter === value
+                  ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
+                  : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700'
               )}
-            </div>
-            <select
-              value={filterStatus}
-              onChange={(e) => setFilterStatus(e.target.value)}
-              className="w-full sm:w-auto sm:min-w-[200px] px-3 py-2 text-sm border border-gray-300 dark:border-neutral-600 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent text-gray-900 dark:text-white bg-white dark:bg-neutral-800"
             >
-              {statuses.map(status => (
-                <option key={status} value={status}>
-                  {status === 'all' ? 'Todos los estados' : 
-                   status === 'pending' ? 'Pendientes' :
-                   status === 'cancelled' ? 'Anuladas' :
-                   status === 'completed' ? 'Completadas' :
-                   getStatusLabel(status)}
-                </option>
-              ))}
-            </select>
-          </div>
-        </CardContent>
-      </Card>
+              {label}
+            </button>
+          ))}
+        </div>
+        <div className="relative flex-1">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" strokeWidth={1.5} />
+          <input
+            type="text"
+            placeholder={isSearching ? 'Buscando...' : 'Buscar factura o cliente'}
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="h-11 w-full rounded-xl border border-zinc-300 bg-white pl-10 pr-10 text-base text-zinc-900 placeholder-zinc-500 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:border-zinc-700 dark:bg-zinc-900/60 dark:text-zinc-100 dark:placeholder-zinc-500"
+          />
+          {isSearching && (
+            <div className="absolute right-3 top-1/2 -translate-y-1/2">
+              <div className="h-4 w-4 animate-spin rounded-full border-b-2 border-emerald-500"></div>
+            </div>
+          )}
+        </div>
+        <select
+          value={filterStatus}
+          onChange={(e) => setFilterStatus(e.target.value)}
+          className="h-11 w-full rounded-xl border border-zinc-300 bg-white px-3 text-base text-zinc-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:border-zinc-700 dark:bg-zinc-900/60 dark:text-zinc-100 lg:w-auto lg:min-w-[180px]"
+        >
+          {statuses.map(status => (
+            <option key={status} value={status}>
+              {status === 'all' ? 'Todos los estados' :
+               status === 'pending' ? 'Pendientes' :
+               status === 'cancelled' ? 'Anuladas' :
+               status === 'completed' ? 'Completadas' :
+               getStatusLabel(status)}
+            </option>
+          ))}
+        </select>
+      </div>
 
       {/* Table */}
       <Card className={cn('overflow-hidden', cardShell)}>
@@ -551,13 +620,13 @@ export function SalesTable({
                           </p>
                           <dl className="mt-3 grid grid-cols-2 gap-2 border-t border-zinc-200/80 pt-3 text-left dark:border-zinc-800">
                             <div>
-                              <dt className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">Total</dt>
+                              <dt className="text-sm font-medium text-zinc-500">Total</dt>
                               <dd className="mt-0.5 text-sm tabular-nums text-zinc-800 dark:text-zinc-200">
                                 {formatCurrency(sale.total)}
                               </dd>
                             </div>
                             <div className="text-right">
-                              <dt className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">Fecha</dt>
+                              <dt className="text-sm font-medium text-zinc-500">Fecha</dt>
                               <dd className="mt-0.5 text-xs tabular-nums text-zinc-700 dark:text-zinc-300">
                                 {date} {time}
                               </dd>
@@ -601,91 +670,73 @@ export function SalesTable({
 
               <div className="hidden lg:block">
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[880px] border-collapse text-sm">
+                  <table className="w-full min-w-[900px] table-fixed border-collapse text-base">
+                    <colgroup>
+                      <col className="w-[15%]" />
+                      <col className="w-[22%]" />
+                      <col className="w-[17%]" />
+                      <col className="w-[14%]" />
+                      <col className="w-[15%]" />
+                      <col className="w-[12%]" />
+                      <col className="w-[5%]" />
+                    </colgroup>
                     <thead>
                       <tr className="border-b border-zinc-200 dark:border-zinc-800">
-                        <th className="whitespace-nowrap bg-zinc-50/80 px-4 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-zinc-500 dark:bg-zinc-900/50 dark:text-zinc-500">
-                          Factura
-                        </th>
-                        <th className="whitespace-nowrap bg-zinc-50/80 px-4 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-zinc-500 dark:bg-zinc-900/50 dark:text-zinc-500">
-                          Cliente
-                        </th>
-                        <th className="whitespace-nowrap bg-zinc-50/80 px-4 py-3 text-right text-[11px] font-medium uppercase tracking-wider text-zinc-500 dark:bg-zinc-900/50 dark:text-zinc-500">
-                          Total
-                        </th>
-                        <th className="whitespace-nowrap bg-zinc-50/80 px-4 py-3 text-center text-[11px] font-medium uppercase tracking-wider text-zinc-500 dark:bg-zinc-900/50 dark:text-zinc-500">
-                          Método
-                        </th>
-                        <th className="whitespace-nowrap bg-zinc-50/80 px-4 py-3 text-center text-[11px] font-medium uppercase tracking-wider text-zinc-500 dark:bg-zinc-900/50 dark:text-zinc-500">
-                          Estado
-                        </th>
-                        <th className="whitespace-nowrap bg-zinc-50/80 px-4 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-zinc-500 dark:bg-zinc-900/50 dark:text-zinc-500">
-                          Fecha
-                        </th>
-                        <th className="w-12 bg-zinc-50/80 px-2 py-3 dark:bg-zinc-900/50" />
+                        <th className="pl-6 px-4 py-3 text-left text-sm font-medium text-zinc-500 dark:text-zinc-400">Factura</th>
+                        <th className="px-4 py-3 text-left text-sm font-medium text-zinc-500 dark:text-zinc-400">Cliente</th>
+                        <th className="px-4 py-3 text-left text-sm font-medium text-zinc-500 dark:text-zinc-400">Método</th>
+                        <th className="px-4 py-3 text-left text-sm font-medium text-zinc-500 dark:text-zinc-400">Fecha</th>
+                        <th className="px-4 py-3 text-left text-sm font-medium text-zinc-500 dark:text-zinc-400">Estado</th>
+                        <th className="px-4 py-3 text-right text-sm font-medium text-zinc-500 dark:text-zinc-400">Total</th>
+                        <th className="px-2 py-3" />
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/80">
                       {filteredSales.map(sale => {
                         const { date, time } = formatDateTime(sale.createdAt)
+                        const extra =
+                          sale.paymentMethod === 'credit' && credits[sale.id]
+                            ? `Crédito #${getCreditId(credits[sale.id])}`
+                            : isStoreTransferSale(sale) && transfers[sale.id]
+                              ? `TRF ${transfers[sale.id].transferNumber || `#${getTransferId(transfers[sale.id])}`}`
+                              : null
                         return (
                           <tr
                             key={sale.id}
-                            className="cursor-pointer transition-colors hover:bg-zinc-50/90 dark:hover:bg-zinc-800/25"
+                            className="cursor-pointer transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-800/30"
                             onClick={() => onView(sale)}
                           >
-                            <td className="whitespace-nowrap px-4 py-3 font-mono text-xs font-medium text-zinc-900 dark:text-zinc-100">
-                              <div className="flex items-start gap-2">
-                                <span
-                                  className={cn(
-                                    'mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md',
-                                    getPaymentMethodColor(getSaleDisplayMethod(sale))
-                                  )}
-                                  title={getPaymentMethodLabel(getSaleDisplayMethod(sale))}
-                                >
-                                  {getPaymentMethodIcon(getSaleDisplayMethod(sale), 'h-3.5 w-3.5')}
-                                </span>
-                                <div className="flex min-w-0 flex-col gap-0.5">
-                                  <span>{generateInvoiceNumber(sale)}</span>
-                                  {sale.paymentMethod === 'credit' && credits[sale.id] && (
-                                    <span className="text-[11px] font-normal text-zinc-500">
-                                      Crédito #{getCreditId(credits[sale.id])}
-                                    </span>
-                                  )}
-                                  {isStoreTransferSale(sale) && transfers[sale.id] && (
-                                    <span className="text-[11px] font-normal text-zinc-500">
-                                      TRF {transfers[sale.id].transferNumber || `#${getTransferId(transfers[sale.id])}`}
-                                    </span>
-                                  )}
-                                </div>
+                            <td className="whitespace-nowrap py-3 pl-6 pr-4 align-middle">
+                              <div className="font-mono text-base font-semibold text-zinc-900 dark:text-zinc-50">
+                                {generateInvoiceNumber(sale)}
                               </div>
+                              {extra && <div className="text-sm text-zinc-500 dark:text-zinc-400">{extra}</div>}
                             </td>
-                            <td className="max-w-[14rem] px-4 py-3 font-medium text-zinc-900 dark:text-zinc-100">
-                              <span className="line-clamp-2" title={sale.clientName}>
+                            <td className="px-4 py-3 align-middle">
+                              <span className="line-clamp-2 text-base text-zinc-900 dark:text-zinc-100" title={sale.clientName}>
                                 {sale.clientName}
                               </span>
                             </td>
-                            <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums text-zinc-800 dark:text-zinc-200">
-                              {formatCurrency(sale.total)}
-                            </td>
-                            <td className="px-4 py-3 text-center">
-                              <Badge
-                                className={`${getPaymentMethodColor(getSaleDisplayMethod(sale))} inline-flex w-fit max-w-full items-center justify-center gap-1 text-[11px] whitespace-normal`}
-                              >
-                                {getPaymentMethodIcon(getSaleDisplayMethod(sale))}
+                            <td className="px-4 py-3 align-middle">
+                              <span className="inline-flex items-center gap-2 text-base text-zinc-700 dark:text-zinc-300">
+                                {getPaymentMethodIcon(getSaleDisplayMethod(sale), 'h-4 w-4 shrink-0 text-zinc-500')}
                                 {getPaymentMethodLabel(getSaleDisplayMethod(sale))}
-                              </Badge>
+                              </span>
                             </td>
-                            <td className="px-4 py-3 text-center">
-                              <Badge className={`${getEffectiveStatusColor(sale)} inline-flex w-fit items-center justify-center text-[11px]`}>
+                            <td className="whitespace-nowrap px-4 py-3 align-middle">
+                              <div className="tabular-nums text-zinc-900 dark:text-zinc-100">{date}</div>
+                              <div className="text-sm tabular-nums text-zinc-500 dark:text-zinc-400">{time}</div>
+                            </td>
+                            <td className="px-4 py-3 align-middle">
+                              <Badge className={`${getEffectiveStatusColor(sale)} inline-flex w-fit items-center gap-1.5 px-3 py-1 text-sm font-medium`}>
+                                <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden />
                                 {getEffectiveStatusLabel(sale)}
                               </Badge>
                             </td>
-                            <td className="whitespace-nowrap px-4 py-3 text-zinc-700 dark:text-zinc-300">
-                              <div className="text-sm tabular-nums">{date}</div>
-                              <div className="text-xs text-zinc-500">{time}</div>
+                            <td className="whitespace-nowrap px-4 py-3 text-right align-middle text-lg font-semibold tabular-nums text-zinc-900 dark:text-zinc-50">
+                              {formatCurrency(sale.total)}
                             </td>
-                            <td className="px-1 py-2" onClick={e => e.stopPropagation()}>
+                            <td className="px-1 py-2 text-center align-middle" onClick={e => e.stopPropagation()}>
                               {sale.status !== 'cancelled' && (
                                 <Button
                                   type="button"

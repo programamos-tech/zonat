@@ -1,64 +1,80 @@
 'use client'
 
 import { useState, useEffect, useMemo } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useSearchParams } from 'next/navigation'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
+import { Card, CardContent } from '@/components/ui/card'
 import {
-  CreditCard,
-  Plus,
-  Search,
-  Eye,
+  AlertTriangle,
   Calendar,
-  CheckCircle,
-  Clock,
-  AlertCircle,
-  XCircle,
-  RefreshCcw,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  CreditCard,
+  Eye,
+  Plus,
+  RefreshCcw,
+  Search,
 } from 'lucide-react'
-import { Credit } from '@/types'
 import { StoreBadge } from '@/components/ui/store-badge'
 import { UserAvatar } from '@/components/ui/user-avatar'
+import { CreditStatusBadge } from '@/components/credits/credit-status-badge'
+import { bogotaDateLabel } from '@/lib/bogota-day'
+import type { ClientCredits } from '@/lib/credit-groups'
+import { searchCredits } from '@/lib/credit-search'
+import { formatCreditDueDate } from '@/lib/credit-status-ui'
 import { cn } from '@/lib/utils'
 import { cardShell } from '@/lib/card-shell'
-import { searchCredits } from '@/lib/credit-search'
-import {
-  creditStatusBadgeClass,
-  creditStatusIconClass,
-  creditStatusLabel,
-  getConsolidatedCreditDisplayStatus,
-  isCreditCancelled,
-} from '@/lib/credit-status-ui'
 
-const getStatusIcon = (status: string, credit?: Credit) => {
-  const cls = creditStatusIconClass(status, credit)
-  if (isCreditCancelled(credit)) {
-    return <XCircle className={cls} />
-  }
-  switch (status) {
-    case 'completed':
-      return <CheckCircle className={cls} />
-    case 'partial':
-      return <Clock className={cls} />
-    case 'pending':
-      return <AlertCircle className={cls} />
-    case 'overdue':
-      return <XCircle className={cls} />
-    case 'cancelled':
-      return <XCircle className={cls} />
-    default:
-      return <AlertCircle className={cls} />
-  }
+const STATUS_FILTERS = [
+  ['all', 'Todos'],
+  ['pending', 'Pendientes'],
+  ['partial', 'Parciales'],
+  ['overdue', 'Vencidos'],
+  ['completed', 'Pagados'],
+] as const
+
+type SortOption = 'recent' | 'debt' | 'due'
+
+const mutedClass = 'text-sm text-zinc-500 dark:text-zinc-400'
+
+const currency = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 })
+const formatCurrency = (amount: number) => currency.format(amount)
+const formatDate = (iso: string) => bogotaDateLabel(iso, { day: 'numeric', month: 'short', year: 'numeric' })
+
+function DebtValue({ credit }: { credit: ClientCredits }) {
+  if (credit.pendingAmount <= 0) return <span className={mutedClass}>Al día</span>
+  return (
+    <>
+      <span className="block text-lg font-semibold tabular-nums text-zinc-900 dark:text-zinc-50">
+        {formatCurrency(credit.pendingAmount)}
+      </span>
+      {credit.overdueAmount > 0 && (
+        <span className="block text-sm text-red-600 dark:text-red-400">
+          {credit.overdueAmount === credit.pendingAmount ? 'Vencido' : `${formatCurrency(credit.overdueAmount)} vencido`}
+        </span>
+      )}
+    </>
+  )
+}
+
+function LastPayment({ credit }: { credit: ClientCredits }) {
+  if (!credit.lastPaymentDate) return <span className={mutedClass}>Sin abonos</span>
+  return (
+    <>
+      <span className="block">{formatDate(credit.lastPaymentDate)}</span>
+      {credit.lastPaymentAmount ? (
+        <span className={cn('block tabular-nums', mutedClass)}>{formatCurrency(credit.lastPaymentAmount)}</span>
+      ) : null}
+    </>
+  )
 }
 
 interface CreditTableProps {
-  credits: Credit[]
-  onView: (credit: Credit) => void
+  credits: ClientCredits[]
+  onView: (credit: ClientCredits) => void
   onCreate: () => void
   isLoading?: boolean
+  loadFailed?: boolean
   onRefresh?: () => void
   todayPaymentsTotal?: number
 }
@@ -68,65 +84,40 @@ export function CreditTable({
   onView,
   onCreate,
   isLoading = false,
+  loadFailed = false,
   onRefresh,
   todayPaymentsTotal
 }: CreditTableProps) {
-  const router = useRouter()
   const searchParams = useSearchParams()
   const [searchTerm, setSearchTerm] = useState('')
   const [filterStatus, setFilterStatus] = useState('all')
+  const [sort, setSort] = useState<SortOption>('recent')
   const [currentPage, setCurrentPage] = useState(1)
   const itemsPerPage = 20
 
   useEffect(() => {
     const status = searchParams.get('status')
-    if (status && ['all', 'pending', 'partial', 'completed', 'overdue', 'cancelled'].includes(status)) {
+    if (status && STATUS_FILTERS.some(([value]) => value === status)) {
       setFilterStatus(status)
     }
   }, [searchParams])
 
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('es-CO', {
-      style: 'currency',
-      currency: 'COP',
-      minimumFractionDigits: 0
-    }).format(amount)
-  }
+  const totalDebt = useMemo(() => credits.reduce((sum, c) => sum + c.pendingAmount, 0), [credits])
+  const totalOverdue = useMemo(() => credits.reduce((sum, c) => sum + c.overdueAmount, 0), [credits])
 
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('es-CO', {
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit'
-    })
-  }
-
-  const getDueDateClass = (dueDate: string) => {
-    const today = new Date()
-    const due = new Date(dueDate)
-    const diffDays = Math.ceil((due.getTime() - today.getTime()) / (1000 * 60 * 60 * 24))
-    if (diffDays < 0) {
-      return 'font-medium tabular-nums text-zinc-800 dark:text-zinc-200'
-    }
-    if (diffDays <= 7) {
-      return 'font-medium tabular-nums text-zinc-700 dark:text-zinc-300'
-    }
-    return 'tabular-nums text-zinc-600 dark:text-zinc-400'
-  }
-
-  const totalDebt = credits
-    .filter(
-      (credit) =>
-        credit.pendingAmount > 0 &&
-        credit.status !== 'cancelled' &&
-        !isCreditCancelled(credit)
+  const filteredCredits = useMemo(() => {
+    const matching = (searchCredits(credits, searchTerm) as ClientCredits[]).filter(
+      (credit) => filterStatus === 'all' || credit.status === filterStatus
     )
-    .reduce((sum, credit) => sum + credit.pendingAmount, 0)
-
-  const matchingCredits = useMemo(() => searchCredits(credits, searchTerm), [credits, searchTerm])
-  const filteredCredits = matchingCredits.filter(
-    credit => filterStatus === 'all' || getConsolidatedCreditDisplayStatus(credit) === filterStatus
-  )
+    if (sort === 'debt') return [...matching].sort((a, b) => b.pendingAmount - a.pendingAmount)
+    if (sort === 'due') {
+      // Los que no deben nada no tienen vencimiento: van al final
+      return [...matching].sort((a, b) => (a.dueDate || '9999').localeCompare(b.dueDate || '9999'))
+    }
+    return matching
+  }, [credits, searchTerm, filterStatus, sort])
+  /** Mientras carga (o si falló) no se muestran ceros que parezcan reales. */
+  const ready = credits.length > 0 || (!isLoading && !loadFailed)
 
   const totalPages = Math.ceil(filteredCredits.length / itemsPerPage)
   const startIndex = (currentPage - 1) * itemsPerPage
@@ -137,105 +128,114 @@ export function CreditTable({
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
-  const openClient = (credit: Credit) => {
-    router.push(`/payments/${credit.clientId}`)
-  }
-
   return (
     <div className="space-y-4 md:space-y-6">
-      <Card className={cardShell}>
-        <CardHeader className="space-y-0 p-4 md:p-6">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-            <div className="min-w-0 flex-1 space-y-1.5">
-              <CardTitle className="flex flex-wrap items-center gap-2 text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 md:text-xl">
-                <CreditCard
-                  className="h-5 w-5 shrink-0 text-brand-gold"
-                  strokeWidth={1.5}
-                  aria-hidden
-                />
-                <span>Gestión de créditos</span>
-                <StoreBadge />
-              </CardTitle>
-              <p className="max-w-xl text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
-                Administra créditos y pagos pendientes por cliente
-              </p>
-              <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 pt-1 text-sm">
-                <span className="text-zinc-500 dark:text-zinc-400">
-                  Deuda pendiente:{' '}
-                  <span className="font-semibold tabular-nums text-zinc-900 dark:text-zinc-50">
-                    {formatCurrency(totalDebt)}
-                  </span>
-                </span>
-                {todayPaymentsTotal !== undefined && (
-                  <span className="text-zinc-500 dark:text-zinc-400">
-                    Otorgado hoy:{' '}
-                    <span className="font-medium tabular-nums text-zinc-800 dark:text-zinc-200">
-                      {formatCurrency(todayPaymentsTotal)}
-                    </span>
-                  </span>
-                )}
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-3xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
+              Créditos
+            </h1>
+            <StoreBadge />
+          </div>
+          <p className="mt-1 text-base text-zinc-500 dark:text-zinc-400">Pagos pendientes por cliente</p>
+        </div>
+        <div className="flex w-full items-center gap-2 sm:w-auto">
+          {onRefresh && (
+            <Button onClick={onRefresh} variant="outline" size="sm" className="h-11 flex-1 text-base sm:flex-none">
+              <RefreshCcw className="h-4 w-4 shrink-0" strokeWidth={1.5} />
+              <span>Actualizar</span>
+            </Button>
+          )}
+          <Button onClick={onCreate} size="sm" className="h-11 flex-1 text-base sm:flex-none">
+            <Plus className="h-4 w-4 shrink-0" strokeWidth={2} />
+            <span className="hidden sm:inline">Nuevo crédito</span>
+            <span className="sm:hidden">Nuevo</span>
+          </Button>
+        </div>
+      </header>
+
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+        {[
+          { label: 'Deuda pendiente', value: totalDebt, icon: CreditCard, tone: 'bg-amber-500/10 text-amber-600 dark:text-amber-400' },
+          { label: 'Ya vencido', value: totalOverdue, icon: AlertTriangle, tone: 'bg-red-500/10 text-red-600 dark:text-red-400' },
+          { label: 'Otorgado hoy', value: todayPaymentsTotal, icon: Calendar, tone: 'bg-sky-500/10 text-sky-600 dark:text-sky-400' },
+        ].map((kpi, i) =>
+          kpi.value === undefined ? null : (
+            <div
+              key={kpi.label}
+              className={cn(
+                'flex items-center gap-4 rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900/40',
+                i === 2 && 'col-span-2 md:col-span-1'
+              )}
+            >
+              <span className={cn('hidden h-12 w-12 shrink-0 items-center justify-center rounded-xl lg:flex', kpi.tone)}>
+                <kpi.icon className="h-6 w-6" strokeWidth={1.75} aria-hidden />
+              </span>
+              <div className="min-w-0">
+                <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400">{kpi.label}</p>
+                <p className="whitespace-nowrap text-xl font-semibold tabular-nums leading-tight text-zinc-900 dark:text-zinc-50 lg:text-2xl xl:text-3xl">
+                  {ready ? formatCurrency(kpi.value) : '—'}
+                </p>
               </div>
             </div>
-            <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:justify-end">
-              {onRefresh && (
-                <Button
-                  onClick={onRefresh}
-                  variant="secondary"
-                  size="sm"
-                  className="flex-1 sm:flex-none"
-                >
-                  <RefreshCcw className="h-3.5 w-3.5 shrink-0" />
-                  <span className="hidden md:inline">Actualizar</span>
-                </Button>
-              )}
-              <Button onClick={onCreate} size="sm" className="flex-1 sm:flex-none">
-                <Plus className="h-3.5 w-3.5 shrink-0" />
-                <span className="hidden sm:inline">Nuevo crédito</span>
-                <span className="sm:hidden">Nuevo</span>
-              </Button>
-            </div>
-          </div>
-        </CardHeader>
-      </Card>
+          )
+        )}
+      </div>
 
-      <Card className={cardShell}>
-        <CardContent className="p-3 md:p-4">
-          <div className="flex flex-col gap-3 md:flex-row md:items-stretch md:gap-4">
-            <div className="relative flex-1 md:h-11 md:min-h-[2.75rem] md:overflow-hidden md:rounded-xl md:border md:border-zinc-200 md:bg-white md:shadow-sm dark:md:border-zinc-700 dark:md:bg-zinc-950">
-              <Search className="pointer-events-none absolute left-3 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-zinc-400 md:left-3" />
-              <input
-                type="text"
-                placeholder="Buscar por cliente o factura…"
-                value={searchTerm}
-                onChange={e => {
-                  setSearchTerm(e.target.value)
-                  setCurrentPage(1)
-                }}
-                className="h-11 w-full min-w-0 rounded-lg border border-zinc-200 bg-white py-2 pl-10 pr-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-400/25 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-500 dark:focus:ring-zinc-500/20 md:h-full md:rounded-none md:border-0 md:focus-visible:ring-inset md:focus-visible:ring-2 md:focus-visible:ring-zinc-400/35 dark:md:bg-transparent dark:md:focus-visible:ring-zinc-500/30"
-              />
-            </div>
-            <select
-              value={filterStatus}
-              onChange={e => {
-                setFilterStatus(e.target.value)
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+        <div className="flex shrink-0 flex-wrap items-center gap-1.5" role="group" aria-label="Filtrar por estado">
+          {STATUS_FILTERS.map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              onClick={() => {
+                setFilterStatus(value)
                 setCurrentPage(1)
               }}
-              className="h-11 shrink-0 rounded-lg border border-zinc-200 bg-white px-3 text-sm text-zinc-900 focus:border-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-400/25 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:ring-zinc-500/20 md:w-52"
+              aria-pressed={filterStatus === value}
+              className={cn(
+                'h-10 rounded-full px-4 text-base font-medium transition-colors',
+                filterStatus === value
+                  ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
+                  : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700'
+              )}
             >
-              <option value="all">Todos los estados</option>
-              <option value="pending">Pendiente</option>
-              <option value="partial">Parcial</option>
-              <option value="completed">Completado</option>
-              <option value="overdue">Vencido</option>
-              <option value="cancelled">Anulado</option>
-            </select>
-          </div>
-        </CardContent>
-      </Card>
+              {label}
+            </button>
+          ))}
+        </div>
+        <div className="relative flex-1">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" strokeWidth={1.5} />
+          <input
+            type="text"
+            placeholder="Buscar por cliente o factura"
+            value={searchTerm}
+            onChange={e => {
+              setSearchTerm(e.target.value)
+              setCurrentPage(1)
+            }}
+            className="h-11 w-full pl-10 pr-3 placeholder:text-zinc-500 rounded-xl border border-zinc-300 bg-white text-base text-zinc-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:border-zinc-700 dark:bg-zinc-900/60 dark:text-zinc-100"
+          />
+        </div>
+        <select
+          value={sort}
+          onChange={e => {
+            setSort(e.target.value as SortOption)
+            setCurrentPage(1)
+          }}
+          aria-label="Ordenar créditos"
+          className="h-11 w-full rounded-xl border border-zinc-300 bg-white px-3 text-base text-zinc-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:border-zinc-700 dark:bg-zinc-900/60 dark:text-zinc-100 lg:w-auto"
+        >
+          <option value="recent">Más recientes</option>
+          <option value="debt">Los que más deben</option>
+          <option value="due">Vencen primero</option>
+        </select>
+      </div>
 
       <Card className={cn('overflow-hidden', cardShell)}>
         <CardContent className="p-0">
-          {isLoading ? (
+          {isLoading && credits.length === 0 ? (
             <div className="flex flex-col items-center justify-center gap-3 py-16">
               <div className="h-10 w-10 animate-spin rounded-full border-2 border-zinc-200 border-t-zinc-600 dark:border-zinc-700 dark:border-t-zinc-300" />
               <p className="text-sm text-zinc-500 dark:text-zinc-400">Cargando créditos…</p>
@@ -246,214 +246,125 @@ export function CreditTable({
                 <CreditCard className="h-5 w-5 text-zinc-400" strokeWidth={1.5} />
               </div>
               <h3 className="text-base font-medium text-zinc-900 dark:text-zinc-100">
-                No hay créditos que coincidan
+                {loadFailed ? 'No se pudieron cargar los créditos' : 'No hay créditos que coincidan'}
               </h3>
               <p className="mx-auto mt-1 max-w-sm text-sm text-zinc-500 dark:text-zinc-400">
-                Prueba otra búsqueda o crea un crédito con{' '}
-                <span className="font-medium text-zinc-700 dark:text-zinc-300">Nuevo crédito</span>
+                {loadFailed
+                  ? 'Revisa la conexión y presiona Actualizar.'
+                  : 'Prueba otra búsqueda o crea uno con Nuevo crédito.'}
               </p>
             </div>
           ) : (
             <>
               <div className="space-y-2 p-3 lg:hidden">
-                {paginatedCredits.map((credit, index) => {
-                  const displayStatus = getConsolidatedCreditDisplayStatus(credit)
-                  const globalIndex = startIndex + index
-                  return (
-                    <div
-                      key={credit.id}
-                      role="button"
-                      tabIndex={0}
-                      className="w-full cursor-pointer rounded-xl border border-zinc-200/90 bg-zinc-50/50 p-4 text-left transition-colors hover:bg-zinc-100/80 dark:border-zinc-800 dark:bg-zinc-950/30 dark:hover:bg-zinc-800/40"
-                      onClick={() => openClient(credit)}
-                      onKeyDown={e => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault()
-                          openClient(credit)
-                        }
-                      }}
-                    >
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="flex min-w-0 flex-1 items-start gap-2.5">
-                          <UserAvatar
-                            name={credit.clientName}
-                            seed={credit.clientId}
-                            size="xs"
-                            className="shrink-0"
-                          />
-                          <div className="min-w-0 flex-1">
-                            <div className="flex flex-wrap items-center gap-2">
-                              <span className="text-xs text-zinc-400">#{globalIndex + 1}</span>
-                              <span className="font-mono text-xs font-semibold text-zinc-600 dark:text-zinc-400">
-                                {credit.invoiceNumber}
-                              </span>
-                            </div>
-                            <p className="mt-1 truncate font-medium text-zinc-900 dark:text-zinc-50">
-                              {credit.clientName}
-                            </p>
-                          </div>
-                        </div>
-                        <Badge
-                          variant="outline"
-                          className={cn(
-                            'shrink-0 border px-2 py-0.5 text-[11px] font-normal',
-                            creditStatusBadgeClass(displayStatus, credit)
-                          )}
-                        >
-                          <span className="flex items-center gap-1">
-                            {getStatusIcon(displayStatus, credit)}
-                            {creditStatusLabel(displayStatus, credit)}
-                          </span>
-                        </Badge>
+                {paginatedCredits.map(credit => (
+                  <div
+                    key={credit.clientId}
+                    role="button"
+                    tabIndex={0}
+                    className="zonat-preserve-surface w-full cursor-pointer rounded-xl border border-zinc-200/90 bg-zinc-50/50 p-4 text-left transition-colors hover:bg-zinc-100/80 dark:border-zinc-800 dark:bg-zinc-950/30 dark:hover:bg-zinc-800/40"
+                    onClick={() => onView(credit)}
+                    onKeyDown={e => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        onView(credit)
+                      }
+                    }}
+                  >
+                    <div className="flex items-start gap-3">
+                      <UserAvatar name={credit.clientName} seed={credit.clientId} size="sm" className="shrink-0" />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-base font-semibold text-zinc-900 dark:text-zinc-50">{credit.clientName}</p>
+                        <p className={mutedClass}>{credit.invoiceNumber}</p>
                       </div>
-                      <dl className="mt-3 grid grid-cols-2 gap-2 border-t border-zinc-200/80 pt-3 text-left dark:border-zinc-800">
-                        <div>
-                          <dt className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">
-                            Total
-                          </dt>
-                          <dd className="mt-0.5 text-sm tabular-nums text-zinc-800 dark:text-zinc-200">
-                            {formatCurrency(credit.totalAmount)}
-                          </dd>
-                        </div>
-                        <div className="text-right">
-                          <dt className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">
-                            Total adeudado
-                          </dt>
-                          <dd
-                            className={cn(
-                              'mt-0.5 text-sm font-medium tabular-nums text-zinc-900 dark:text-zinc-100',
-                              credit.pendingAmount === 0 && 'text-zinc-500 dark:text-zinc-500'
-                            )}
-                          >
-                            {formatCurrency(credit.pendingAmount)}
-                          </dd>
-                        </div>
-                      </dl>
-                      {credit.dueDate && displayStatus !== 'completed' && (
-                        <div className="mt-2 flex items-center justify-between border-t border-zinc-200/80 pt-2 text-xs dark:border-zinc-800">
-                          <span className="flex items-center gap-1 text-zinc-500">
-                            <Calendar className="h-3 w-3 shrink-0" />
-                            Vence
-                          </span>
-                          <span className={getDueDateClass(credit.dueDate)}>{formatDate(credit.dueDate)}</span>
-                        </div>
-                      )}
-                      <div className="mt-2 flex justify-end border-t border-zinc-200/80 pt-2 dark:border-zinc-800">
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          className="h-9 w-9 p-0 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
-                          onClick={e => {
-                            e.stopPropagation()
-                            onView(credit)
-                          }}
-                          title="Ver cliente"
-                        >
-                          <Eye className="h-4 w-4" />
-                        </Button>
-                      </div>
+                      <CreditStatusBadge status={credit.status} />
                     </div>
-                  )
-                })}
+                    <dl className="mt-3 grid grid-cols-2 gap-3 border-t border-zinc-200/80 pt-3 text-base text-zinc-800 dark:border-zinc-800 dark:text-zinc-200">
+                      <div>
+                        <dt className={mutedClass}>Debe</dt>
+                        <dd><DebtValue credit={credit} /></dd>
+                      </div>
+                      <div>
+                        <dt className={mutedClass}>Vence primero</dt>
+                        <dd>{formatCreditDueDate(credit.dueDate)}</dd>
+                      </div>
+                      <div>
+                        <dt className={mutedClass}>Total a crédito</dt>
+                        <dd className="tabular-nums">{formatCurrency(credit.totalAmount)}</dd>
+                      </div>
+                      <div>
+                        <dt className={mutedClass}>Último abono</dt>
+                        <dd><LastPayment credit={credit} /></dd>
+                      </div>
+                    </dl>
+                  </div>
+                ))}
               </div>
 
               <div className="hidden lg:block">
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[880px] border-collapse text-sm">
+                  <table className="w-full min-w-[880px] border-collapse text-base">
                     <thead>
-                      <tr className="border-b border-zinc-200 dark:border-zinc-800">
-                        <th className="whitespace-nowrap bg-zinc-50/80 px-4 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-zinc-500 dark:bg-zinc-900/50 dark:text-zinc-500">
-                          Cliente
-                        </th>
-                        <th className="whitespace-nowrap bg-zinc-50/80 px-4 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-zinc-500 dark:bg-zinc-900/50 dark:text-zinc-500">
-                          Facturas
-                        </th>
-                        <th className="whitespace-nowrap bg-zinc-50/80 px-4 py-3 text-right text-[11px] font-medium uppercase tracking-wider text-zinc-500 dark:bg-zinc-900/50 dark:text-zinc-500">
-                          Total
-                        </th>
-                        <th className="whitespace-nowrap bg-zinc-50/80 px-4 py-3 text-right text-[11px] font-medium uppercase tracking-wider text-zinc-500 dark:bg-zinc-900/50 dark:text-zinc-500">
-                          Total adeudado
-                        </th>
-                        <th className="whitespace-nowrap bg-zinc-50/80 px-4 py-3 text-center text-[11px] font-medium uppercase tracking-wider text-zinc-500 dark:bg-zinc-900/50 dark:text-zinc-500">
-                          Estado
-                        </th>
-                        <th className="whitespace-nowrap bg-zinc-50/80 px-4 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-zinc-500 dark:bg-zinc-900/50 dark:text-zinc-500">
-                          Vencimiento
-                        </th>
-                        <th className="w-12 bg-zinc-50/80 px-2 py-3 dark:bg-zinc-900/50" />
+                      <tr className="border-b border-zinc-200 text-left text-sm text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
+                        <th className="whitespace-nowrap py-3 pl-6 pr-4 font-medium">Cliente</th>
+                        <th className="whitespace-nowrap px-4 py-3 text-right font-medium">Total a crédito</th>
+                        <th className="whitespace-nowrap px-4 py-3 text-right font-medium">Debe</th>
+                        <th className="whitespace-nowrap px-4 py-3 font-medium">Estado</th>
+                        <th className="whitespace-nowrap px-4 py-3 font-medium">Vence primero</th>
+                        <th className="whitespace-nowrap px-4 py-3 font-medium">Último abono</th>
+                        <th className="w-14 px-2 py-3" />
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/80">
-                      {paginatedCredits.map(credit => {
-                        const displayStatus = getConsolidatedCreditDisplayStatus(credit)
-                        return (
+                      {paginatedCredits.map(credit => (
                         <tr
-                          key={credit.id}
-                          className="cursor-pointer transition-colors hover:bg-zinc-50/90 dark:hover:bg-zinc-800/25"
-                          onClick={() => openClient(credit)}
+                          key={credit.clientId}
+                          className="cursor-pointer transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-800/30"
+                          onClick={() => onView(credit)}
                         >
-                          <td className="max-w-[16rem] px-4 py-3 font-medium text-zinc-900 dark:text-zinc-100">
-                            <div className="flex min-w-0 items-center gap-2">
-                              <UserAvatar
-                                name={credit.clientName}
-                                seed={credit.clientId}
-                                size="xs"
-                                className="shrink-0"
-                              />
-                              <span className="line-clamp-2 min-w-0" title={credit.clientName}>
-                                {credit.clientName}
-                              </span>
+                          <td className="max-w-[20rem] py-3 pl-6 pr-4">
+                            <div className="flex min-w-0 items-center gap-3">
+                              <UserAvatar name={credit.clientName} seed={credit.clientId} size="sm" className="shrink-0" />
+                              <div className="min-w-0">
+                                <span
+                                  className="block truncate font-semibold text-zinc-900 dark:text-zinc-50"
+                                  title={credit.clientName}
+                                >
+                                  {credit.clientName}
+                                </span>
+                                <span className={cn('block', mutedClass)}>{credit.invoiceNumber}</span>
+                              </div>
                             </div>
                           </td>
-                          <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-zinc-600 dark:text-zinc-400">
-                            {credit.invoiceNumber}
-                          </td>
-                          <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums text-zinc-800 dark:text-zinc-200">
+                          <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums text-zinc-700 dark:text-zinc-300">
                             {formatCurrency(credit.totalAmount)}
                           </td>
-                          <td
-                            className={cn(
-                              'whitespace-nowrap px-4 py-3 text-right font-medium tabular-nums text-zinc-900 dark:text-zinc-100',
-                              credit.pendingAmount === 0 && 'text-zinc-500 dark:text-zinc-500'
-                            )}
-                          >
-                            {formatCurrency(credit.pendingAmount)}
+                          <td className="whitespace-nowrap px-4 py-3 text-right">
+                            <DebtValue credit={credit} />
                           </td>
-                          <td className="px-4 py-3 text-center">
-                            <Badge
-                              variant="outline"
-                              className={cn(
-                                'inline-flex border px-2 py-0.5 text-[11px] font-normal',
-                                creditStatusBadgeClass(displayStatus, credit)
-                              )}
-                            >
-                              <span className="flex items-center justify-center gap-1">
-                                {getStatusIcon(displayStatus, credit)}
-                                {creditStatusLabel(displayStatus, credit)}
-                              </span>
-                            </Badge>
+                          <td className="px-4 py-3">
+                            <CreditStatusBadge status={credit.status} />
                           </td>
-                          <td className="whitespace-nowrap px-4 py-3">
-                            {credit.dueDate ? (
-                              <span className={getDueDateClass(credit.dueDate)}>{formatDate(credit.dueDate)}</span>
-                            ) : (
-                              <span className="text-zinc-400">—</span>
-                            )}
+                          <td className="whitespace-nowrap px-4 py-3 text-zinc-900 dark:text-zinc-100">
+                            {formatCreditDueDate(credit.dueDate)}
                           </td>
-                          <td className="px-1 py-2" onClick={e => e.stopPropagation()}>
+                          <td className="whitespace-nowrap px-4 py-3 text-zinc-900 dark:text-zinc-100">
+                            <LastPayment credit={credit} />
+                          </td>
+                          <td className="py-2 pl-1 pr-3" onClick={e => e.stopPropagation()}>
                             <Button
-                              size="sm"
+                              size="icon"
                               variant="ghost"
-                              className="h-9 w-9 p-0 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
+                              className="h-9 w-9 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
                               onClick={() => onView(credit)}
-                              title="Ver cliente"
+                              title="Ver créditos del cliente"
+                              aria-label="Ver créditos del cliente"
                             >
                               <Eye className="h-4 w-4" />
                             </Button>
                           </td>
                         </tr>
-                        )
-                      })}
+                      ))}
                     </tbody>
                   </table>
                 </div>

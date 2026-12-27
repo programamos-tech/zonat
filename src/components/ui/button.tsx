@@ -32,8 +32,8 @@ export function Button({
         variant === 'link' &&
           'rounded-md text-emerald-700 shadow-none underline-offset-4 hover:underline dark:text-emerald-400',
         {
-          'min-h-10 px-5 text-sm': size === 'default',
-          'h-9 px-3.5 text-sm': size === 'sm',
+          'min-h-11 px-5 text-base': size === 'default',
+          'h-10 px-3.5 text-base': size === 'sm',
           'min-h-12 px-6 text-base': size === 'lg',
           'h-10 w-10 shrink-0 p-0': size === 'icon',
         },

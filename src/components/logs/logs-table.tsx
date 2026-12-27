@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import {
   Search,
@@ -17,15 +17,13 @@ import {
   RefreshCw,
   Shield,
   Eye,
-  ChevronDown,
   ChevronRight,
   CreditCard,
   CheckCircle,
   DollarSign,
   X,
   Receipt,
-  TrendingUp,
-  Activity
+  TrendingUp
 } from 'lucide-react'
 import type { LogEntry } from '@/lib/logs-service'
 import { StoreBadge } from '@/components/ui/store-badge'
@@ -195,88 +193,65 @@ export function LogsTable({
 
   return (
     <div className="space-y-4 md:space-y-6">
-      <Card className={cardShell}>
-        <CardHeader className="space-y-0 p-4 md:p-6">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-            <div className="min-w-0 flex-1 space-y-1.5">
-              <CardTitle className="flex flex-wrap items-center gap-2 text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 md:text-xl">
-                <Activity
-                  className="h-5 w-5 shrink-0 text-brand-gold"
-                  strokeWidth={1.5}
-                  aria-hidden
-                />
-                <span>Registro de Actividades</span>
-                <StoreBadge />
-              </CardTitle>
-              <p className="mt-1.5 text-sm text-zinc-500 dark:text-zinc-400">
-                Historial completo de todas las operaciones del sistema
-              </p>
-            </div>
-            {onRefresh && (
-              <Button
-                type="button"
-                onClick={onRefresh}
-                variant="secondary"
-                size="sm"
-                className="h-9 shrink-0 gap-2"
-              >
-                <RefreshCw className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} aria-hidden />
-                Actualizar
-              </Button>
-            )}
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-3xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
+              Actividades
+            </h1>
+            <StoreBadge />
           </div>
-        </CardHeader>
-      </Card>
+          <p className="mt-1 text-base text-zinc-500 dark:text-zinc-400">Historial de lo que se hace en el sistema</p>
+        </div>
+        <div className="flex w-full items-center gap-2 sm:w-auto">
+          {onRefresh && (
+            <Button type="button" onClick={onRefresh} variant="outline" size="sm" className="h-11 flex-1 text-base sm:flex-none">
+              <RefreshCw className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden />
+              Actualizar
+            </Button>
+          )}
+        </div>
+      </header>
 
-      <Card className={cardShell}>
-        <CardContent className="p-4 md:p-6">
-          <div className="flex flex-col gap-2 sm:flex-row sm:overflow-hidden sm:rounded-xl sm:border sm:border-solid sm:border-zinc-200 sm:bg-white sm:dark:border-zinc-800 sm:dark:bg-zinc-950/40">
-            <label className="group relative flex min-h-10 flex-1 sm:min-h-11">
-              <span className="sr-only">Buscar registro</span>
-              <Search
-                className="pointer-events-none absolute left-3 top-1/2 z-[1] h-4 w-4 -translate-y-1/2 text-zinc-400 transition-colors group-focus-within:text-zinc-600 dark:group-focus-within:text-zinc-300"
-                strokeWidth={1.5}
-                aria-hidden
-              />
-              <input
-                type="search"
-                placeholder="Buscar registro..."
-                value={onSearchChange ? searchTerm : localSearchTerm}
-                onChange={e => {
-                  const value = e.target.value
-                  if (onSearchChange) onSearchChange(value)
-                  else setLocalSearchTerm(value)
-                }}
-                className="h-10 w-full rounded-xl border border-zinc-200/90 bg-white py-2 pl-10 pr-4 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-400/20 dark:border-zinc-700 dark:bg-zinc-950/50 dark:text-zinc-100 sm:h-11 sm:rounded-none sm:border-0 sm:focus:ring-0"
-              />
-            </label>
-            <div className="hidden w-px shrink-0 bg-zinc-200/80 dark:bg-zinc-800 sm:block" aria-hidden />
-            <label className="relative flex min-h-10 sm:min-h-11 sm:min-w-[220px] sm:max-w-[280px]">
-              <span className="sr-only">Filtrar por módulo</span>
-              <select
-                value={onModuleFilterChange ? moduleFilter : localFilterModule}
-                onChange={e => {
-                  const value = e.target.value
-                  if (onModuleFilterChange) onModuleFilterChange(value)
-                  else setLocalFilterModule(value)
-                }}
-                className="h-10 w-full cursor-pointer appearance-none rounded-xl border border-zinc-200/90 bg-white py-2 pl-3 pr-10 text-sm text-zinc-900 focus:border-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-400/20 dark:border-zinc-700 dark:bg-zinc-950/50 dark:text-zinc-100 sm:h-11 sm:rounded-none sm:border-0 sm:focus:ring-0"
-              >
-                {modules.map(module => (
-                  <option key={module.value} value={module.value}>
-                    {module.label}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown
-                className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"
-                strokeWidth={1.5}
-                aria-hidden
-              />
-            </label>
-          </div>
-        </CardContent>
-      </Card>
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+        <label className="relative min-w-0 flex-1">
+          <span className="sr-only">Buscar registro</span>
+          <Search
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"
+            strokeWidth={1.5}
+            aria-hidden
+          />
+          <input
+            type="search"
+            placeholder="Buscar registro..."
+            value={onSearchChange ? searchTerm : localSearchTerm}
+            onChange={e => {
+              const value = e.target.value
+              if (onSearchChange) onSearchChange(value)
+              else setLocalSearchTerm(value)
+            }}
+            className="h-11 w-full pl-10 pr-3 placeholder:text-zinc-500 rounded-xl border border-zinc-300 bg-white text-base text-zinc-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:border-zinc-700 dark:bg-zinc-900/60 dark:text-zinc-100"
+          />
+        </label>
+        <label className="relative">
+          <span className="sr-only">Filtrar por módulo</span>
+          <select
+            value={onModuleFilterChange ? moduleFilter : localFilterModule}
+            onChange={e => {
+              const value = e.target.value
+              if (onModuleFilterChange) onModuleFilterChange(value)
+              else setLocalFilterModule(value)
+            }}
+            className="h-11 w-full px-3 rounded-xl border border-zinc-300 bg-white text-base text-zinc-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:border-zinc-700 dark:bg-zinc-900/60 dark:text-zinc-100 lg:w-auto lg:min-w-[180px]"
+          >
+            {modules.map(module => (
+              <option key={module.value} value={module.value}>
+                {module.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
 
       <Card className={cardShell}>
         <CardContent className="p-0">
@@ -285,7 +260,7 @@ export function LogsTable({
               <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-zinc-200/80 bg-zinc-50/80 text-zinc-400 dark:border-zinc-700 dark:bg-zinc-900/60">
                 <Users className="h-6 w-6" strokeWidth={1.5} />
               </div>
-              <h3 className="mt-4 text-base font-semibold text-zinc-900 dark:text-zinc-100">
+              <h3 className="text-base font-semibold mt-4 text-zinc-900 dark:text-zinc-100">
                 No se encontraron registros
               </h3>
               <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
@@ -323,7 +298,7 @@ export function LogsTable({
                         >
                           {description}
                         </p>
-                        <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-zinc-500 dark:text-zinc-400">
+                        <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-zinc-500 dark:text-zinc-400">
                           <span className="font-medium text-zinc-700 dark:text-zinc-300">{userName}</span>
                           <span className="text-zinc-300 dark:text-zinc-600" aria-hidden>
                             ·
@@ -336,27 +311,27 @@ export function LogsTable({
                             ·
                           </span>
                           <Badge
-                            variant="secondary"
-                            className="h-5 border-0 bg-zinc-100 px-1.5 text-[10px] font-normal text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400"
+                            variant="outline"
+                            className="h-5 border-0 bg-zinc-100 px-1.5 text-xs font-normal text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400"
                           >
                             {getModuleBadgeLabel(rec)}
                           </Badge>
                         </div>
-                        <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
+                        <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
                           <time
                             dateTime={rec.created_at}
                             className="tabular-nums text-zinc-500 dark:text-zinc-400"
                           >
                             {formatLogDateTime(rec.created_at)}
                           </time>
-                          <span className="rounded-md border border-zinc-200/90 bg-zinc-50 px-2 py-0.5 text-xs font-medium text-zinc-700 dark:border-zinc-600 dark:bg-zinc-800/60 dark:text-zinc-200">
+                          <span className="rounded-md border border-zinc-200/90 bg-zinc-50 px-2 py-0.5 text-sm font-medium text-zinc-700 dark:border-zinc-600 dark:bg-zinc-800/60 dark:text-zinc-200">
                             {actionLabel}
                           </span>
                         </div>
                       </div>
                       <div className="flex shrink-0 items-center gap-2 text-zinc-400 dark:text-zinc-500">
                         {totalLogs > 0 && (
-                          <span className="text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
+                          <span className="text-sm tabular-nums text-zinc-500 dark:text-zinc-400">
                             #{rowNum}
                           </span>
                         )}
@@ -376,7 +351,7 @@ export function LogsTable({
         <div
           className={`flex flex-col gap-3 rounded-xl border border-solid border-zinc-200 bg-white px-4 py-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/40 sm:flex-row sm:items-center sm:justify-between md:px-6`}
         >
-          <div className="text-center text-xs text-zinc-500 dark:text-zinc-400 sm:text-left sm:text-sm">
+          <div className="text-center text-sm text-zinc-500 dark:text-zinc-400 sm:text-left">
             <span className="hidden sm:inline">Mostrando </span>
             <span className="font-semibold text-zinc-800 dark:text-zinc-200">
               {(currentPage - 1) * 20 + 1}
@@ -397,7 +372,7 @@ export function LogsTable({
               type="button"
               onClick={() => onPageChange?.(currentPage - 1)}
               disabled={currentPage === 1 || loading}
-              className="rounded-md px-3 py-1.5 text-xs text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900 disabled:cursor-not-allowed disabled:opacity-50 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 sm:text-sm"
+              className="rounded-md px-3 py-1.5 text-sm text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900 disabled:cursor-not-allowed disabled:opacity-50 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
             >
               <span className="hidden sm:inline">Anterior</span>
               <span className="sm:hidden">‹</span>
@@ -415,7 +390,7 @@ export function LogsTable({
                   return (
                     <div key={page} className="flex items-center">
                       {showEllipsis && (
-                        <span className="px-1 text-xs text-zinc-400 sm:text-sm">…</span>
+                        <span className="px-1 text-sm text-zinc-400">…</span>
                       )}
                       <button
                         type="button"
@@ -437,7 +412,7 @@ export function LogsTable({
               type="button"
               onClick={() => onPageChange?.(currentPage + 1)}
               disabled={currentPage >= Math.ceil(totalLogs / 20) || loading}
-              className="rounded-md px-3 py-1.5 text-xs text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900 disabled:cursor-not-allowed disabled:opacity-50 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 sm:text-sm"
+              className="rounded-md px-3 py-1.5 text-sm text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900 disabled:cursor-not-allowed disabled:opacity-50 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
             >
               <span className="hidden sm:inline">Siguiente</span>
               <span className="sm:hidden">›</span>

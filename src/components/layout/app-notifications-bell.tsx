@@ -222,7 +222,7 @@ export function AppNotificationsBell({ iconBtnClass }: { iconBtnClass: string })
       >
         <Bell className="h-[1.15rem] w-[1.15rem]" strokeWidth={1.5} />
         {badgeTotal > 0 && (
-          <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-600 px-1 text-[9px] font-bold leading-none text-white ring-2 ring-white dark:ring-neutral-950">
+          <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-600 px-1 text-xs font-bold leading-none text-white ring-2 ring-white dark:ring-neutral-950">
             {badgeTotal > 99 ? '99+' : badgeTotal}
           </span>
         )}
@@ -288,7 +288,7 @@ export function AppNotificationsBell({ iconBtnClass }: { iconBtnClass: string })
                           </span>
                           <span
                             className={cn(
-                              'shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums',
+                              'shrink-0 rounded-full px-1.5 py-0.5 text-xs font-bold tabular-nums',
                               isUnread
                                 ? 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300'
                                 : 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400'

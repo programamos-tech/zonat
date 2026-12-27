@@ -257,7 +257,7 @@ export function AppTopBarSearch({ className }: { className?: string }) {
         type="button"
         role="option"
         className={cn(
-          'flex w-full items-center gap-3 px-3 py-2.5 text-left text-sm transition-colors',
+          'flex w-full items-center gap-3 px-3 py-2.5 text-left text-base transition-colors',
           style.hover,
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-zinc-300/60 dark:focus-visible:ring-zinc-600/50'
         )}
@@ -274,12 +274,12 @@ export function AppTopBarSearch({ className }: { className?: string }) {
         <div className="min-w-0 flex-1">
           <div className="truncate font-medium text-zinc-900 dark:text-zinc-100">{hit.label}</div>
           {hit.sublabel && (
-            <div className="truncate text-xs text-zinc-500 dark:text-zinc-400">{hit.sublabel}</div>
+            <div className="truncate text-sm text-zinc-500 dark:text-zinc-400">{hit.sublabel}</div>
           )}
         </div>
         <span
           className={cn(
-            'shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide',
+            'shrink-0 rounded-md px-1.5 py-0.5 text-xs font-medium',
             style.badge
           )}
         >
@@ -303,7 +303,7 @@ export function AppTopBarSearch({ className }: { className?: string }) {
           onChange={(e) => setQuery(e.target.value)}
           onFocus={() => q.length >= 2 && setOpen(true)}
           placeholder="Clientes, facturas, productos, código…"
-          className="h-10 w-full rounded-full border border-zinc-200 bg-zinc-50/80 py-2 pl-10 pr-10 text-sm text-zinc-900 placeholder:text-zinc-400 transition-colors focus:border-zinc-300 focus:bg-white focus:outline-none focus:ring-2 focus:ring-zinc-300/40 dark:border-zinc-700 dark:bg-zinc-900/60 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-zinc-600 dark:focus:bg-zinc-950 dark:focus:ring-zinc-600/30"
+          className="h-11 w-full pl-10 pr-10 placeholder:text-zinc-500 rounded-xl border border-zinc-300 bg-white text-base text-zinc-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:border-zinc-700 dark:bg-zinc-900/60 dark:text-zinc-100"
           autoComplete="off"
           aria-label="Búsqueda global"
           aria-expanded={showPanel}
@@ -313,7 +313,7 @@ export function AppTopBarSearch({ className }: { className?: string }) {
           <button
             type="button"
             onClick={clear}
-            className="absolute right-2.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-950/50"
+            className="absolute right-2.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-zinc-500 hover:bg-zinc-100 hover:text-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
             aria-label="Limpiar búsqueda"
           >
             <X className="h-4 w-4" strokeWidth={2} />
@@ -342,7 +342,7 @@ export function AppTopBarSearch({ className }: { className?: string }) {
                 {idx > 0 && <div className="border-t border-zinc-100 dark:border-zinc-800" />}
                 <p
                   className={cn(
-                    'flex items-center gap-1.5 px-3 pb-1 pt-2.5 text-[10px] font-semibold uppercase tracking-wider',
+                    'flex items-center gap-1.5 px-3 pb-1 pt-2.5 text-sm font-medium',
                     sectionStyle.section
                   )}
                 >

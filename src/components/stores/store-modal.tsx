@@ -21,7 +21,7 @@ const inputClass =
   'h-10 border-zinc-200 bg-white text-base dark:border-zinc-700 dark:bg-zinc-950'
 
 const textareaClass =
-  'w-full rounded-lg border border-zinc-200 bg-white px-3 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-400/25 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-zinc-500 dark:focus:ring-zinc-500/20'
+  'w-full rounded-xl border bg-white px-3 py-2.5 text-base text-zinc-900 placeholder:text-zinc-400 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500 border-zinc-300 dark:border-zinc-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30'
 
 export function StoreModal({ isOpen, onClose, onSave, store }: StoreModalProps) {
   const [mounted, setMounted] = useState(false)
@@ -189,15 +189,15 @@ export function StoreModal({ isOpen, onClose, onSave, store }: StoreModalProps) 
 
   const modal = (
     <div className="zonat-modal-scrim fixed inset-0 z-[100] flex items-center justify-center p-3 backdrop-blur-sm sm:p-4 xl:left-60">
-      <div className="zonat-preserve-surface flex max-h-[min(90dvh,calc(100dvh-2rem))] min-h-0 w-full max-w-[min(32rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-700 dark:bg-zinc-900">
+      <div className="zonat-preserve-surface flex max-h-[min(90dvh,calc(100dvh-2rem))] min-h-0 w-full max-w-[min(32rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-700 dark:bg-zinc-900">
         <div className="flex shrink-0 items-center justify-between gap-3 border-b border-zinc-200/90 px-4 py-3.5 sm:px-5 dark:border-zinc-800">
           <div className="flex min-w-0 items-center gap-2.5">
             <StoreIcon className="h-5 w-5 shrink-0 text-brand-lime" strokeWidth={1.5} aria-hidden />
             <div className="min-w-0">
-              <h2 className="line-clamp-2 text-base font-semibold leading-tight tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-lg">
+              <h2 className="text-xl font-semibold line-clamp-2 leading-tight tracking-tight text-zinc-900 dark:text-zinc-50">
                 {isEdit ? 'Editar tienda' : 'Nueva tienda'}
               </h2>
-              <p className="mt-0.5 truncate text-[11px] text-zinc-500 dark:text-zinc-400">
+              <p className="mt-0.5 truncate text-sm text-zinc-500 dark:text-zinc-400">
                 {isEdit && store?.name
                   ? `Editando ${store.name}`
                   : 'Completa los datos de la nueva ubicación'}
@@ -208,7 +208,7 @@ export function StoreModal({ isOpen, onClose, onSave, store }: StoreModalProps) 
             type="button"
             variant="ghost"
             size="sm"
-            className="h-9 w-9 shrink-0 touch-manipulation rounded-lg border-0 bg-transparent p-0 text-zinc-500 shadow-none hover:translate-y-0 hover:bg-zinc-100 hover:shadow-none hover:text-zinc-900 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+            className="h-9 w-9 shrink-0 touch-manipulation border-0 bg-transparent p-0 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
             onClick={onClose}
           >
             <X className="h-5 w-5" />
@@ -225,7 +225,7 @@ export function StoreModal({ isOpen, onClose, onSave, store }: StoreModalProps) 
               </CardHeader>
               <CardContent className="space-y-4 px-4 pb-4 pt-0 sm:px-5">
                 <div className="space-y-2">
-                  <Label className="text-xs font-medium text-zinc-600 dark:text-zinc-400">Logo (opcional)</Label>
+                  <Label className="text-sm font-medium text-zinc-600 dark:text-zinc-400">Logo (opcional)</Label>
                   <div className="flex flex-wrap items-center gap-2">
                     <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-dashed border-zinc-300 px-3 py-2.5 text-sm text-zinc-700 transition-colors hover:border-zinc-400 hover:bg-zinc-50 dark:border-zinc-600 dark:text-zinc-300 dark:hover:border-zinc-500 dark:hover:bg-zinc-800/50">
                       <Upload className="h-4 w-4 text-zinc-500" />
@@ -261,7 +261,7 @@ export function StoreModal({ isOpen, onClose, onSave, store }: StoreModalProps) 
                   {errors.logo && (
                     <p className="text-sm text-red-600 dark:text-red-400">{errors.logo}</p>
                   )}
-                  <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                  <p className="text-sm text-zinc-500 dark:text-zinc-400">
                     Máximo 2 MB. Formatos: JPG, PNG, GIF
                   </p>
                   {formData.logo && !errors.logo && (
@@ -282,7 +282,7 @@ export function StoreModal({ isOpen, onClose, onSave, store }: StoreModalProps) 
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="store-name" className="text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                  <Label htmlFor="store-name" className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
                     Nombre de la tienda <span className="text-brand-coral">*</span>
                   </Label>
                   <Input
@@ -307,7 +307,7 @@ export function StoreModal({ isOpen, onClose, onSave, store }: StoreModalProps) 
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="store-invoice-prefix" className="text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                  <Label htmlFor="store-invoice-prefix" className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
                     Prefijo de factura <span className="text-brand-coral">*</span>
                   </Label>
                   <Input
@@ -327,7 +327,7 @@ export function StoreModal({ isOpen, onClose, onSave, store }: StoreModalProps) 
                   {errors.invoicePrefix && (
                     <p className="text-sm text-red-600 dark:text-red-400">{errors.invoicePrefix}</p>
                   )}
-                  <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                  <p className="text-sm text-zinc-500 dark:text-zinc-400">
                     Las facturas nuevas saldrán como{' '}
                     <span className="font-mono font-medium text-zinc-700 dark:text-zinc-300">
                       {normalizeInvoicePrefix(
@@ -341,7 +341,7 @@ export function StoreModal({ isOpen, onClose, onSave, store }: StoreModalProps) 
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div className="space-y-2">
-                    <Label htmlFor="store-nit" className="text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                    <Label htmlFor="store-nit" className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
                       NIT
                     </Label>
                     <Input
@@ -353,7 +353,7 @@ export function StoreModal({ isOpen, onClose, onSave, store }: StoreModalProps) 
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="store-city" className="text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                    <Label htmlFor="store-city" className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
                       Ciudad
                     </Label>
                     <Input
@@ -367,7 +367,7 @@ export function StoreModal({ isOpen, onClose, onSave, store }: StoreModalProps) 
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="store-phone" className="text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                  <Label htmlFor="store-phone" className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
                     Teléfono
                   </Label>
                   <Input
@@ -381,7 +381,7 @@ export function StoreModal({ isOpen, onClose, onSave, store }: StoreModalProps) 
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="store-address" className="text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                  <Label htmlFor="store-address" className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
                     Dirección
                   </Label>
                   <textarea
@@ -408,7 +408,7 @@ export function StoreModal({ isOpen, onClose, onSave, store }: StoreModalProps) 
               variant="outline"
               size="sm"
               onClick={onClose}
-              className="h-9 w-full flex-1 touch-manipulation border border-zinc-300 bg-white text-sm font-medium text-zinc-700 shadow-none hover:translate-y-0 hover:bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:bg-zinc-800 sm:w-auto sm:flex-none"
+              className="w-full flex-1 touch-manipulation border border-zinc-300 bg-white font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:bg-zinc-800 sm:w-auto sm:flex-none"
             >
               Cancelar
             </Button>
@@ -416,7 +416,7 @@ export function StoreModal({ isOpen, onClose, onSave, store }: StoreModalProps) 
               type="submit"
               size="sm"
               disabled={isUploading}
-              className="h-9 w-full flex-1 touch-manipulation border-0 bg-brand-lime text-sm font-medium text-white shadow-none hover:translate-y-0 hover:bg-brand-lime-muted disabled:opacity-50 sm:w-auto sm:flex-none"
+              className="w-full flex-1 touch-manipulation disabled:opacity-50 sm:w-auto sm:flex-none"
             >
               {isEdit ? 'Guardar cambios' : 'Registrar tienda'}
             </Button>

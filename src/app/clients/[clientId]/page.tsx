@@ -5,6 +5,7 @@ import { useParams, useRouter } from 'next/navigation'
 import { ClientDetailPageView, type ClientDetailEditDraft } from '@/components/clients/client-detail-page-view'
 import { ConfirmModal } from '@/components/ui/confirm-modal'
 import { useClients } from '@/contexts/clients-context'
+import { usePermissions } from '@/hooks/usePermissions'
 import { ClientsService } from '@/lib/clients-service'
 import { isStoreClient } from '@/lib/client-helpers'
 import { Client, Credit } from '@/types'
@@ -32,6 +33,8 @@ export default function ClientDetailPage() {
   const router = useRouter()
   const clientId = typeof params.clientId === 'string' ? params.clientId : ''
 
+  const { currentUser } = usePermissions()
+  const canSeeTotals = (currentUser?.role ?? '').toLowerCase().includes('admin')
   const { updateClient, deleteClient, getAllClients } = useClients()
 
   const [client, setClient] = useState<Client | null>(null)
@@ -39,6 +42,7 @@ export default function ClientDetailPage() {
   const [notFound, setNotFound] = useState(false)
   const [credits, setCredits] = useState<Credit[]>([])
   const [creditsLoading, setCreditsLoading] = useState(true)
+  const [creditsFailed, setCreditsFailed] = useState(false)
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false)
 
   const [editing, setEditing] = useState(false)
@@ -74,12 +78,15 @@ export default function ClientDetailPage() {
     if (!clientId) return
     let cancelled = false
     setCreditsLoading(true)
+    setCreditsFailed(false)
     CreditsService.getCreditsByClientId(clientId)
       .then((list) => {
         if (!cancelled) setCredits(list)
       })
       .catch(() => {
-        if (!cancelled) setCredits([])
+        if (cancelled) return
+        setCredits([])
+        setCreditsFailed(true)
       })
       .finally(() => {
         if (!cancelled) setCreditsLoading(false)
@@ -178,7 +185,7 @@ export default function ClientDetailPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-gradient-to-b from-zinc-50/90 via-white to-zinc-50/80 py-24 dark:from-zinc-950 dark:via-zinc-950 dark:to-zinc-900">
+      <div className="flex min-h-screen flex-col items-center justify-center gap-3 py-24 bg-white dark:bg-neutral-950">
         <div className="h-10 w-10 animate-spin rounded-full border-2 border-zinc-200 border-t-zinc-600 dark:border-zinc-700 dark:border-t-zinc-300" />
         <p className="text-sm text-zinc-500 dark:text-zinc-400">Cargando cliente…</p>
       </div>
@@ -187,7 +194,7 @@ export default function ClientDetailPage() {
 
   if (notFound || !client) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-zinc-50/90 via-white to-zinc-50/80 px-4 py-16 dark:from-zinc-950 dark:via-zinc-950 dark:to-zinc-900">
+      <div className="min-h-screen px-4 py-16 bg-white dark:bg-neutral-950">
         <div className="mx-auto max-w-lg rounded-xl border border-zinc-200 bg-white p-8 text-center dark:border-zinc-800 dark:bg-zinc-900/40">
           <p className="text-base font-medium text-zinc-900 dark:text-zinc-100">Cliente no encontrado</p>
           <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">No existe o no tienes acceso.</p>
@@ -217,6 +224,8 @@ export default function ClientDetailPage() {
         canMutate={canMutate}
         credits={credits}
         creditsLoading={creditsLoading}
+        creditsFailed={creditsFailed}
+        canSeeTotals={canSeeTotals}
         editing={editing}
         draft={draft}
         onDraftChange={onDraftChange}

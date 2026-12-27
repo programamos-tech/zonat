@@ -1,13 +1,10 @@
 'use client'
 
 import Link from 'next/link'
-import { usePathname, useRouter } from 'next/navigation'
+import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import {
   Plus,
-  CircleHelp,
-  Activity,
-  SlidersHorizontal,
   ChevronDown,
   LogOut,
   UserCircle,
@@ -60,10 +57,9 @@ function useClickOutside(ref: React.RefObject<HTMLElement | null>, onClose: () =
 }
 
 export function AppTopBar({ className }: { className?: string }) {
-  const pathname = usePathname()
   const router = useRouter()
   const { user, logout } = useAuth()
-  const { canCreate, canView } = usePermissions()
+  const { canCreate } = usePermissions()
   const [plusOpen, setPlusOpen] = useState(false)
   const [userOpen, setUserOpen] = useState(false)
   const plusRef = useRef<HTMLDivElement>(null)
@@ -90,7 +86,7 @@ export function AppTopBar({ className }: { className?: string }) {
   }
 
   const iconBtn =
-    'flex h-9 w-9 items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100'
+    'flex h-10 w-10 items-center justify-center rounded-xl text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100'
 
   return (
     <header
@@ -109,7 +105,7 @@ export function AppTopBar({ className }: { className?: string }) {
             <button
               type="button"
               onClick={() => setPlusOpen((v) => !v)}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-zinc-800/90 bg-[#0b0d12] text-zinc-100 shadow-sm transition-colors hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-zinc-600/50 focus:ring-offset-2 dark:focus:ring-offset-neutral-950"
+              className="flex h-11 w-11 items-center justify-center rounded-xl bg-zinc-900 text-white transition-colors hover:bg-zinc-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
               aria-label="Crear nuevo"
               aria-expanded={plusOpen}
             >
@@ -123,7 +119,7 @@ export function AppTopBar({ className }: { className?: string }) {
                     <button
                       key={action.href + action.label}
                       type="button"
-                      className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left text-sm text-zinc-800 transition-colors hover:bg-zinc-50 dark:text-zinc-100 dark:hover:bg-zinc-900"
+                      className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left text-base text-zinc-800 transition-colors hover:bg-zinc-50 dark:text-zinc-100 dark:hover:bg-zinc-900"
                       onClick={() => {
                         setPlusOpen(false)
                         router.push(action.href)
@@ -144,35 +140,9 @@ export function AppTopBar({ className }: { className?: string }) {
           aria-hidden
         />
 
-        {/* Utilidades — ocultas en móvil muy estrecho; tema siempre en sidebar móvil */}
+        {/* Utilidades: tema y notificaciones. Perfil y ajustes viven en el menú del usuario. */}
         <div className="hidden shrink-0 items-center gap-0.5 sm:flex">
           <TopBarThemeToggle />
-          <Link
-            href="/profile"
-            className={iconBtn}
-            title="Ayuda y perfil"
-            aria-label="Ayuda y perfil"
-          >
-            <CircleHelp className="h-[1.15rem] w-[1.15rem]" strokeWidth={1.5} />
-          </Link>
-          {canView('logs') && (
-            <Link
-              href="/logs"
-              className={cn(iconBtn, pathname === '/logs' && 'bg-zinc-100 text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100')}
-              title="Actividades"
-              aria-label="Actividades"
-            >
-              <Activity className="h-[1.15rem] w-[1.15rem]" strokeWidth={1.5} />
-            </Link>
-          )}
-          <Link
-            href="/profile"
-            className={cn(iconBtn, pathname === '/profile' && 'bg-zinc-100 text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100')}
-            title="Ajustes"
-            aria-label="Ajustes"
-          >
-            <SlidersHorizontal className="h-[1.15rem] w-[1.15rem]" strokeWidth={1.5} />
-          </Link>
           <AppNotificationsBell iconBtnClass={iconBtn} />
         </div>
 
@@ -181,11 +151,11 @@ export function AppTopBar({ className }: { className?: string }) {
           <button
             type="button"
             onClick={() => setUserOpen((v) => !v)}
-            className="flex items-center gap-2 rounded-full py-1 pl-2 pr-1 transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800/80"
+            className="flex items-center gap-2 rounded-xl py-1 pl-2 pr-1 transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800/80"
             aria-expanded={userOpen}
             aria-haspopup="menu"
           >
-            <span className="hidden max-w-[9rem] truncate text-sm font-semibold text-zinc-900 dark:text-zinc-100 md:inline">
+            <span className="hidden max-w-[10rem] truncate text-base font-medium text-zinc-900 dark:text-zinc-100 md:inline">
               {user?.name || 'Usuario'}
             </span>
             <UserAvatar
@@ -209,17 +179,17 @@ export function AppTopBar({ className }: { className?: string }) {
               className="absolute right-0 top-[calc(100%+6px)] z-[60] w-56 overflow-hidden rounded-xl border border-zinc-200 bg-white py-1 shadow-lg dark:border-zinc-700 dark:bg-zinc-950"
             >
               <div className="border-b border-zinc-100 px-3 py-2.5 dark:border-zinc-800">
-                <p className="truncate text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                <p className="truncate text-base font-semibold text-zinc-900 dark:text-zinc-100">
                   {user?.name || 'Usuario'}
                 </p>
-                <p className="truncate text-xs text-zinc-500 dark:text-zinc-400">
+                <p className="truncate text-sm text-zinc-500 dark:text-zinc-400">
                   {roleLabel(user?.role)}
                 </p>
               </div>
               <Link
                 href="/profile"
                 role="menuitem"
-                className="flex items-center gap-2 px-3 py-2.5 text-sm text-zinc-800 transition-colors hover:bg-zinc-50 dark:text-zinc-100 dark:hover:bg-zinc-900"
+                className="flex items-center gap-2 px-3 py-2.5 text-base text-zinc-800 transition-colors hover:bg-zinc-50 dark:text-zinc-100 dark:hover:bg-zinc-900"
                 onClick={() => setUserOpen(false)}
               >
                 <UserCircle className="h-4 w-4 text-zinc-500" strokeWidth={1.5} />
@@ -228,7 +198,7 @@ export function AppTopBar({ className }: { className?: string }) {
               <button
                 type="button"
                 role="menuitem"
-                className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm text-red-600 transition-colors hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40"
+                className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-base text-red-600 transition-colors hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40"
                 onClick={() => {
                   setUserOpen(false)
                   logout()

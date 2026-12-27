@@ -164,7 +164,7 @@ export function IncomingTransferModal() {
         {primary && (
           <div className="space-y-3 px-6 py-5">
             <div className="rounded-xl border border-zinc-200/90 bg-zinc-50/80 p-4 dark:border-zinc-800 dark:bg-zinc-900/40">
-              <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-zinc-500">
+              <div className="flex items-center gap-2 text-sm font-medium text-zinc-500">
                 <Package className="h-3.5 w-3.5" strokeWidth={1.5} />
                 Traslado
               </div>
@@ -190,7 +190,7 @@ export function IncomingTransferModal() {
             </div>
 
             {extraCount > 0 && (
-              <p className="text-center text-xs text-zinc-500 dark:text-zinc-400">
+              <p className="text-center text-sm text-zinc-500 dark:text-zinc-400">
                 +{extraCount} traslado{extraCount === 1 ? '' : 's'} más pendiente
                 {extraCount === 1 ? '' : 's'} de recibir
               </p>

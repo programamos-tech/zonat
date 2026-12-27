@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import {
   Package,
@@ -16,7 +16,6 @@ import {
   RefreshCw,
   ChevronLeft,
   ChevronRight,
-  ChevronDown,
   Download,
 } from 'lucide-react'
 import { toast } from 'sonner'
@@ -171,7 +170,7 @@ export function ProductTable({
 
   const getStockStatusBadgeClass = (product: Product) => {
     const { warehouse, store, total } = product.stock
-    const base = 'zonat-status-pill rounded-md border-0 px-2.5 py-0.5 text-[11px] font-medium tracking-tight shadow-none'
+    const base = 'zonat-status-pill rounded-md border-0 px-2.5 py-0.5 text-xs font-medium tracking-tight shadow-none'
     if (total === 0) return `${base} zonat-status-muted`
     if (store > 0) {
       if (store >= 10) return `${base} zonat-status-lime`
@@ -210,136 +209,116 @@ export function ProductTable({
   ]
 
   const thClass =
-    'whitespace-nowrap bg-zinc-50/80 px-3 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-zinc-500 dark:bg-zinc-900/50 dark:text-zinc-500'
+    'whitespace-nowrap px-3 py-3 text-left text-sm font-medium text-zinc-500 dark:text-zinc-400'
 
   return (
     <TooltipProvider>
       <div className="space-y-4 md:space-y-6">
-        <Card className={cardShell}>
-          <CardHeader className="space-y-0 p-4 md:p-6">
-            <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-              <div className="min-w-0 flex-1 space-y-1.5">
-                <CardTitle className="flex flex-wrap items-center gap-2 text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 md:text-xl">
-                  <Package className="h-5 w-5 shrink-0 text-brand-lime" strokeWidth={1.5} aria-hidden />
-                  <span>Gestión de productos</span>
-                  <StoreBadge />
-                  {isSearching && (
-                    <Badge variant="outline" className="border-zinc-300 text-[11px] font-normal text-zinc-600 dark:border-zinc-600 dark:text-zinc-400">
-                      Búsqueda activa
-                    </Badge>
-                  )}
-                </CardTitle>
-                <p className="max-w-xl text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
-                  {isSearching
-                    ? `Resultados de búsqueda (${products.length} productos)`
-                    : 'Administra tu inventario de productos'}
-                </p>
-              </div>
-              <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:justify-end">
-                {canCreate && (
-                  <Button onClick={onCreate} size="sm" className="flex-1 sm:flex-none">
-                    <Plus className="h-3.5 w-3.5 shrink-0" />
-                    <span className="hidden sm:inline">Nuevo producto</span>
-                    <span className="sm:hidden">Nuevo</span>
-                  </Button>
-                )}
-                {!canCreate && hasPermission('products', 'create') && (
-                  <span className="rounded-md border border-amber-200/80 bg-amber-50 px-2 py-1 text-xs text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-200">
-                    Solo puedes crear en la tienda de Sincelejo
-                  </span>
-                )}
-                {isSincelejoStore && canEdit && (
-                  <Button onClick={onManageCategories} size="sm" variant="secondary" className="flex-1 sm:flex-none">
-                    <Tag className="h-3.5 w-3.5 shrink-0" />
-                    <span className="hidden md:inline">Categorías</span>
-                  </Button>
-                )}
-                {canExportPrices && (
-                  <Button
-                    type="button"
-                    onClick={handleExportPrices}
-                    disabled={exportingPrices}
-                    variant="secondary"
-                    size="sm"
-                    className="flex-1 sm:flex-none"
-                  >
-                    <Download className={cn('h-3.5 w-3.5 shrink-0', exportingPrices && 'animate-pulse')} />
-                    <span className="hidden sm:inline">{exportingPrices ? 'Exportando…' : 'Exportar CSV'}</span>
-                    <span className="sm:hidden">CSV</span>
-                  </Button>
-                )}
-                {onRefresh && (
-                  <Button onClick={onRefresh} disabled={loading} variant="secondary" size="sm" className="flex-1 sm:flex-none">
-                    <RefreshCw className={cn('h-3.5 w-3.5 shrink-0', loading && 'animate-spin')} />
-                    <span className="hidden md:inline">Actualizar</span>
-                  </Button>
-                )}
-              </div>
+        <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-3xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
+                Productos
+              </h1>
+              <StoreBadge />
             </div>
-          </CardHeader>
-        </Card>
+            <p className="mt-1 text-base text-zinc-500 dark:text-zinc-400">
+              {isSearching ? `Resultados de búsqueda (${products.length} productos)` : 'Inventario y precios'}
+            </p>
+          </div>
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:justify-end">
+            {!canCreate && hasPermission('products', 'create') && (
+              <span className="rounded-md border border-amber-200/80 bg-amber-50 px-2 py-1 text-xs text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-200">
+                Solo puedes crear en la tienda de Sincelejo
+              </span>
+            )}
+            {isSincelejoStore && canEdit && (
+              <Button onClick={onManageCategories} size="sm" variant="outline" className="h-11 flex-1 text-base sm:flex-none">
+                <Tag className="h-4 w-4 shrink-0" />
+                <span className="hidden md:inline">Categorías</span>
+              </Button>
+            )}
+            {canExportPrices && (
+              <Button
+                type="button"
+                onClick={handleExportPrices}
+                disabled={exportingPrices}
+                variant="outline"
+                size="sm"
+                className="h-11 flex-1 text-base sm:flex-none"
+              >
+                <Download className={cn('h-4 w-4 shrink-0', exportingPrices && 'animate-pulse')} />
+                <span className="hidden sm:inline">{exportingPrices ? 'Exportando…' : 'Exportar CSV'}</span>
+                <span className="sm:hidden">CSV</span>
+              </Button>
+            )}
+            {onRefresh && (
+              <Button onClick={onRefresh} disabled={loading} variant="outline" size="sm" className="h-11 flex-1 text-base sm:flex-none">
+                <RefreshCw className={cn('h-4 w-4 shrink-0', loading && 'animate-spin')} />
+                <span>Actualizar</span>
+              </Button>
+            )}
+            {canCreate && (
+              <Button onClick={onCreate} size="sm" className="h-11 flex-1 text-base sm:flex-none">
+                <Plus className="h-4 w-4 shrink-0" />
+                <span className="hidden sm:inline">Nuevo producto</span>
+                <span className="sm:hidden">Nuevo</span>
+              </Button>
+            )}
+          </div>
+        </header>
 
-        <Card className={cardShell}>
-          <CardContent className="p-3 md:p-4">
-            <div className="flex min-h-11 flex-nowrap items-stretch overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-700 dark:bg-zinc-950">
-              <div className="relative min-w-0 flex-1">
-                <Search className="pointer-events-none absolute left-3 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-zinc-400" aria-hidden />
-                <input
-                  type="text"
-                  placeholder="Buscar producto..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      e.preventDefault()
-                      handleSearch(searchTerm)
-                    }
-                  }}
-                  className="h-11 w-full min-w-0 border-0 bg-transparent py-2 pl-10 pr-20 text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-zinc-400/30 dark:text-zinc-100 dark:focus:ring-zinc-500/25"
-                />
-                {searchTerm ? (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSearchTerm('')
-                      handleSearch('')
-                    }}
-                    className="absolute right-11 top-1/2 -translate-y-1/2 rounded p-1 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
-                    title="Limpiar"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
-                ) : null}
-                <button
-                  type="button"
-                  onClick={() => handleSearch(searchTerm)}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
-                  title="Buscar"
-                >
-                  <Search className="h-4 w-4" />
-                </button>
-              </div>
-              <div className="relative flex shrink-0 items-stretch border-l border-zinc-200 dark:border-zinc-700">
-                <select
-                  value={stockFilter}
-                  onChange={(e) => onFilterChange(e.target.value as StockFilter)}
-                  aria-label="Filtrar por estado de stock"
-                  className="h-11 min-w-[10.25rem] max-w-[46vw] cursor-pointer appearance-none border-0 bg-transparent py-2 pl-3 pr-9 text-sm text-zinc-900 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-zinc-400/30 dark:text-zinc-100 dark:focus:ring-zinc-500/25 sm:min-w-[12.5rem] sm:max-w-none"
-                >
-                  {stockStatusOptions.map((s) => (
-                    <option key={s.value} value={s.value}>
-                      {s.label}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown
-                  className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400 dark:text-zinc-500"
-                  aria-hidden
-                />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+          <div className="relative flex-1">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" strokeWidth={1.5} aria-hidden />
+            <input
+              type="text"
+              placeholder="Buscar producto"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault()
+                  handleSearch(searchTerm)
+                }
+              }}
+              className="h-11 w-full pl-10 pr-20 placeholder:text-zinc-500 rounded-xl border border-zinc-300 bg-white text-base text-zinc-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:border-zinc-700 dark:bg-zinc-900/60 dark:text-zinc-100"
+            />
+            {searchTerm ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchTerm('')
+                  handleSearch('')
+                }}
+                className="absolute right-11 top-1/2 -translate-y-1/2 rounded p-1 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
+                title="Limpiar"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            ) : null}
+            <button
+              type="button"
+              onClick={() => handleSearch(searchTerm)}
+              className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
+              title="Buscar"
+            >
+              <Search className="h-4 w-4" />
+            </button>
+          </div>
+          <select
+            value={stockFilter}
+            onChange={(e) => onFilterChange(e.target.value as StockFilter)}
+            aria-label="Filtrar por estado de stock"
+            className="h-11 w-full px-3 rounded-xl border border-zinc-300 bg-white text-base text-zinc-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:border-zinc-700 dark:bg-zinc-900/60 dark:text-zinc-100 lg:w-auto lg:min-w-[180px]"
+          >
+            {stockStatusOptions.map((s) => (
+              <option key={s.value} value={s.value}>
+                {s.label}
+              </option>
+            ))}
+          </select>
+        </div>
 
         <Card className={cn('relative overflow-hidden', cardShell)}>
           {loading && (
@@ -396,7 +375,7 @@ export function ProductTable({
                             <div className="mt-3 grid grid-cols-3 gap-2 border-t border-zinc-200/80 pt-3 dark:border-zinc-800">
                               {(['Bodega', 'Local', 'Total'] as const).map((label, i) => (
                                 <div key={label} className="text-center">
-                                  <div className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">{label}</div>
+                                  <div className="text-sm font-medium text-zinc-500">{label}</div>
                                   <div className="mt-0.5 text-sm font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">
                                     {i === 0 ? product.stock.warehouse : i === 1 ? product.stock.store : product.stock.total}
                                   </div>
@@ -405,7 +384,7 @@ export function ProductTable({
                             </div>
                           ) : (
                             <div className="mt-3 border-t border-zinc-200/80 pt-3 text-center dark:border-zinc-800">
-                              <div className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">Local</div>
+                              <div className="text-sm font-medium text-zinc-500">Local</div>
                               <div className="mt-0.5 text-sm font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">{product.stock.store}</div>
                             </div>
                           )}
@@ -446,7 +425,7 @@ export function ProductTable({
 
                 <div className="hidden lg:block">
                   <div className="overflow-x-auto">
-                    <table className="w-full min-w-[760px] border-collapse text-sm">
+                    <table className="w-full min-w-[760px] border-collapse text-base">
                       <thead>
                         <tr className="border-b border-zinc-200 dark:border-zinc-800">
                           <th className={cn(thClass, 'pl-4')}>Producto</th>
@@ -461,7 +440,7 @@ export function ProductTable({
                           )}
                           <th className={thClass}>Estado stock</th>
                           <th className={thClass}>Precio</th>
-                          <th className="w-[11rem] bg-zinc-50/80 px-2 py-3 dark:bg-zinc-900/50" />
+                          <th className="w-[11rem] px-2 py-3" />
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/80">
@@ -474,9 +453,9 @@ export function ProductTable({
                             >
                               <td className="max-w-[min(24rem,40vw)] px-4 py-3">
                                 <div className="min-w-0">
-                                  <span className="font-mono text-xs font-semibold text-zinc-600 dark:text-zinc-400">{product.reference}</span>
+                                  <span className="font-mono text-sm font-medium text-zinc-600 dark:text-zinc-400">{product.reference}</span>
                                   <p className="mt-0.5 truncate font-semibold text-zinc-900 dark:text-zinc-100">{product.name}</p>
-                                  <p className="truncate text-xs text-zinc-500 dark:text-zinc-400">{getCategoryName(product.categoryId)}</p>
+                                  <p className="truncate text-sm text-zinc-500 dark:text-zinc-400">{getCategoryName(product.categoryId)}</p>
                                 </div>
                               </td>
                               {isMainStore ? (
@@ -501,7 +480,7 @@ export function ProductTable({
                                   {getStockStatusLabel(product)}
                                 </Badge>
                               </td>
-                              <td className="whitespace-nowrap px-3 py-3 text-sm font-semibold tabular-nums text-zinc-800 dark:text-zinc-200">
+                              <td className="whitespace-nowrap px-3 py-3 text-base font-semibold tabular-nums text-zinc-800 dark:text-zinc-200">
                                 {formatPrice(product.price)}
                               </td>
                               <td className="px-1 py-2" onClick={(e) => e.stopPropagation()}>

@@ -867,7 +867,7 @@ export class ProductsService {
    * Devuelve id, name, reference, cost y price para uso en listados/dashboard (p. ej. cálculo de ganancia bruta).
    * En microtiendas aplica cost/price de store_stock igual que getProductById.
    */
-  static async getProductsByIds(ids: string[]): Promise<Array<{ id: string; name: string; reference: string | null; cost: number; price: number }>> {
+  static async getProductsByIds(ids: string[], options?: { throwOnError?: boolean }): Promise<Array<{ id: string; name: string; reference: string | null; cost: number; price: number }>> {
     if (ids.length === 0) return []
     const uniqueIds = Array.from(new Set(ids))
     const CHUNK = 100
@@ -882,7 +882,10 @@ export class ProductsService {
         .from('products')
         .select('id, name, reference, cost, price')
         .in('id', chunk)
-      if (error) continue
+      if (error) {
+        if (options?.throwOnError) throw error
+        continue
+      }
       if (data?.length) {
         rawResults.push(...data.map((row: any) => ({
           id: row.id,
@@ -897,11 +900,12 @@ export class ProductsService {
     let costPriceMap = new Map<string, { cost: number | null; price: number | null }>()
     if (!isMainStore && currentStoreId && rawResults.length > 0) {
       const productIds = rawResults.map(p => p.id)
-      const { data: storeStockData } = await supabaseAdmin
+      const { data: storeStockData, error: storeStockError } = await supabaseAdmin
         .from('store_stock')
         .select('product_id, cost, price, online_price')
         .eq('store_id', currentStoreId)
         .in('product_id', productIds)
+      if (storeStockError && options?.throwOnError) throw storeStockError
       if (storeStockData) {
         storeStockData.forEach((item: { product_id: string; cost: number | null; price: number | null }) => {
           costPriceMap.set(item.product_id, { cost: item.cost, price: item.price })
@@ -2458,14 +2462,13 @@ export class ProductsService {
    * - Tienda principal (Sincelejo): suma stock de products (stock_warehouse + stock_store).
    * - Microtiendas: suma solo el stock de esa tienda desde store_stock (quantity * cost).
    */
-  static async getInventoryMetrics(): Promise<{
+  static async getInventoryMetrics(storeId: string | null = getCurrentUserStoreId()): Promise<{
     totalStockUnits: number,
     totalStockInvestment: number,
     lowStockCount: number
   }> {
     try {
       const { supabase } = await import('@/lib/supabase')
-      const storeId = getCurrentUserStoreId()
       const MAIN_STORE_ID = '00000000-0000-0000-0000-000000000001'
       const isMainStore = !storeId || storeId === MAIN_STORE_ID
 

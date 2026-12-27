@@ -111,7 +111,7 @@ export function SupplierInvoiceHeaderActions({
 
       {cancelModalOpen && (
         <div
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm xl:left-60"
+          className="zonat-modal-scrim fixed inset-0 z-[60] flex items-center justify-center p-4 backdrop-blur-sm xl:left-60"
           role="dialog"
           aria-modal="true"
           aria-labelledby="cancel-invoice-title"
@@ -120,14 +120,14 @@ export function SupplierInvoiceHeaderActions({
             <div className="flex items-center justify-between border-b border-red-200 bg-red-50 p-4 dark:border-red-900/40 dark:bg-red-950/30">
               <div className="flex min-w-0 items-center gap-2">
                 <AlertTriangle className="h-5 w-5 shrink-0 text-red-600" />
-                <h2 id="cancel-invoice-title" className="truncate text-lg font-bold text-zinc-900 dark:text-zinc-100">
+                <h2 id="cancel-invoice-title" className="text-lg font-semibold truncate text-zinc-900 dark:text-zinc-100">
                   Anular factura
                 </h2>
               </div>
               <Button
                 variant="ghost"
                 size="sm"
-                className="h-8 min-h-0 w-8 shrink-0 rounded-lg p-0"
+                className="h-8 min-h-0 w-8 shrink-0 p-0"
                 onClick={closeCancelModal}
                 disabled={cancelling}
               >

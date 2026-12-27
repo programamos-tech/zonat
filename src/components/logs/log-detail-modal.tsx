@@ -434,7 +434,7 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
       }}
     >
       <div
-        className="zonat-preserve-surface flex w-full max-w-[min(44rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-700 dark:bg-zinc-900"
+        className="zonat-preserve-surface flex w-full max-w-[min(44rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-700 dark:bg-zinc-900"
         onClick={e => e.stopPropagation()}
       >
         <div className="flex shrink-0 items-center justify-between gap-3 border-b border-zinc-200/90 px-4 py-2.5 sm:px-5 dark:border-zinc-800">
@@ -443,11 +443,11 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
             <div className="min-w-0">
               <h2
                 id="log-detail-title"
-                className="truncate text-base font-semibold leading-tight tracking-tight text-zinc-900 dark:text-zinc-50"
+                className="text-xl font-semibold truncate leading-tight tracking-tight text-zinc-900 dark:text-zinc-50"
               >
                 Detalle del registro
               </h2>
-              <p className="mt-0.5 truncate text-[11px] text-zinc-500 dark:text-zinc-400">
+              <p className="mt-0.5 truncate text-sm text-zinc-500 dark:text-zinc-400">
                 Información completa de la actividad
               </p>
             </div>
@@ -457,7 +457,7 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
             onClick={onClose}
             variant="ghost"
             size="sm"
-            className="h-8 w-8 shrink-0 rounded-lg border-0 bg-transparent p-0 text-zinc-500 shadow-none hover:translate-y-0 hover:bg-zinc-100 hover:shadow-none hover:text-zinc-900 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+            className="h-8 w-8 shrink-0 border-0 bg-transparent p-0 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
             aria-label="Cerrar"
           >
             <X className="h-5 w-5" strokeWidth={1.5} />
@@ -473,7 +473,7 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
             </div>
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-3">
               <div className="min-w-0">
-                <span className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">Acción</span>
+                <span className="text-sm font-medium text-zinc-500 dark:text-zinc-400">Acción</span>
                 <div className="mt-1">
                   <Badge className={`${getTypeColor(logType)} max-w-full text-xs`}>
                     <TypeIcon className="mr-1 h-3 w-3 shrink-0" />
@@ -484,7 +484,7 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                 </div>
               </div>
               <div className="min-w-0">
-                <span className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">Realizado por</span>
+                <span className="text-sm font-medium text-zinc-500 dark:text-zinc-400">Realizado por</span>
                 <div className="mt-1 flex min-w-0 items-center gap-2">
                   <UserAvatar
                     name={(log as any).user_name || 'Desconocido'}
@@ -498,7 +498,7 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                 </div>
               </div>
               <div className="min-w-0">
-                <span className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">Fecha</span>
+                <span className="text-sm font-medium text-zinc-500 dark:text-zinc-400">Fecha</span>
                 <div className="mt-1 text-sm tabular-nums text-zinc-900 dark:text-zinc-100">
                   {formatDateTime((log as any).created_at)}
                 </div>
@@ -511,7 +511,7 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
             <div className="rounded-lg border border-zinc-200/90 bg-white dark:border-zinc-700 dark:bg-zinc-900">
               <div className="flex items-center gap-2 border-b border-zinc-200/80 px-3 py-2.5 dark:border-zinc-800">
                 <TypeIcon className="h-4 w-4 shrink-0 text-brand-lime" strokeWidth={1.5} aria-hidden />
-                <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">
+                <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-50">
                   Detalles de la acción
                 </h3>
               </div>
@@ -526,15 +526,15 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                       
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
                         <div>
-                          <span className="text-gray-600 dark:text-gray-300 text-xs">Cliente:</span>
+                          <span className="text-gray-600 dark:text-gray-300 text-sm">Cliente:</span>
                           <div className="text-gray-900 dark:text-white font-medium">{log.details.clientName || 'N/A'}</div>
                         </div>
                         <div>
-                          <span className="text-gray-600 dark:text-gray-300 text-xs">Total:</span>
+                          <span className="text-gray-600 dark:text-gray-300 text-sm">Total:</span>
                           <div className="text-gray-900 dark:text-white font-bold text-lg">${(log.details.total || 0).toLocaleString('es-CO')}</div>
                         </div>
                         <div>
-                          <span className="text-gray-600 dark:text-gray-300 text-xs">Método de Pago:</span>
+                          <span className="text-gray-600 dark:text-gray-300 text-sm">Método de Pago:</span>
                           <div className="text-gray-900 dark:text-white">
                             {log.details.paymentMethod === 'cash' ? 'Efectivo' :
                              log.details.paymentMethod === 'transfer' ? 'Transferencia' :
@@ -544,7 +544,7 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                           </div>
                         </div>
                         <div>
-                          <span className="text-gray-600 dark:text-gray-300 text-xs">Items Vendidos:</span>
+                          <span className="text-gray-600 dark:text-gray-300 text-sm">Items Vendidos:</span>
                           <div className="text-gray-900 dark:text-white font-medium">{log.details.itemsCount || 0} productos</div>
                         </div>
                       </div>
@@ -552,14 +552,14 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                       {/* Lista de productos vendidos */}
                       {log.details.items && log.details.items.length > 0 && (
                         <div className="border-t border-gray-200 dark:border-neutral-600 pt-3">
-                          <span className="text-gray-600 dark:text-gray-300 text-xs block mb-3">Productos Vendidos:</span>
+                          <span className="text-gray-600 dark:text-gray-300 text-sm block mb-3">Productos Vendidos:</span>
                           <div className="space-y-3">
                             {log.details.items.map((item: any, index: number) => (
                               <div key={index} className="bg-gray-50 dark:bg-neutral-800 p-3 rounded-lg space-y-2">
                                 <div className="flex justify-between items-start">
                                   <div className="flex-1">
                                     <div className="font-medium text-gray-900 dark:text-white">{item.productName}</div>
-                                    <div className="text-xs text-gray-500 dark:text-gray-400">Ref: {item.productReference}</div>
+                                    <div className="text-sm text-gray-500 dark:text-gray-400">Ref: {item.productReference}</div>
                                   </div>
                                   <div className="text-right">
                                     <div className="text-sm font-medium text-gray-900 dark:text-white">
@@ -574,32 +574,32 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                                 {/* Información de descuento de stock */}
                                 {item.stockInfo && (
                                   <div className="border-t border-gray-200 dark:border-neutral-600 pt-2 mt-2">
-                                    <div className="text-xs text-gray-500 dark:text-gray-400 mb-2">Descuento de Stock:</div>
+                                    <div className="text-sm text-gray-500 dark:text-gray-400 mb-2">Descuento de Stock:</div>
                                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                                       {item.stockInfo.storeDeduction > 0 && (
                                         <div className="rounded-md border border-zinc-200/80 bg-zinc-50/90 p-2 dark:border-zinc-700 dark:bg-zinc-900/50">
-                                          <div className="flex items-center gap-1 text-[10px] font-medium text-zinc-600 dark:text-zinc-400">
+                                          <div className="flex items-center gap-1 text-sm font-medium text-zinc-600 dark:text-zinc-400">
                                             <Store className="h-3 w-3 shrink-0 text-zinc-500 dark:text-zinc-400" strokeWidth={1.5} aria-hidden />
                                             Local
                                           </div>
-                                          <div className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                                          <div className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                                             -{item.stockInfo.storeDeduction} unidades
                                           </div>
-                                          <div className="text-[10px] text-zinc-500 dark:text-zinc-400">
+                                          <div className="text-sm text-zinc-500 dark:text-zinc-400">
                                             {item.stockInfo.previousStoreStock} → {item.stockInfo.newStoreStock}
                                           </div>
                                         </div>
                                       )}
                                       {item.stockInfo.warehouseDeduction > 0 && (
                                         <div className="rounded-md border border-zinc-200/80 bg-zinc-50/90 p-2 dark:border-zinc-700 dark:bg-zinc-900/50">
-                                          <div className="flex items-center gap-1 text-[10px] font-medium text-zinc-600 dark:text-zinc-400">
+                                          <div className="flex items-center gap-1 text-sm font-medium text-zinc-600 dark:text-zinc-400">
                                             <Warehouse className="h-3 w-3 shrink-0 text-zinc-500 dark:text-zinc-400" strokeWidth={1.5} aria-hidden />
                                             Bodega
                                           </div>
-                                          <div className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                                          <div className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                                             -{item.stockInfo.warehouseDeduction} unidades
                                           </div>
-                                          <div className="text-[10px] text-zinc-500 dark:text-zinc-400">
+                                          <div className="text-sm text-zinc-500 dark:text-zinc-400">
                                             {item.stockInfo.previousWarehouseStock} → {item.stockInfo.newWarehouseStock}
                                           </div>
                                         </div>
@@ -614,7 +614,7 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                       )}
                       
                       <div className="border-t border-gray-200 dark:border-neutral-600 pt-3">
-                        <span className="text-gray-600 dark:text-gray-300 text-xs block mb-2">Descripción:</span>
+                        <span className="text-gray-600 dark:text-gray-300 text-sm block mb-2">Descripción:</span>
                         <div className="text-gray-900 dark:text-white bg-gray-50 dark:bg-neutral-800 p-3 rounded-lg">
                           {log.details.description || 'Nueva venta creada'}
                         </div>
@@ -631,30 +631,30 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                       
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
                         <div>
-                          <span className="text-gray-600 dark:text-gray-300 text-xs">Cliente:</span>
+                          <span className="text-gray-600 dark:text-gray-300 text-sm">Cliente:</span>
                           <div className="text-gray-900 dark:text-white font-medium">{log.details.clientName || 'N/A'}</div>
                         </div>
                         <div>
-                          <span className="text-gray-600 dark:text-gray-300 text-xs">Total:</span>
+                          <span className="text-gray-600 dark:text-gray-300 text-sm">Total:</span>
                           <div className="text-gray-900 dark:text-white font-bold text-lg">${(log.details.total || 0).toLocaleString('es-CO')}</div>
                         </div>
                         <div>
-                          <span className="text-gray-600 dark:text-gray-300 text-xs">Método de Pago:</span>
+                          <span className="text-gray-600 dark:text-gray-300 text-sm">Método de Pago:</span>
                           <div className="text-gray-900 dark:text-white">
-                            <span className="px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400">
+                            <span className="px-2 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400">
                               Crédito
                             </span>
                           </div>
                         </div>
                         <div>
-                          <span className="text-gray-600 dark:text-gray-300 text-xs">Items Vendidos:</span>
+                          <span className="text-gray-600 dark:text-gray-300 text-sm">Items Vendidos:</span>
                           <div className="text-gray-900 dark:text-white font-medium">{log.details.itemsCount || 0} productos</div>
                         </div>
                       </div>
                       
                       {/* Fecha de Vencimiento - siempre visible */}
                       <div className="border-t border-gray-200 dark:border-neutral-600 pt-3">
-                        <span className="text-gray-600 dark:text-gray-300 text-xs block mb-2">Fecha de Vencimiento:</span>
+                        <span className="text-gray-600 dark:text-gray-300 text-sm block mb-2">Fecha de Vencimiento:</span>
                         <div className="text-gray-900 dark:text-white font-medium">
                           {log.details.dueDate 
                             ? (() => {
@@ -679,14 +679,14 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                       {/* Lista de productos vendidos */}
                       {log.details.items && log.details.items.length > 0 && (
                         <div className="border-t border-gray-200 dark:border-neutral-600 pt-3">
-                          <span className="text-gray-600 dark:text-gray-300 text-xs block mb-3">Productos Vendidos:</span>
+                          <span className="text-gray-600 dark:text-gray-300 text-sm block mb-3">Productos Vendidos:</span>
                           <div className="space-y-3">
                             {log.details.items.map((item: any, index: number) => (
                               <div key={index} className="bg-gray-50 dark:bg-neutral-800 p-3 rounded-lg space-y-2">
                                 <div className="flex justify-between items-start">
                                   <div className="flex-1">
                                     <div className="font-medium text-gray-900 dark:text-white">{item.productName}</div>
-                                    <div className="text-xs text-gray-500 dark:text-gray-400">Ref: {item.productReference}</div>
+                                    <div className="text-sm text-gray-500 dark:text-gray-400">Ref: {item.productReference}</div>
                                   </div>
                                   <div className="text-right">
                                     <div className="text-sm font-medium text-gray-900 dark:text-white">
@@ -701,32 +701,32 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                                 {/* Información de descuento de stock */}
                                 {item.stockInfo && (
                                   <div className="border-t border-gray-200 dark:border-neutral-600 pt-2 mt-2">
-                                    <div className="text-xs text-gray-500 dark:text-gray-400 mb-2">Descuento de Stock:</div>
+                                    <div className="text-sm text-gray-500 dark:text-gray-400 mb-2">Descuento de Stock:</div>
                                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                                       {item.stockInfo.storeDeduction > 0 && (
                                         <div className="rounded-md border border-zinc-200/80 bg-zinc-50/90 p-2 dark:border-zinc-700 dark:bg-zinc-900/50">
-                                          <div className="flex items-center gap-1 text-[10px] font-medium text-zinc-600 dark:text-zinc-400">
+                                          <div className="flex items-center gap-1 text-sm font-medium text-zinc-600 dark:text-zinc-400">
                                             <Store className="h-3 w-3 shrink-0 text-zinc-500 dark:text-zinc-400" strokeWidth={1.5} aria-hidden />
                                             Local
                                           </div>
-                                          <div className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                                          <div className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                                             -{item.stockInfo.storeDeduction} unidades
                                           </div>
-                                          <div className="text-[10px] text-zinc-500 dark:text-zinc-400">
+                                          <div className="text-sm text-zinc-500 dark:text-zinc-400">
                                             {item.stockInfo.previousStoreStock} → {item.stockInfo.newStoreStock}
                                           </div>
                                         </div>
                                       )}
                                       {item.stockInfo.warehouseDeduction > 0 && (
                                         <div className="rounded-md border border-zinc-200/80 bg-zinc-50/90 p-2 dark:border-zinc-700 dark:bg-zinc-900/50">
-                                          <div className="flex items-center gap-1 text-[10px] font-medium text-zinc-600 dark:text-zinc-400">
+                                          <div className="flex items-center gap-1 text-sm font-medium text-zinc-600 dark:text-zinc-400">
                                             <Warehouse className="h-3 w-3 shrink-0 text-zinc-500 dark:text-zinc-400" strokeWidth={1.5} aria-hidden />
                                             Bodega
                                           </div>
-                                          <div className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                                          <div className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                                             -{item.stockInfo.warehouseDeduction} unidades
                                           </div>
-                                          <div className="text-[10px] text-zinc-500 dark:text-zinc-400">
+                                          <div className="text-sm text-zinc-500 dark:text-zinc-400">
                                             {item.stockInfo.previousWarehouseStock} → {item.stockInfo.newWarehouseStock}
                                           </div>
                                         </div>
@@ -741,7 +741,7 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                       )}
                       
                       <div className="border-t border-gray-200 dark:border-neutral-600 pt-3">
-                        <span className="text-gray-600 dark:text-gray-300 text-xs block mb-2">Descripción:</span>
+                        <span className="text-gray-600 dark:text-gray-300 text-sm block mb-2">Descripción:</span>
                         <div className="text-gray-900 dark:text-white bg-gray-50 dark:bg-neutral-800 p-3 rounded-lg">
                           {log.details.description || 'Nueva venta a crédito creada'}
                         </div>
@@ -758,19 +758,19 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                       
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
                         <div>
-                          <span className="text-gray-600 dark:text-gray-300 text-xs">Producto:</span>
+                          <span className="text-gray-600 dark:text-gray-300 text-sm">Producto:</span>
                           <div className="text-gray-900 dark:text-white font-medium">{log.details.productName || 'N/A'}</div>
                         </div>
                         <div>
-                          <span className="text-gray-600 dark:text-gray-300 text-xs">Referencia:</span>
+                          <span className="text-gray-600 dark:text-gray-300 text-sm">Referencia:</span>
                           <div className="text-gray-900 dark:text-white font-mono text-sm">{log.details.productReference || 'N/A'}</div>
                         </div>
                         <div>
-                          <span className="text-gray-600 dark:text-gray-300 text-xs">Cantidad Descontada:</span>
+                          <span className="text-gray-600 dark:text-gray-300 text-sm">Cantidad Descontada:</span>
                           <div className="text-red-600 dark:text-red-400 font-bold text-lg">-{log.details.quantityDeducted || 0} unidades</div>
                         </div>
                         <div>
-                          <span className="text-gray-600 dark:text-gray-300 text-xs">Ubicación:</span>
+                          <span className="text-gray-600 dark:text-gray-300 text-sm">Ubicación:</span>
                           <div className="text-gray-900 dark:text-white">
                             {log.details.storeDeduction > 0 && log.details.warehouseDeduction > 0 ? 'Local + Bodega' :
                              log.details.storeDeduction > 0 ? 'Local' :
@@ -780,29 +780,29 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                       </div>
                       
                       <div className="border-t border-gray-200 dark:border-neutral-600 pt-3">
-                        <span className="mb-2 block text-xs text-zinc-500 dark:text-zinc-400">Desglose del descuento</span>
+                        <span className="mb-2 block text-sm text-zinc-500 dark:text-zinc-400">Desglose del descuento</span>
                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-4">
                           <div className="rounded-lg border border-zinc-200/80 bg-zinc-50/90 p-3 dark:border-zinc-700 dark:bg-zinc-900/50">
-                            <div className="flex items-center gap-1.5 text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                            <div className="flex items-center gap-1.5 text-sm font-medium text-zinc-600 dark:text-zinc-400">
                               <Store className="h-3.5 w-3.5 shrink-0 text-zinc-500 dark:text-zinc-400" strokeWidth={1.5} aria-hidden />
                               Local
                             </div>
                             <div className="mt-1 text-lg font-bold text-zinc-900 dark:text-zinc-100">
                               -{log.details.storeDeduction || 0} unidades
                             </div>
-                            <div className="text-xs text-zinc-500 dark:text-zinc-400">
+                            <div className="text-sm text-zinc-500 dark:text-zinc-400">
                               {log.details.previousStoreStock || 0} → {log.details.newStoreStock || 0}
                             </div>
                           </div>
                           <div className="rounded-lg border border-zinc-200/80 bg-zinc-50/90 p-3 dark:border-zinc-700 dark:bg-zinc-900/50">
-                            <div className="flex items-center gap-1.5 text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                            <div className="flex items-center gap-1.5 text-sm font-medium text-zinc-600 dark:text-zinc-400">
                               <Warehouse className="h-3.5 w-3.5 shrink-0 text-zinc-500 dark:text-zinc-400" strokeWidth={1.5} aria-hidden />
                               Bodega
                             </div>
                             <div className="mt-1 text-lg font-bold text-zinc-900 dark:text-zinc-100">
                               -{log.details.warehouseDeduction || 0} unidades
                             </div>
-                            <div className="text-xs text-zinc-500 dark:text-zinc-400">
+                            <div className="text-sm text-zinc-500 dark:text-zinc-400">
                               {log.details.previousWarehouseStock || 0} → {log.details.newWarehouseStock || 0}
                             </div>
                           </div>
@@ -810,7 +810,7 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                       </div>
                       
                       <div className="border-t border-gray-200 dark:border-neutral-600 pt-3">
-                        <span className="text-gray-600 dark:text-gray-300 text-xs block mb-2">Descripción:</span>
+                        <span className="text-gray-600 dark:text-gray-300 text-sm block mb-2">Descripción:</span>
                         <div className="text-gray-900 dark:text-white bg-gray-50 dark:bg-neutral-800 p-3 rounded-lg">
                           {log.details.description || 'Stock descontado por venta'}
                         </div>
@@ -829,7 +829,7 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                       <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-lg p-3">
                         <div className="flex items-center gap-2 mb-2">
                           <User className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                          <span className="text-blue-700 dark:text-blue-300 text-xs font-medium">Anulado por:</span>
+                          <span className="text-blue-700 dark:text-blue-300 text-sm font-medium">Anulado por:</span>
                         </div>
                         <div className="text-gray-900 dark:text-white font-semibold">
                           {(log as any).user_name || 'Usuario Desconocido'}
@@ -841,7 +841,7 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                         <div className="rounded-lg border border-zinc-200/90 bg-zinc-50 p-3 dark:border-zinc-700 dark:bg-zinc-900/50">
                           <div className="flex items-center gap-2 mb-2">
                             <CreditCard className="h-4 w-4 text-zinc-500 dark:text-zinc-400" />
-                            <span className="text-xs font-medium text-zinc-700 dark:text-zinc-300">
+                            <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
                               Factura perteneciente a un crédito
                             </span>
                           </div>
@@ -849,7 +849,7 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                             Esta factura forma parte de un crédito. Al cancelarla, el crédito se actualizará automáticamente.
                           </div>
                           {(log.details as any)?.clientName && (
-                            <div className="mt-2 text-xs text-gray-600 dark:text-gray-400">
+                            <div className="mt-2 text-sm text-gray-600 dark:text-gray-400">
                               Cliente: <span className="font-medium text-gray-900 dark:text-white">{(log.details as any).clientName}</span>
                             </div>
                           )}
@@ -858,7 +858,7 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                       
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
                         <div>
-                          <span className="text-gray-600 dark:text-gray-300 text-xs">Número de Factura:</span>
+                          <span className="text-gray-600 dark:text-gray-300 text-sm">Número de Factura:</span>
                           {loadingInvoice ? (
                             <div className="text-gray-500 dark:text-gray-400 text-sm">Cargando...</div>
                           ) : (
@@ -868,7 +868,7 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                           )}
                         </div>
                         <div>
-                          <span className="text-gray-600 dark:text-gray-300 text-xs">Total de la Venta:</span>
+                          <span className="text-gray-600 dark:text-gray-300 text-sm">Total de la Venta:</span>
                           {loadingInvoice ? (
                             <div className="text-gray-500 dark:text-gray-400 text-sm">Cargando...</div>
                           ) : (
@@ -893,14 +893,14 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                           </div>
                         </div>
                         {log.details.totalRefund && log.details.totalRefund > 0 && log.details.totalRefund !== saleTotal && (
-                          <div className="mt-2 text-xs text-green-600 dark:text-green-400">
+                          <div className="mt-2 text-sm text-green-600 dark:text-green-400">
                             Reembolso registrado: ${log.details.totalRefund.toLocaleString('es-CO')}
                           </div>
                         )}
                       </div>
                       
                       <div className="border-t border-gray-200 dark:border-neutral-600 pt-3">
-                        <span className="text-gray-600 dark:text-gray-300 text-xs block mb-2">Motivo de Cancelación:</span>
+                        <span className="text-gray-600 dark:text-gray-300 text-sm block mb-2">Motivo de Cancelación:</span>
                         <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 rounded-lg p-3">
                           <div className="text-gray-900 dark:text-white font-medium">
                           {log.details.reason || 'No especificado'}
@@ -913,7 +913,7 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                         <div className="flex items-center justify-between mb-3">
                           <div className="flex items-center gap-2">
                             <Package className="h-4 w-4 text-gray-600" />
-                            <span className="text-gray-600 dark:text-gray-300 text-xs font-medium">Devolución de Stock:</span>
+                            <span className="text-gray-600 dark:text-gray-300 text-sm font-medium">Devolución de Stock:</span>
                         </div>
                           {(() => {
                             const stockInfo = (log.details as any)?.stockReturnInfo
@@ -921,26 +921,26 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                             const hasStockInfo = stockUpdates.length > 0
                             
                             if (loadingStockReturns) {
-                              return <div className="text-xs text-gray-500">Cargando...</div>
+                              return <div className="text-sm text-gray-500">Cargando...</div>
                             } else if (hasStockInfo) {
                               return (
                                 <div className="flex items-center gap-1 text-green-600 dark:text-green-400">
                                   <CheckCircle className="h-3 w-3" />
-                                  <span className="text-xs font-medium">{stockUpdates.length} producto{stockUpdates.length !== 1 ? 's' : ''} devuelto{stockUpdates.length !== 1 ? 's' : ''}</span>
+                                  <span className="text-sm font-medium">{stockUpdates.length} producto{stockUpdates.length !== 1 ? 's' : ''} devuelto{stockUpdates.length !== 1 ? 's' : ''}</span>
                                 </div>
                               )
                             } else if (relatedStockReturns.length > 0) {
                               return (
                                 <div className="flex items-center gap-1 text-green-600 dark:text-green-400">
                                   <CheckCircle className="h-3 w-3" />
-                                  <span className="text-xs font-medium">{relatedStockReturns.length} producto{relatedStockReturns.length !== 1 ? 's' : ''} devuelto{relatedStockReturns.length !== 1 ? 's' : ''}</span>
+                                  <span className="text-sm font-medium">{relatedStockReturns.length} producto{relatedStockReturns.length !== 1 ? 's' : ''} devuelto{relatedStockReturns.length !== 1 ? 's' : ''}</span>
                                 </div>
                               )
                             } else {
                               return (
                                 <div className="flex items-center gap-1 text-gray-500">
                                   <AlertCircle className="h-3 w-3" />
-                                  <span className="text-xs">No se encontraron devoluciones</span>
+                                  <span className="text-sm">No se encontraron devoluciones</span>
                                 </div>
                               )
                             }
@@ -959,21 +959,21 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                             return (
                               <div className="space-y-2">
                                 <div className="bg-gray-50 dark:bg-neutral-800 p-3 rounded-lg">
-                                  <div className="text-xs text-gray-500 dark:text-gray-400 mb-2">Devolución de stock:</div>
+                                  <div className="text-sm text-gray-500 dark:text-gray-400 mb-2">Devolución de stock:</div>
                                   <div className="space-y-2">
                                     {stockUpdates.map((update: any, idx: number) => (
                                       <div key={idx} className="bg-white dark:bg-neutral-700 p-2 rounded border border-gray-200 dark:border-neutral-600">
                                         <div className="flex justify-between items-start">
                                           <div className="flex-1">
                                             <div className="font-medium text-gray-900 dark:text-white text-sm">{update.productName || 'N/A'}</div>
-                                            <div className="text-xs text-gray-500 dark:text-gray-400">Ref: {update.productReference || 'N/A'}</div>
+                                            <div className="text-sm text-gray-500 dark:text-gray-400">Ref: {update.productReference || 'N/A'}</div>
                                           </div>
                                           <div className="text-right">
                                             <div className="text-green-600 dark:text-green-400 font-bold text-sm">+{update.quantityReturned || 0}</div>
-                                            <div className="text-xs text-gray-500 dark:text-gray-400">unidades</div>
+                                            <div className="text-sm text-gray-500 dark:text-gray-400">unidades</div>
                                           </div>
                                         </div>
-                                        <div className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+                                        <div className="mt-2 text-sm text-gray-500 dark:text-gray-400">
                                           Stock: {update.previousStoreStock || 0} → {update.newStoreStock || 0}
                                         </div>
                                       </div>
@@ -991,21 +991,21 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                                     // Log batch con múltiples productos
                                     return (
                                       <div key={stockLog.id} className="bg-gray-50 dark:bg-neutral-800 p-3 rounded-lg">
-                                        <div className="text-xs text-gray-500 dark:text-gray-400 mb-2">Devolución masiva:</div>
+                                        <div className="text-sm text-gray-500 dark:text-gray-400 mb-2">Devolución masiva:</div>
                                         <div className="space-y-2">
                                           {stockLog.details.successfulUpdates.map((update: any, idx: number) => (
                                             <div key={idx} className="bg-white dark:bg-neutral-700 p-2 rounded border border-gray-200 dark:border-neutral-600">
                                               <div className="flex justify-between items-start">
                                                 <div className="flex-1">
                                                   <div className="font-medium text-gray-900 dark:text-white text-sm">{update.productName || 'N/A'}</div>
-                                                  <div className="text-xs text-gray-500 dark:text-gray-400">Ref: {update.productReference || 'N/A'}</div>
+                                                  <div className="text-sm text-gray-500 dark:text-gray-400">Ref: {update.productReference || 'N/A'}</div>
                                                 </div>
                                                 <div className="text-right">
                                                   <div className="text-green-600 dark:text-green-400 font-bold text-sm">+{update.quantityReturned || 0}</div>
-                                                  <div className="text-xs text-gray-500 dark:text-gray-400">unidades</div>
+                                                  <div className="text-sm text-gray-500 dark:text-gray-400">unidades</div>
                                                 </div>
                                               </div>
-                                              <div className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+                                              <div className="mt-2 text-sm text-gray-500 dark:text-gray-400">
                                                 Stock: {update.previousStoreStock || 0} → {update.newStoreStock || 0}
                                               </div>
                                             </div>
@@ -1020,14 +1020,14 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                                         <div className="flex justify-between items-start">
                                           <div className="flex-1">
                                             <div className="font-medium text-gray-900 dark:text-white text-sm">{stockLog.details.productName || 'N/A'}</div>
-                                            <div className="text-xs text-gray-500 dark:text-gray-400">Ref: {stockLog.details.productReference || 'N/A'}</div>
+                                            <div className="text-sm text-gray-500 dark:text-gray-400">Ref: {stockLog.details.productReference || 'N/A'}</div>
                                           </div>
                                           <div className="text-right">
                                             <div className="text-green-600 dark:text-green-400 font-bold text-sm">+{stockLog.details.quantityReturned || 0}</div>
-                                            <div className="text-xs text-gray-500 dark:text-gray-400">unidades</div>
+                                            <div className="text-sm text-gray-500 dark:text-gray-400">unidades</div>
                                           </div>
                                         </div>
-                                        <div className="mt-2 flex items-center gap-2 text-xs">
+                                        <div className="mt-2 flex items-center gap-2 text-sm">
                                           <span className="text-gray-500 dark:text-gray-400">
                                             {stockLog.details.location === 'store' ? 'Local' : stockLog.details.location === 'warehouse' ? 'Bodega' : 'N/A'}
                                           </span>
@@ -1069,19 +1069,19 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                       
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
                         <div>
-                          <span className="text-gray-600 dark:text-gray-300 text-xs">Producto:</span>
+                          <span className="text-gray-600 dark:text-gray-300 text-sm">Producto:</span>
                           <div className="text-gray-900 dark:text-white font-medium">{log.details.productName || 'N/A'}</div>
                         </div>
                         <div>
-                          <span className="text-gray-600 dark:text-gray-300 text-xs">Referencia:</span>
+                          <span className="text-gray-600 dark:text-gray-300 text-sm">Referencia:</span>
                           <div className="text-gray-900 dark:text-white font-mono text-sm">{log.details.productReference || 'N/A'}</div>
                         </div>
                         <div>
-                          <span className="text-gray-600 dark:text-gray-300 text-xs">Cantidad Devuelta:</span>
+                          <span className="text-gray-600 dark:text-gray-300 text-sm">Cantidad Devuelta:</span>
                           <div className="text-green-600 dark:text-green-400 font-bold text-lg">+{log.details.quantityReturned || 0} unidades</div>
                         </div>
                         <div>
-                          <span className="text-gray-600 dark:text-gray-300 text-xs">Ubicación:</span>
+                          <span className="text-gray-600 dark:text-gray-300 text-sm">Ubicación:</span>
                           <div className="text-gray-900 dark:text-white">
                             {log.details.location === 'store' ? 'Local' :
                              log.details.location === 'warehouse' ? 'Bodega' : 'N/A'}
@@ -1090,28 +1090,28 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                       </div>
                       
                       <div className="border-t border-gray-200 dark:border-neutral-600 pt-3">
-                        <span className="text-gray-600 dark:text-gray-300 text-xs block mb-2">Stock Anterior vs Nuevo:</span>
+                        <span className="text-gray-600 dark:text-gray-300 text-sm block mb-2">Stock Anterior vs Nuevo:</span>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
                           <div className="bg-gray-50 dark:bg-neutral-800 p-3 rounded-lg">
-                            <div className="text-gray-400 text-xs">Stock Anterior</div>
+                            <div className="text-gray-400 text-sm">Stock Anterior</div>
                             <div className="text-gray-600 dark:text-gray-300 font-bold text-lg">{log.details.previousStoreStock || 0} unidades</div>
                           </div>
                           <div className="bg-gray-50 dark:bg-neutral-800 p-3 rounded-lg">
-                                <div className="text-green-600 text-xs">Stock Nuevo</div>
+                                <div className="text-green-600 text-sm">Stock Nuevo</div>
                             <div className="text-gray-900 dark:text-white font-bold text-lg">{log.details.newStoreStock || 0} unidades</div>
                           </div>
                         </div>
                       </div>
                       
                       <div className="border-t border-gray-200 dark:border-neutral-600 pt-3">
-                        <span className="text-gray-600 dark:text-gray-300 text-xs block mb-2">Razón:</span>
+                        <span className="text-gray-600 dark:text-gray-300 text-sm block mb-2">Razón:</span>
                         <div className="text-gray-900 dark:text-white bg-gray-50 dark:bg-neutral-800 p-3 rounded-lg">
                           {log.details.reason || 'Venta cancelada'}
                         </div>
                       </div>
                       
                       <div className="border-t border-gray-200 dark:border-neutral-600 pt-3">
-                        <span className="text-gray-600 dark:text-gray-300 text-xs block mb-2">Descripción:</span>
+                        <span className="text-gray-600 dark:text-gray-300 text-sm block mb-2">Descripción:</span>
                         <div className="text-gray-900 dark:text-white bg-gray-50 dark:bg-neutral-800 p-3 rounded-lg">
                           {log.details.description || 'Stock devuelto por cancelación de venta'}
                         </div>
@@ -1198,9 +1198,9 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                                 
                                 {changes && changes.trim() && (
                                   <div className="mt-3">
-                                    <div className="text-gray-600 dark:text-gray-300 text-xs mb-2">Cambios realizados:</div>
+                                    <div className="text-gray-600 dark:text-gray-300 text-sm mb-2">Cambios realizados:</div>
                                     <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-3">
-                                      <div className="text-xs text-yellow-800 dark:text-yellow-300">
+                                      <div className="text-sm text-yellow-800 dark:text-yellow-300">
                                       {changes
                                           .replace(/Agregados:/g, '✅ Agregados: ')
                                           .replace(/Removidos:/g, '❌ Removidos: ')
@@ -1338,36 +1338,36 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
 
                           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-4">
                             <div>
-                              <span className="text-xs text-zinc-600 dark:text-zinc-400">Nombre</span>
+                              <span className="text-sm text-zinc-600 dark:text-zinc-400">Nombre</span>
                               <div className="font-medium text-zinc-900 dark:text-zinc-100">
                                 {log.details.productName || 'N/A'}
                               </div>
                             </div>
                             <div>
-                              <span className="text-xs text-zinc-600 dark:text-zinc-400">Referencia</span>
+                              <span className="text-sm text-zinc-600 dark:text-zinc-400">Referencia</span>
                               <div className="font-mono text-sm text-zinc-900 dark:text-zinc-100">
                                 {log.details.productReference || 'N/A'}
                               </div>
                             </div>
                             <div>
-                              <span className="text-xs text-zinc-600 dark:text-zinc-400">Marca</span>
+                              <span className="text-sm text-zinc-600 dark:text-zinc-400">Marca</span>
                               <div className="text-zinc-900 dark:text-zinc-100">{log.details.brand || 'N/A'}</div>
                             </div>
                             <div>
-                              <span className="text-xs text-zinc-600 dark:text-zinc-400">Categoría ID</span>
-                              <div className="font-mono text-xs text-zinc-900 dark:text-zinc-100">
+                              <span className="text-sm text-zinc-600 dark:text-zinc-400">Categoría ID</span>
+                              <div className="font-mono text-sm text-zinc-900 dark:text-zinc-100">
                                 {log.details.category || 'N/A'}
                               </div>
                             </div>
                           </div>
 
                           <div className="border-t border-zinc-200/90 pt-3 dark:border-zinc-700">
-                            <span className="mb-2 block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                            <span className="mb-2 block text-sm font-medium text-zinc-600 dark:text-zinc-400">
                               Stock inicial
                             </span>
                             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-4">
-                              <div className="rounded-lg border border-zinc-200/80 bg-white/80 p-3 dark:border-zinc-600 dark:bg-zinc-950/50">
-                                <div className="flex items-center gap-1.5 text-xs font-medium text-zinc-700 dark:text-zinc-300">
+                              <div className="rounded-lg border border-zinc-200/80 bg-white p-3 dark:border-zinc-600 dark:bg-zinc-950/50">
+                                <div className="flex items-center gap-1.5 text-sm font-medium text-zinc-700 dark:text-zinc-300">
                                   <Warehouse
                                     className="h-3.5 w-3.5 shrink-0 text-zinc-500 dark:text-zinc-400"
                                     strokeWidth={1.5}
@@ -1379,8 +1379,8 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                                   {log.details.stockWarehouse || 0} unidades
                                 </div>
                               </div>
-                              <div className="rounded-lg border border-zinc-200/80 bg-white/80 p-3 dark:border-zinc-600 dark:bg-zinc-950/50">
-                                <div className="flex items-center gap-1.5 text-xs font-medium text-zinc-700 dark:text-zinc-300">
+                              <div className="rounded-lg border border-zinc-200/80 bg-white p-3 dark:border-zinc-600 dark:bg-zinc-950/50">
+                                <div className="flex items-center gap-1.5 text-sm font-medium text-zinc-700 dark:text-zinc-300">
                                   <Store
                                     className="h-3.5 w-3.5 shrink-0 text-zinc-500 dark:text-zinc-400"
                                     strokeWidth={1.5}
@@ -1402,18 +1402,18 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                           </div>
 
                           <div className="border-t border-zinc-200/90 pt-3 dark:border-zinc-700">
-                            <span className="mb-2 block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                            <span className="mb-2 block text-sm font-medium text-zinc-600 dark:text-zinc-400">
                               Precios
                             </span>
                             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-4">
                               <div>
-                                <span className="text-xs text-zinc-600 dark:text-zinc-400">Precio de venta</span>
+                                <span className="text-sm text-zinc-600 dark:text-zinc-400">Precio de venta</span>
                                 <div className="font-medium text-zinc-900 dark:text-zinc-100">
                                   ${(log.details.price || 0).toLocaleString('es-CO')}
                                 </div>
                               </div>
                               <div>
-                                <span className="text-xs text-zinc-600 dark:text-zinc-400">Costo</span>
+                                <span className="text-sm text-zinc-600 dark:text-zinc-400">Costo</span>
                                 <div className="font-medium text-zinc-900 dark:text-zinc-100">
                                   ${(log.details.cost || 0).toLocaleString('es-CO')}
                                 </div>
@@ -1436,7 +1436,7 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                           {log.details.productName || 'ID: ' + (log.details.productId || 'N/A')}
                         </div>
                         {log.details.productReference && (
-                          <div className="text-xs text-cyan-700 dark:text-cyan-300 font-mono mt-1">
+                          <div className="text-sm text-cyan-700 dark:text-cyan-300 font-mono mt-1">
                             Ref: {log.details.productReference}
                           </div>
                         )}
@@ -1515,18 +1515,18 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                             <div className="space-y-2">
                               {changes.map((change) => (
                                 <div key={change.field} className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-700 rounded-lg p-3">
-                                  <div className="text-xs font-semibold text-yellow-800 dark:text-yellow-200 mb-2">
+                                  <div className="text-sm font-semibold text-yellow-800 dark:text-yellow-200 mb-2">
                                     {change.label}
                                   </div>
                                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                     <div>
-                                      <div className="text-xs text-yellow-600 dark:text-yellow-400 mb-1">Anterior:</div>
+                                      <div className="text-sm text-yellow-600 dark:text-yellow-400 mb-1">Anterior:</div>
                                       <div className="text-sm text-yellow-900 dark:text-yellow-100">
                                         {change.previous}
                                       </div>
                                     </div>
                                     <div>
-                                      <div className="text-xs text-yellow-600 dark:text-yellow-400 mb-1">Nuevo:</div>
+                                      <div className="text-sm text-yellow-600 dark:text-yellow-400 mb-1">Nuevo:</div>
                                       <div className="text-sm text-yellow-900 dark:text-yellow-100 font-semibold">
                                         {change.new}
                                       </div>
@@ -1561,36 +1561,36 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
 
                           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-4">
                             <div>
-                              <span className="text-xs text-zinc-600 dark:text-zinc-400">Nombre</span>
+                              <span className="text-sm text-zinc-600 dark:text-zinc-400">Nombre</span>
                               <div className="font-medium text-zinc-900 dark:text-zinc-100">
                                 {log.details.productName || 'N/A'}
                               </div>
                             </div>
                             <div>
-                              <span className="text-xs text-zinc-600 dark:text-zinc-400">Referencia</span>
+                              <span className="text-sm text-zinc-600 dark:text-zinc-400">Referencia</span>
                               <div className="font-mono text-sm text-zinc-900 dark:text-zinc-100">
                                 {log.details.productReference || 'N/A'}
                               </div>
                             </div>
                             <div>
-                              <span className="text-xs text-zinc-600 dark:text-zinc-400">Marca</span>
+                              <span className="text-sm text-zinc-600 dark:text-zinc-400">Marca</span>
                               <div className="text-zinc-900 dark:text-zinc-100">{log.details.brand || 'N/A'}</div>
                             </div>
                             <div>
-                              <span className="text-xs text-zinc-600 dark:text-zinc-400">Categoría ID</span>
-                              <div className="font-mono text-xs text-zinc-900 dark:text-zinc-100">
+                              <span className="text-sm text-zinc-600 dark:text-zinc-400">Categoría ID</span>
+                              <div className="font-mono text-sm text-zinc-900 dark:text-zinc-100">
                                 {log.details.category || 'N/A'}
                               </div>
                             </div>
                           </div>
 
                           <div className="border-t border-zinc-200/90 pt-3 dark:border-zinc-700">
-                            <span className="mb-2 block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                            <span className="mb-2 block text-sm font-medium text-zinc-600 dark:text-zinc-400">
                               Stock al momento de eliminación
                             </span>
                             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-4">
-                              <div className="rounded-lg border border-zinc-200/80 bg-white/80 p-3 dark:border-zinc-600 dark:bg-zinc-950/50">
-                                <div className="flex items-center gap-1.5 text-xs font-medium text-zinc-700 dark:text-zinc-300">
+                              <div className="rounded-lg border border-zinc-200/80 bg-white p-3 dark:border-zinc-600 dark:bg-zinc-950/50">
+                                <div className="flex items-center gap-1.5 text-sm font-medium text-zinc-700 dark:text-zinc-300">
                                   <Warehouse
                                     className="h-3.5 w-3.5 shrink-0 text-zinc-500 dark:text-zinc-400"
                                     strokeWidth={1.5}
@@ -1602,8 +1602,8 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                                   {log.details.stockWarehouse || 0} unidades
                                 </div>
                               </div>
-                              <div className="rounded-lg border border-zinc-200/80 bg-white/80 p-3 dark:border-zinc-600 dark:bg-zinc-950/50">
-                                <div className="flex items-center gap-1.5 text-xs font-medium text-zinc-700 dark:text-zinc-300">
+                              <div className="rounded-lg border border-zinc-200/80 bg-white p-3 dark:border-zinc-600 dark:bg-zinc-950/50">
+                                <div className="flex items-center gap-1.5 text-sm font-medium text-zinc-700 dark:text-zinc-300">
                                   <Store
                                     className="h-3.5 w-3.5 shrink-0 text-zinc-500 dark:text-zinc-400"
                                     strokeWidth={1.5}
@@ -1625,18 +1625,18 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                           </div>
 
                           <div className="border-t border-zinc-200/90 pt-3 dark:border-zinc-700">
-                            <span className="mb-2 block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                            <span className="mb-2 block text-sm font-medium text-zinc-600 dark:text-zinc-400">
                               Precios
                             </span>
                             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-4">
                               <div>
-                                <span className="text-xs text-zinc-600 dark:text-zinc-400">Precio de venta</span>
+                                <span className="text-sm text-zinc-600 dark:text-zinc-400">Precio de venta</span>
                                 <div className="font-medium text-zinc-900 dark:text-zinc-100">
                                   ${(log.details.price || 0).toLocaleString('es-CO')}
                                 </div>
                               </div>
                               <div>
-                                <span className="text-xs text-zinc-600 dark:text-zinc-400">Costo</span>
+                                <span className="text-sm text-zinc-600 dark:text-zinc-400">Costo</span>
                                 <div className="font-medium text-zinc-900 dark:text-zinc-100">
                                   ${(log.details.cost || 0).toLocaleString('es-CO')}
                                 </div>
@@ -1660,34 +1660,34 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                           
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
                             <div>
-                              <span className="text-gray-600 dark:text-gray-300 text-xs">Producto:</span>
+                              <span className="text-gray-600 dark:text-gray-300 text-sm">Producto:</span>
                               <div className="text-gray-900 dark:text-white font-medium">{log.details.productName || 'N/A'}</div>
                             </div>
                             <div>
-                              <span className="text-gray-600 dark:text-gray-300 text-xs">Referencia:</span>
+                              <span className="text-gray-600 dark:text-gray-300 text-sm">Referencia:</span>
                               <div className="text-gray-900 dark:text-white font-mono text-sm">{log.details.productReference || 'N/A'}</div>
                             </div>
                           </div>
                           
                           <div className="border-t border-gray-200 dark:border-neutral-600 pt-3">
-                            <span className="text-gray-600 dark:text-gray-300 text-xs block mb-2">Detalles de la Transferencia:</span>
+                            <span className="text-gray-600 dark:text-gray-300 text-sm block mb-2">Detalles de la Transferencia:</span>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
                               <div className="bg-gray-200 dark:bg-neutral-700 p-3 rounded-lg">
-                                <div className="text-red-400 text-xs">Desde:</div>
+                                <div className="text-red-400 text-sm">Desde:</div>
                                 <div className="text-gray-900 dark:text-white font-bold text-lg">{log.details.fromLocationLabel || 'N/A'}</div>
-                                <div className="text-gray-600 dark:text-gray-300 text-xs">-{log.details.quantity || 0} unidades</div>
+                                <div className="text-gray-600 dark:text-gray-300 text-sm">-{log.details.quantity || 0} unidades</div>
                               </div>
                               <div className="bg-gray-200 dark:bg-neutral-700 p-3 rounded-lg">
-                                <div className="text-green-600 text-xs">Hacia:</div>
+                                <div className="text-green-600 text-sm">Hacia:</div>
                                 <div className="text-gray-900 dark:text-white font-bold text-lg">{log.details.toLocationLabel || 'N/A'}</div>
-                                <div className="text-gray-600 dark:text-gray-300 text-xs">+{log.details.quantity || 0} unidades</div>
+                                <div className="text-gray-600 dark:text-gray-300 text-sm">+{log.details.quantity || 0} unidades</div>
                               </div>
                             </div>
                           </div>
                           
                           <div className="border-t border-gray-200 dark:border-neutral-600 pt-3">
-                            <span className="text-gray-600 dark:text-gray-300 text-xs block mb-2">Stock Anterior:</span>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4 text-xs">
+                            <span className="text-gray-600 dark:text-gray-300 text-sm block mb-2">Stock Anterior:</span>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4 text-sm">
                               <div>
                                 <span className="text-gray-400">Bodega:</span>
                                 <div className="text-gray-600 dark:text-gray-300">{log.details.previousStock?.warehouse || 0} unidades</div>
@@ -1700,8 +1700,8 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                           </div>
                           
                           <div className="border-t border-gray-200 dark:border-neutral-600 pt-3">
-                            <span className="text-gray-600 dark:text-gray-300 text-xs block mb-2">Stock Después:</span>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4 text-xs">
+                            <span className="text-gray-600 dark:text-gray-300 text-sm block mb-2">Stock Después:</span>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4 text-sm">
                               <div>
                                 <span className="text-gray-400">Bodega:</span>
                                 <div className="text-gray-900 dark:text-white font-medium">{log.details.newStock?.warehouse || 0} unidades</div>
@@ -1729,39 +1729,39 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                           
                           {log.details.transferNumber && (
                             <div className="bg-blue-50 dark:bg-blue-900/20 p-3 rounded-lg border border-blue-200 dark:border-blue-800">
-                              <span className="text-gray-600 dark:text-gray-300 text-xs">Número de Transferencia:</span>
+                              <span className="text-gray-600 dark:text-gray-300 text-sm">Número de Transferencia:</span>
                               <div className="text-gray-900 dark:text-white font-mono font-medium">{log.details.transferNumber}</div>
                             </div>
                           )}
                           
                           <div className="border-t border-gray-200 dark:border-neutral-600 pt-3">
-                            <span className="text-gray-600 dark:text-gray-300 text-xs block mb-2">Tiendas:</span>
+                            <span className="text-gray-600 dark:text-gray-300 text-sm block mb-2">Tiendas:</span>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
                               <div className="bg-gray-200 dark:bg-neutral-700 p-3 rounded-lg">
-                                <div className="text-xs text-yellow-600 dark:text-yellow-400">Desde:</div>
+                                <div className="text-sm text-yellow-600 dark:text-yellow-400">Desde:</div>
                                 <div className="text-gray-900 dark:text-white font-bold text-lg">{log.details.fromStoreName || 'N/A'}</div>
                               </div>
                               <div className="bg-gray-200 dark:bg-neutral-700 p-3 rounded-lg">
-                                <div className="text-green-600 text-xs">Hacia:</div>
+                                <div className="text-green-600 text-sm">Hacia:</div>
                                 <div className="text-gray-900 dark:text-white font-bold text-lg">{log.details.toStoreName || 'N/A'}</div>
                               </div>
                             </div>
                           </div>
                           
                           <div className="border-t border-gray-200 dark:border-neutral-600 pt-3">
-                            <span className="text-gray-600 dark:text-gray-300 text-xs block mb-2">Resumen:</span>
+                            <span className="text-gray-600 dark:text-gray-300 text-sm block mb-2">Resumen:</span>
                             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 md:gap-4">
                               <div className="bg-gray-200 dark:bg-neutral-700 p-3 rounded-lg">
-                                <div className="text-gray-400 text-xs">Productos:</div>
+                                <div className="text-gray-400 text-sm">Productos:</div>
                                 <div className="text-gray-900 dark:text-white font-medium">{log.details.itemsCount || 0}</div>
                               </div>
                               <div className="bg-gray-200 dark:bg-neutral-700 p-3 rounded-lg">
-                                <div className="text-gray-400 text-xs">Total Unidades:</div>
+                                <div className="text-gray-400 text-sm">Total Unidades:</div>
                                 <div className="text-gray-900 dark:text-white font-medium">{log.details.totalQuantity || 0}</div>
                               </div>
                               {log.details.totalAmount > 0 && (
                                 <div className="bg-green-50 dark:bg-green-900/20 p-3 rounded-lg border border-green-200 dark:border-green-800">
-                                  <div className="text-green-600 text-xs">Total:</div>
+                                  <div className="text-green-600 text-sm">Total:</div>
                                   <div className="text-gray-900 dark:text-white font-bold">${(log.details.totalAmount || 0).toLocaleString('es-CO')}</div>
                                 </div>
                               )}
@@ -1770,10 +1770,10 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                           
                           {log.details.products && Array.isArray(log.details.products) && log.details.products.length > 0 && (
                             <div className="border-t border-gray-200 dark:border-neutral-600 pt-3">
-                              <span className="text-gray-600 dark:text-gray-300 text-xs block mb-2">Productos:</span>
+                              <span className="text-gray-600 dark:text-gray-300 text-sm block mb-2">Productos:</span>
                               <div className="space-y-2">
                                 {log.details.products.map((product: any, index: number) => (
-                                  <div key={index} className="bg-gray-200 dark:bg-neutral-700 p-2 rounded text-xs">
+                                  <div key={index} className="bg-gray-200 dark:bg-neutral-700 p-2 rounded text-sm">
                                     <div className="font-medium text-gray-900 dark:text-white">{product.productName || 'N/A'}</div>
                                     <div className="text-gray-600 dark:text-gray-300">
                                       {product.quantity || 0} unidades
@@ -1788,7 +1788,7 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                           
                           {log.details.paymentMethod && (
                             <div className="border-t border-gray-200 dark:border-neutral-600 pt-3">
-                              <span className="text-gray-600 dark:text-gray-300 text-xs block mb-2">Método de Pago:</span>
+                              <span className="text-gray-600 dark:text-gray-300 text-sm block mb-2">Método de Pago:</span>
                               <div className="text-gray-900 dark:text-white font-medium">
                                 {log.details.paymentMethod === 'cash' ? 'Efectivo' :
                                  log.details.paymentMethod === 'transfer' ? 'Transferencia' :
@@ -1800,7 +1800,7 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                           
                           {log.details.transferDescription && (
                             <div className="border-t border-gray-200 dark:border-neutral-600 pt-3">
-                              <span className="text-gray-600 dark:text-gray-300 text-xs block mb-2">Descripción:</span>
+                              <span className="text-gray-600 dark:text-gray-300 text-sm block mb-2">Descripción:</span>
                               <div className="text-gray-900 dark:text-white bg-gray-200 dark:bg-neutral-700 p-2 rounded">{log.details.transferDescription}</div>
                             </div>
                           )}
@@ -1821,58 +1821,58 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                           
                           {log.details.transferNumber && (
                             <div className="bg-blue-50 dark:bg-blue-900/20 p-3 rounded-lg border border-blue-200 dark:border-blue-800">
-                              <span className="text-gray-600 dark:text-gray-300 text-xs">Número de Transferencia:</span>
+                              <span className="text-gray-600 dark:text-gray-300 text-sm">Número de Transferencia:</span>
                               <div className="text-gray-900 dark:text-white font-mono font-medium">{log.details.transferNumber}</div>
                             </div>
                           )}
                           
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
                             <div>
-                              <span className="text-gray-600 dark:text-gray-300 text-xs">Producto:</span>
+                              <span className="text-gray-600 dark:text-gray-300 text-sm">Producto:</span>
                               <div className="text-gray-900 dark:text-white font-medium">{log.details.productName || 'N/A'}</div>
                             </div>
                             <div>
-                              <span className="text-gray-600 dark:text-gray-300 text-xs">Referencia:</span>
+                              <span className="text-gray-600 dark:text-gray-300 text-sm">Referencia:</span>
                               <div className="text-gray-900 dark:text-white font-mono text-sm">{log.details.productReference || 'N/A'}</div>
                             </div>
                           </div>
                           
                           <div className="border-t border-gray-200 dark:border-neutral-600 pt-3">
-                            <span className="text-gray-600 dark:text-gray-300 text-xs block mb-2">Detalles de la Recepción:</span>
+                            <span className="text-gray-600 dark:text-gray-300 text-sm block mb-2">Detalles de la Recepción:</span>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
                               <div className="bg-gray-200 dark:bg-neutral-700 p-3 rounded-lg">
-                                <div className="text-xs text-yellow-600 dark:text-yellow-400">Desde Tienda:</div>
+                                <div className="text-sm text-yellow-600 dark:text-yellow-400">Desde Tienda:</div>
                                 <div className="text-gray-900 dark:text-white font-bold text-lg">{log.details.fromStoreName || 'N/A'}</div>
                               </div>
                               <div className="bg-gray-200 dark:bg-neutral-700 p-3 rounded-lg">
-                                <div className="text-green-600 text-xs">Hacia Tienda:</div>
+                                <div className="text-green-600 text-sm">Hacia Tienda:</div>
                                 <div className="text-gray-900 dark:text-white font-bold text-lg">{log.details.toStoreName || 'N/A'}</div>
                               </div>
                             </div>
                           </div>
                           
                           <div className="border-t border-gray-200 dark:border-neutral-600 pt-3">
-                            <span className="text-gray-600 dark:text-gray-300 text-xs block mb-2">Cantidades:</span>
+                            <span className="text-gray-600 dark:text-gray-300 text-sm block mb-2">Cantidades:</span>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
                               <div className="bg-green-50 dark:bg-green-900/20 p-3 rounded-lg border border-green-200 dark:border-green-800">
-                                <div className="text-green-600 text-xs">Recibidas:</div>
+                                <div className="text-green-600 text-sm">Recibidas:</div>
                                 <div className="text-gray-900 dark:text-white font-bold text-lg">{log.details.quantityReceived || 0} unidades</div>
                               </div>
                               <div className="bg-gray-200 dark:bg-neutral-700 p-3 rounded-lg">
-                                <div className="text-gray-400 text-xs">Esperadas:</div>
+                                <div className="text-gray-400 text-sm">Esperadas:</div>
                                 <div className="text-gray-900 dark:text-white font-medium">{log.details.quantityExpected || 0} unidades</div>
                               </div>
                             </div>
                             {log.details.isPartial && (
                               <div className="mt-2 bg-yellow-50 dark:bg-yellow-900/20 p-2 rounded border border-yellow-200 dark:border-yellow-800">
-                                <span className="text-yellow-600 dark:text-yellow-400 text-xs">⚠️ Recepción parcial</span>
+                                <span className="text-yellow-600 dark:text-yellow-400 text-sm">⚠️ Recepción parcial</span>
                               </div>
                             )}
                           </div>
                           
                           {log.details.note && (
                             <div className="border-t border-gray-200 dark:border-neutral-600 pt-3">
-                              <span className="text-gray-600 dark:text-gray-300 text-xs block mb-2">Nota:</span>
+                              <span className="text-gray-600 dark:text-gray-300 text-sm block mb-2">Nota:</span>
                               <div className="text-gray-900 dark:text-white bg-gray-200 dark:bg-neutral-700 p-2 rounded">{log.details.note}</div>
                             </div>
                           )}
@@ -1893,20 +1893,20 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                           
                           {log.details.transferNumber && (
                             <div className="bg-red-50 dark:bg-red-900/20 p-3 rounded-lg border border-red-200 dark:border-red-800">
-                              <span className="text-gray-600 dark:text-gray-300 text-xs">Número de Transferencia:</span>
+                              <span className="text-gray-600 dark:text-gray-300 text-sm">Número de Transferencia:</span>
                               <div className="text-gray-900 dark:text-white font-mono font-medium">{log.details.transferNumber}</div>
                             </div>
                           )}
                           
                           <div className="border-t border-gray-200 dark:border-neutral-600 pt-3">
-                            <span className="text-gray-600 dark:text-gray-300 text-xs block mb-2">Tiendas:</span>
+                            <span className="text-gray-600 dark:text-gray-300 text-sm block mb-2">Tiendas:</span>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
                               <div className="bg-gray-200 dark:bg-neutral-700 p-3 rounded-lg">
-                                <div className="text-xs text-yellow-600 dark:text-yellow-400">Desde:</div>
+                                <div className="text-sm text-yellow-600 dark:text-yellow-400">Desde:</div>
                                 <div className="text-gray-900 dark:text-white font-bold text-lg">{log.details.fromStoreName || 'N/A'}</div>
                               </div>
                               <div className="bg-gray-200 dark:bg-neutral-700 p-3 rounded-lg">
-                                <div className="text-green-600 text-xs">Hacia:</div>
+                                <div className="text-green-600 text-sm">Hacia:</div>
                                 <div className="text-gray-900 dark:text-white font-bold text-lg">{log.details.toStoreName || 'N/A'}</div>
                               </div>
                             </div>
@@ -1914,7 +1914,7 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                           
                           {log.details.reason && (
                             <div className="border-t border-gray-200 dark:border-neutral-600 pt-3">
-                              <span className="text-gray-600 dark:text-gray-300 text-xs block mb-2">Motivo de cancelación:</span>
+                              <span className="text-gray-600 dark:text-gray-300 text-sm block mb-2">Motivo de cancelación:</span>
                               <div className="bg-red-50 dark:bg-red-900/20 p-3 rounded-lg border border-red-200 dark:border-red-800">
                                 <div className="text-gray-900 dark:text-white">{log.details.reason}</div>
                               </div>
@@ -1923,9 +1923,9 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                           
                           {log.details.totalRefund && log.details.totalRefund > 0 && (
                             <div className="border-t border-gray-200 dark:border-neutral-600 pt-3">
-                              <span className="text-gray-600 dark:text-gray-300 text-xs block mb-2">Reembolso:</span>
+                              <span className="text-gray-600 dark:text-gray-300 text-sm block mb-2">Reembolso:</span>
                               <div className="bg-green-50 dark:bg-green-900/20 p-3 rounded-lg border border-green-200 dark:border-green-800">
-                                <div className="text-green-600 dark:text-green-400 text-xs">Dinero devuelto:</div>
+                                <div className="text-green-600 dark:text-green-400 text-sm">Dinero devuelto:</div>
                                 <div className="text-gray-900 dark:text-white font-bold text-lg">
                                   ${log.details.totalRefund.toLocaleString('es-CO')}
                                 </div>
@@ -1935,17 +1935,17 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                           
                           {log.details.invoiceNumber && (
                             <div className="border-t border-gray-200 dark:border-neutral-600 pt-3">
-                              <span className="text-gray-600 dark:text-gray-300 text-xs block mb-2">Factura cancelada:</span>
+                              <span className="text-gray-600 dark:text-gray-300 text-sm block mb-2">Factura cancelada:</span>
                               <div className="text-gray-900 dark:text-white font-mono">{log.details.invoiceNumber}</div>
                             </div>
                           )}
                           
                           {log.details.products && Array.isArray(log.details.products) && log.details.products.length > 0 && (
                             <div className="border-t border-gray-200 dark:border-neutral-600 pt-3">
-                              <span className="text-gray-600 dark:text-gray-300 text-xs block mb-2">Productos devueltos:</span>
+                              <span className="text-gray-600 dark:text-gray-300 text-sm block mb-2">Productos devueltos:</span>
                               <div className="space-y-2">
                                 {log.details.products.map((product: any, index: number) => (
-                                  <div key={index} className="bg-gray-200 dark:bg-neutral-700 p-2 rounded text-xs">
+                                  <div key={index} className="bg-gray-200 dark:bg-neutral-700 p-2 rounded text-sm">
                                     <div className="font-medium text-gray-900 dark:text-white">{product.productName || 'N/A'}</div>
                                     <div className="text-gray-600 dark:text-gray-300">
                                       {product.quantity || 0} unidades
@@ -1974,24 +1974,24 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                           
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
                             <div>
-                              <span className="text-gray-600 dark:text-gray-300 text-xs">Producto:</span>
+                              <span className="text-gray-600 dark:text-gray-300 text-sm">Producto:</span>
                               <div className="text-gray-900 dark:text-white font-medium">{log.details.productName || 'N/A'}</div>
                             </div>
                             <div>
-                              <span className="text-gray-600 dark:text-gray-300 text-xs">Referencia:</span>
+                              <span className="text-gray-600 dark:text-gray-300 text-sm">Referencia:</span>
                               <div className="text-gray-900 dark:text-white font-mono text-sm">{log.details.productReference || 'N/A'}</div>
                             </div>
                           </div>
                           
                           <div className="border-t border-gray-200 dark:border-neutral-600 pt-3">
-                            <span className="text-gray-600 dark:text-gray-300 text-xs block mb-2">Detalles del Ajuste:</span>
+                            <span className="text-gray-600 dark:text-gray-300 text-sm block mb-2">Detalles del Ajuste:</span>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
                               <div className="bg-gray-200 dark:bg-neutral-700 p-3 rounded-lg">
-                                <div className="text-gray-400 text-xs">Ubicación:</div>
+                                <div className="text-gray-400 text-sm">Ubicación:</div>
                                 <div className="text-gray-900 dark:text-white font-bold text-lg">{log.details.locationLabel || 'N/A'}</div>
                               </div>
                               <div className="bg-gray-200 dark:bg-neutral-700 p-3 rounded-lg">
-                                <div className="text-gray-400 text-xs">Tipo de Ajuste:</div>
+                                <div className="text-gray-400 text-sm">Tipo de Ajuste:</div>
                                 <div className={`font-bold text-lg ${
                                   log.details.actionType === 'incremento' ? 'text-green-600' : 'text-red-400'
                                 }`}>
@@ -2002,8 +2002,8 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                           </div>
                           
                           <div className="border-t border-gray-200 dark:border-neutral-600 pt-3">
-                            <span className="text-gray-600 dark:text-gray-300 text-xs block mb-2">Cantidades:</span>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4 text-xs">
+                            <span className="text-gray-600 dark:text-gray-300 text-sm block mb-2">Cantidades:</span>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4 text-sm">
                               <div>
                                 <span className="text-gray-400">Anterior:</span>
                                 <div className="text-gray-600 dark:text-gray-300">{log.details.previousQuantity || 0} unidades</div>
@@ -2024,7 +2024,7 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                           </div>
                           
                           <div className="border-t border-gray-200 dark:border-neutral-600 pt-3">
-                            <span className="text-gray-600 dark:text-gray-300 text-xs block mb-2">Razón del Ajuste:</span>
+                            <span className="text-gray-600 dark:text-gray-300 text-sm block mb-2">Razón del Ajuste:</span>
                             <div className="text-gray-900 dark:text-white bg-gray-200 dark:bg-neutral-700 p-3 rounded-lg">
                               {log.details.reason || 'No especificada'}
                             </div>
@@ -2047,11 +2047,11 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                           
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
                             <div>
-                              <span className="text-gray-600 dark:text-gray-300 text-xs">Nombre:</span>
+                              <span className="text-gray-600 dark:text-gray-300 text-sm">Nombre:</span>
                               <div className="text-gray-900 dark:text-white font-medium">{log.details.categoryName || 'N/A'}</div>
                             </div>
                             <div>
-                              <span className="text-gray-600 dark:text-gray-300 text-xs">Estado:</span>
+                              <span className="text-gray-600 dark:text-gray-300 text-sm">Estado:</span>
                               <div className={`font-medium ${log.details.status === 'active' ? 'text-green-600' : 'text-red-400'}`}>
                                 {log.details.status === 'active' ? 'Activa' : 'Inactiva'}
                               </div>
@@ -2060,7 +2060,7 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                           
                           {log.details.description && (
                             <div className="border-t border-gray-200 dark:border-neutral-600 pt-3">
-                              <span className="text-gray-600 dark:text-gray-300 text-xs block mb-2">Descripción:</span>
+                              <span className="text-gray-600 dark:text-gray-300 text-sm block mb-2">Descripción:</span>
                               <div className="text-gray-900 dark:text-white bg-gray-200 dark:bg-neutral-700 p-3 rounded-lg">
                                 {log.details.description}
                               </div>
@@ -2083,11 +2083,11 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                           
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
                             <div>
-                              <span className="text-gray-600 dark:text-gray-300 text-xs">Nombre:</span>
+                              <span className="text-gray-600 dark:text-gray-300 text-sm">Nombre:</span>
                               <div className="text-gray-900 dark:text-white font-medium">{log.details.categoryName || 'N/A'}</div>
                             </div>
                             <div>
-                              <span className="text-gray-600 dark:text-gray-300 text-xs">Estado:</span>
+                              <span className="text-gray-600 dark:text-gray-300 text-sm">Estado:</span>
                               <div className={`font-medium ${log.details.status === 'active' ? 'text-green-600' : 'text-red-400'}`}>
                                 {log.details.status === 'active' ? 'Activa' : 'Inactiva'}
                               </div>
@@ -2096,7 +2096,7 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                           
                           {log.details.changes && (
                             <div className="border-t border-gray-200 dark:border-neutral-600 pt-3">
-                              <span className="text-gray-600 dark:text-gray-300 text-xs block mb-2">Cambios realizados:</span>
+                              <span className="text-gray-600 dark:text-gray-300 text-sm block mb-2">Cambios realizados:</span>
                               <div className="text-gray-900 dark:text-white bg-gray-200 dark:bg-neutral-700 p-3 rounded-lg">
                                 {log.details.changes}
                               </div>
@@ -2118,7 +2118,7 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                           </div>
                           
                           <div>
-                            <span className="text-gray-600 dark:text-gray-300 text-xs">Nombre:</span>
+                            <span className="text-gray-600 dark:text-gray-300 text-sm">Nombre:</span>
                             <div className="text-gray-900 dark:text-white font-medium">{log.details.categoryName || 'N/A'}</div>
                           </div>
                         </div>
@@ -2139,30 +2139,30 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                           
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
                             <div>
-                              <span className="text-gray-600 dark:text-gray-300 text-xs">Nombre:</span>
+                              <span className="text-gray-600 dark:text-gray-300 text-sm">Nombre:</span>
                               <div className="text-gray-900 dark:text-white font-medium">{log.details.clientName || 'N/A'}</div>
                             </div>
                             <div>
-                              <span className="text-gray-600 dark:text-gray-300 text-xs">Email:</span>
+                              <span className="text-gray-600 dark:text-gray-300 text-sm">Email:</span>
                               <div className="text-gray-900 dark:text-white">{log.details.clientEmail || 'Sin email'}</div>
                             </div>
                             <div>
-                              <span className="text-gray-600 dark:text-gray-300 text-xs">Teléfono:</span>
+                              <span className="text-gray-600 dark:text-gray-300 text-sm">Teléfono:</span>
                               <div className="text-gray-900 dark:text-white">{log.details.clientPhone || 'Sin teléfono'}</div>
                             </div>
                             <div>
-                              <span className="text-gray-600 dark:text-gray-300 text-xs">Tipo:</span>
+                              <span className="text-gray-600 dark:text-gray-300 text-sm">Tipo:</span>
                               <div className="text-gray-900 dark:text-white">
                                 {log.details.clientType === 'mayorista' ? (
-                                  <span className="px-2 py-1 rounded-full text-xs font-medium bg-purple-100 text-purple-800 dark:bg-purple-900/20 dark:text-purple-400">
+                                  <span className="px-2 py-1 rounded-full text-sm font-medium bg-purple-100 text-purple-800 dark:bg-purple-900/20 dark:text-purple-400">
                                     Mayorista
                                   </span>
                                 ) : log.details.clientType === 'minorista' ? (
-                                  <span className="px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400">
+                                  <span className="px-2 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400">
                                     Minorista
                                   </span>
                                 ) : log.details.clientType === 'consumidor_final' ? (
-                                  <span className="px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800 dark:bg-neutral-800 dark:text-gray-300">
+                                  <span className="px-2 py-1 rounded-full text-sm font-medium bg-gray-100 text-gray-800 dark:bg-neutral-800 dark:text-gray-300">
                                     Consumidor Final
                                   </span>
                                 ) : (
@@ -2175,13 +2175,13 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                           <div className="border-t border-gray-200 dark:border-neutral-600 pt-3">
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
                               <div className="bg-purple-50 dark:bg-purple-900/10 p-3 rounded-lg border border-purple-200 dark:border-purple-800">
-                                <span className="text-gray-600 dark:text-gray-300 text-xs block mb-1">NIT / Cédula:</span>
+                                <span className="text-gray-600 dark:text-gray-300 text-sm block mb-1">NIT / Cédula:</span>
                                 <div className="text-gray-900 dark:text-white font-mono text-base font-semibold">
                                   {log.details.clientDocument || 'N/A'}
                                 </div>
                               </div>
                               <div className="bg-blue-50 dark:bg-blue-900/10 p-3 rounded-lg border border-blue-200 dark:border-blue-800">
-                                <span className="text-gray-600 dark:text-gray-300 text-xs block mb-1">Tipo de Cliente:</span>
+                                <span className="text-gray-600 dark:text-gray-300 text-sm block mb-1">Tipo de Cliente:</span>
                                 <div className="text-gray-900 dark:text-white font-semibold">
                                   {log.details.clientType === 'mayorista' ? (
                                     <span className="text-purple-600 dark:text-purple-400">Mayorista</span>
@@ -2213,30 +2213,30 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                           
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
                             <div>
-                              <span className="text-gray-600 dark:text-gray-300 text-xs">Nombre:</span>
+                              <span className="text-gray-600 dark:text-gray-300 text-sm">Nombre:</span>
                               <div className="text-gray-900 dark:text-white font-medium">{log.details.clientName || 'N/A'}</div>
                             </div>
                             <div>
-                              <span className="text-gray-600 dark:text-gray-300 text-xs">Email:</span>
+                              <span className="text-gray-600 dark:text-gray-300 text-sm">Email:</span>
                               <div className="text-gray-900 dark:text-white">{log.details.clientEmail || 'Sin email'}</div>
                             </div>
                             <div>
-                              <span className="text-gray-600 dark:text-gray-300 text-xs">Teléfono:</span>
+                              <span className="text-gray-600 dark:text-gray-300 text-sm">Teléfono:</span>
                               <div className="text-gray-900 dark:text-white">{log.details.clientPhone || 'Sin teléfono'}</div>
                             </div>
                             <div>
-                              <span className="text-gray-600 dark:text-gray-300 text-xs">Tipo:</span>
+                              <span className="text-gray-600 dark:text-gray-300 text-sm">Tipo:</span>
                               <div className="text-gray-900 dark:text-white">
                                 {log.details.clientType === 'mayorista' ? (
-                                  <span className="px-2 py-1 rounded-full text-xs font-medium bg-purple-100 text-purple-800 dark:bg-purple-900/20 dark:text-purple-400">
+                                  <span className="px-2 py-1 rounded-full text-sm font-medium bg-purple-100 text-purple-800 dark:bg-purple-900/20 dark:text-purple-400">
                                     Mayorista
                                       </span>
                                 ) : log.details.clientType === 'minorista' ? (
-                                  <span className="px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400">
+                                  <span className="px-2 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400">
                                     Minorista
                                   </span>
                                 ) : log.details.clientType === 'consumidor_final' ? (
-                                  <span className="px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800 dark:bg-neutral-800 dark:text-gray-300">
+                                  <span className="px-2 py-1 rounded-full text-sm font-medium bg-gray-100 text-gray-800 dark:bg-neutral-800 dark:text-gray-300">
                                     Consumidor Final
                                   </span>
                                 ) : (
@@ -2249,13 +2249,13 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                             <div className="border-t border-gray-200 dark:border-neutral-600 pt-3">
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
                               <div className="bg-purple-50 dark:bg-purple-900/10 p-3 rounded-lg border border-purple-200 dark:border-purple-800">
-                                <span className="text-gray-600 dark:text-gray-300 text-xs block mb-1">NIT / Cédula:</span>
+                                <span className="text-gray-600 dark:text-gray-300 text-sm block mb-1">NIT / Cédula:</span>
                                 <div className="text-gray-900 dark:text-white font-mono text-base font-semibold">
                                   {log.details.clientDocument || 'N/A'}
                                   </div>
                               </div>
                               <div className="bg-blue-50 dark:bg-blue-900/10 p-3 rounded-lg border border-blue-200 dark:border-blue-800">
-                                <span className="text-gray-600 dark:text-gray-300 text-xs block mb-1">Tipo de Cliente:</span>
+                                <span className="text-gray-600 dark:text-gray-300 text-sm block mb-1">Tipo de Cliente:</span>
                                 <div className="text-gray-900 dark:text-white font-semibold">
                                   {log.details.clientType === 'mayorista' ? (
                                     <span className="text-purple-600 dark:text-purple-400">Mayorista</span>
@@ -2287,15 +2287,15 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                           
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
                             <div>
-                              <span className="text-gray-600 dark:text-gray-300 text-xs">Nombre:</span>
+                              <span className="text-gray-600 dark:text-gray-300 text-sm">Nombre:</span>
                               <div className="text-gray-900 dark:text-white font-medium">{log.details.clientName || 'N/A'}</div>
                             </div>
                             <div>
-                              <span className="text-gray-600 dark:text-gray-300 text-xs">Email:</span>
+                              <span className="text-gray-600 dark:text-gray-300 text-sm">Email:</span>
                               <div className="text-gray-900 dark:text-white">{log.details.clientEmail || 'Sin email'}</div>
                             </div>
                             <div>
-                              <span className="text-gray-600 dark:text-gray-300 text-xs">Documento:</span>
+                              <span className="text-gray-600 dark:text-gray-300 text-sm">Documento:</span>
                               <div className="text-gray-900 dark:text-white font-mono text-sm">{log.details.clientDocument || 'N/A'}</div>
                             </div>
                           </div>
@@ -2314,14 +2314,14 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
 
                       <div className="grid grid-cols-2 gap-2">
                         <div>
-                          <span className="text-[11px] text-zinc-500 dark:text-zinc-400">Cliente</span>
+                          <span className="text-sm text-zinc-500 dark:text-zinc-400">Cliente</span>
                           <div className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{log.details.clientName || 'N/A'}</div>
                         </div>
                         <div>
-                          <span className="text-[11px] text-zinc-500 dark:text-zinc-400">Estado</span>
+                          <span className="text-sm text-zinc-500 dark:text-zinc-400">Estado</span>
                           <div className="mt-0.5">
                             <span
-                              className={`inline-flex rounded-md px-2 py-0.5 text-[11px] font-medium ${
+                              className={`inline-flex rounded-md px-2 py-0.5 text-xs font-medium ${
                                 log.details.status === 'completed'
                                   ? 'bg-brand-lime-soft text-[color:var(--brand-lime-muted)] dark:text-brand-lime'
                                   : 'bg-brand-gold-soft text-[color:var(--brand-gold-muted)] dark:text-brand-gold'
@@ -2335,9 +2335,9 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
 
                       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                         <div className="rounded-lg border border-[color:var(--brand-coral)]/35 bg-brand-coral-soft/80 p-2.5 dark:border-[color:var(--brand-coral)]/30">
-                          <span className="text-[11px] font-medium text-brand-coral">Producto defectuoso</span>
+                          <span className="text-sm font-medium text-brand-coral">Producto defectuoso</span>
                           <div className="mt-1 text-sm font-medium text-zinc-900 dark:text-zinc-100">{log.details.productReceivedName || 'N/A'}</div>
-                          <div className="mt-1.5 grid grid-cols-2 gap-1.5 text-[11px]">
+                          <div className="mt-1.5 grid grid-cols-2 gap-1.5 text-sm">
                             <div>
                               <div className="text-zinc-500 dark:text-zinc-400">Ref.</div>
                               <div className="font-semibold text-zinc-900 dark:text-zinc-100">{log.details.productReceivedReference || 'N/A'}</div>
@@ -2357,9 +2357,9 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
 
                         {log.details.productDeliveredName && (
                           <div className="rounded-lg border border-[color:var(--brand-lime)]/35 bg-brand-lime-soft/80 p-2.5 dark:border-[color:var(--brand-lime)]/30">
-                            <span className="text-[11px] font-medium text-brand-lime">Producto entregado</span>
+                            <span className="text-sm font-medium text-brand-lime">Producto entregado</span>
                             <div className="mt-1 text-sm font-medium text-zinc-900 dark:text-zinc-100">{log.details.productDeliveredName}</div>
-                            <div className="mt-1.5 grid grid-cols-2 gap-1.5 text-[11px]">
+                            <div className="mt-1.5 grid grid-cols-2 gap-1.5 text-sm">
                               <div>
                                 <div className="text-zinc-500 dark:text-zinc-400">Ref.</div>
                                 <div className="font-semibold text-zinc-900 dark:text-zinc-100">{log.details.productDeliveredReference || 'N/A'}</div>
@@ -2377,26 +2377,26 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                             </div>
                             {log.details.stockInfo && (
                               <div className="mt-2 border-t border-zinc-200/80 pt-2 dark:border-zinc-700">
-                                <div className="mb-1.5 text-[10px] text-zinc-500 dark:text-zinc-400">Descuento de stock</div>
+                                <div className="mb-1.5 text-sm text-zinc-500 dark:text-zinc-400">Descuento de stock</div>
                                 <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
                                   {log.details.stockInfo.storeDeduction > 0 && (
                                     <div className="rounded-md border border-zinc-200/80 bg-white/70 px-2 py-1.5 dark:border-zinc-700 dark:bg-zinc-900/50">
-                                      <div className="flex items-center gap-1 text-[10px] font-medium text-brand-lime">
+                                      <div className="flex items-center gap-1 text-sm font-medium text-brand-lime">
                                         <Store className="h-3 w-3 shrink-0" strokeWidth={1.5} aria-hidden />
                                         Local −{log.details.stockInfo.storeDeduction}
                                       </div>
-                                      <div className="text-[10px] text-zinc-500 dark:text-zinc-400">
+                                      <div className="text-sm text-zinc-500 dark:text-zinc-400">
                                         {log.details.stockInfo.previousStoreStock} → {log.details.stockInfo.newStoreStock}
                                       </div>
                                     </div>
                                   )}
                                   {log.details.stockInfo.warehouseDeduction > 0 && (
                                     <div className="rounded-md border border-zinc-200/80 bg-white/70 px-2 py-1.5 dark:border-zinc-700 dark:bg-zinc-900/50">
-                                      <div className="flex items-center gap-1 text-[10px] font-medium text-brand-coral">
+                                      <div className="flex items-center gap-1 text-sm font-medium text-brand-coral">
                                         <Warehouse className="h-3 w-3 shrink-0" strokeWidth={1.5} aria-hidden />
                                         Bodega −{log.details.stockInfo.warehouseDeduction}
                                       </div>
-                                      <div className="text-[10px] text-zinc-500 dark:text-zinc-400">
+                                      <div className="text-sm text-zinc-500 dark:text-zinc-400">
                                         {log.details.stockInfo.previousWarehouseStock} → {log.details.stockInfo.newWarehouseStock}
                                       </div>
                                     </div>
@@ -2410,7 +2410,7 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
 
                       {log.details.reason && (
                         <div>
-                          <span className="text-[11px] text-zinc-500 dark:text-zinc-400">Motivo</span>
+                          <span className="text-sm text-zinc-500 dark:text-zinc-400">Motivo</span>
                           <div className="mt-1 rounded-md bg-zinc-50 px-2.5 py-2 text-sm text-zinc-900 dark:bg-zinc-800/60 dark:text-zinc-100">
                             {log.details.reason}
                           </div>
@@ -2419,7 +2419,7 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
 
                       {log.details.notes && (
                         <div>
-                          <span className="text-[11px] text-zinc-500 dark:text-zinc-400">Notas</span>
+                          <span className="text-sm text-zinc-500 dark:text-zinc-400">Notas</span>
                           <div className="mt-1 rounded-md bg-zinc-50 px-2.5 py-2 text-sm text-zinc-900 dark:bg-zinc-800/60 dark:text-zinc-100">
                             {log.details.notes}
                           </div>
@@ -2440,15 +2440,15 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                           
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
                             <div>
-                              <span className="text-gray-600 dark:text-gray-300 text-xs">Estado Anterior:</span>
+                              <span className="text-gray-600 dark:text-gray-300 text-sm">Estado Anterior:</span>
                               <div className="text-gray-900 dark:text-white">
-                                <span className="px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800 dark:bg-neutral-800 dark:text-gray-300">
+                                <span className="px-2 py-1 rounded-full text-sm font-medium bg-gray-100 text-gray-800 dark:bg-neutral-800 dark:text-gray-300">
                                   {log.details.previousStatus || 'N/A'}
                                 </span>
                               </div>
                             </div>
                             <div>
-                              <span className="text-gray-600 dark:text-gray-300 text-xs">Estado Nuevo:</span>
+                              <span className="text-gray-600 dark:text-gray-300 text-sm">Estado Nuevo:</span>
                               <div className="text-gray-900 dark:text-white">
                                 <span className={`px-2 py-1 rounded-full text-xs font-medium ${
                                   log.details.newStatus === 'completed' 
@@ -2462,7 +2462,7 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                               </div>
                             </div>
                             <div className="col-span-2">
-                              <span className="text-gray-600 dark:text-gray-300 text-xs">Notas:</span>
+                              <span className="text-gray-600 dark:text-gray-300 text-sm">Notas:</span>
                               <div className="text-gray-900 dark:text-white">{log.details.notes || 'Sin notas adicionales'}</div>
                             </div>
                           </div>
@@ -2481,23 +2481,23 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                       
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
                         <div>
-                          <span className="text-gray-600 dark:text-gray-300 text-xs">Cliente:</span>
+                          <span className="text-gray-600 dark:text-gray-300 text-sm">Cliente:</span>
                           <div className="text-gray-900 dark:text-white font-medium">{log.details.clientName || 'N/A'}</div>
                         </div>
                         <div>
-                          <span className="text-gray-600 dark:text-gray-300 text-xs">Número de Factura:</span>
+                          <span className="text-gray-600 dark:text-gray-300 text-sm">Número de Factura:</span>
                           <div className="text-gray-900 dark:text-white font-medium">{log.details.invoiceNumber || 'N/A'}</div>
                         </div>
                         <div>
-                          <span className="text-gray-600 dark:text-gray-300 text-xs">Monto Total:</span>
+                          <span className="text-gray-600 dark:text-gray-300 text-sm">Monto Total:</span>
                           <div className="text-gray-900 dark:text-white font-bold text-lg">${(log.details.totalAmount || 0).toLocaleString('es-CO')}</div>
                         </div>
                         <div>
-                          <span className="text-gray-600 dark:text-gray-300 text-xs">Monto Pendiente:</span>
+                          <span className="text-gray-600 dark:text-gray-300 text-sm">Monto Pendiente:</span>
                           <div className="text-gray-900 dark:text-white font-medium">${(log.details.pendingAmount || 0).toLocaleString('es-CO')}</div>
                         </div>
                         <div className="col-span-2">
-                          <span className="text-gray-600 dark:text-gray-300 text-xs">Fecha de Vencimiento:</span>
+                          <span className="text-gray-600 dark:text-gray-300 text-sm">Fecha de Vencimiento:</span>
                           <div className="text-gray-900 dark:text-white font-medium">
                             {log.details.dueDate 
                               ? new Date(log.details.dueDate).toLocaleDateString('es-CO', {
@@ -2519,7 +2519,7 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                         <CreditCard className="h-4 w-4" />
                         <span>{log.details.isCompleted ? 'Detalles del Pago Completado' : 'Detalles del Abono'}</span>
                         {log.details.isCompleted && (
-                          <span className="ml-2 rounded-full border border-zinc-200 bg-zinc-50 px-2 py-1 text-xs font-medium text-zinc-700 dark:border-zinc-600 dark:bg-zinc-800/60 dark:text-zinc-300">
+                          <span className="ml-2 rounded-full border border-zinc-200 bg-zinc-50 px-2 py-1 text-sm font-medium text-zinc-700 dark:border-zinc-600 dark:bg-zinc-800/60 dark:text-zinc-300">
                             Crédito Completado
                           </span>
                         )}
@@ -2527,21 +2527,21 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                       
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
                         <div>
-                          <span className="text-gray-600 dark:text-gray-300 text-xs">Cliente:</span>
+                          <span className="text-gray-600 dark:text-gray-300 text-sm">Cliente:</span>
                           <div className="text-gray-900 dark:text-white font-medium">{log.details.clientName || 'N/A'}</div>
                         </div>
                         <div>
-                          <span className="text-gray-600 dark:text-gray-300 text-xs">Número de Factura:</span>
+                          <span className="text-gray-600 dark:text-gray-300 text-sm">Número de Factura:</span>
                           <div className="text-gray-900 dark:text-white font-medium">{log.details.invoiceNumber || 'N/A'}</div>
                         </div>
                         <div className="col-span-2">
-                          <span className="text-gray-600 dark:text-gray-300 text-xs">{log.details.isCompleted ? 'Monto del Pago Final:' : 'Monto del Abono:'}</span>
+                          <span className="text-gray-600 dark:text-gray-300 text-sm">{log.details.isCompleted ? 'Monto del Pago Final:' : 'Monto del Abono:'}</span>
                           <div className="text-xl font-bold tabular-nums text-zinc-900 dark:text-zinc-50">
                             ${(log.details.paymentAmount || 0).toLocaleString('es-CO')}
                           </div>
                         </div>
                         <div>
-                          <span className="text-gray-600 dark:text-gray-300 text-xs">Método de Pago:</span>
+                          <span className="text-gray-600 dark:text-gray-300 text-sm">Método de Pago:</span>
                           <div className="text-gray-900 dark:text-white font-medium">
                             {log.details.paymentMethod === 'cash' ? 'Efectivo' : 
                              log.details.paymentMethod === 'transfer' ? 'Transferencia' : 
@@ -2552,13 +2552,13 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                         {log.details.paymentMethod === 'mixed' && (
                           <>
                             <div>
-                              <span className="text-gray-600 dark:text-gray-300 text-xs">Efectivo:</span>
+                              <span className="text-gray-600 dark:text-gray-300 text-sm">Efectivo:</span>
                               <div className="text-gray-900 dark:text-white font-medium">
                                 ${(log.details.cashAmount || 0).toLocaleString('es-CO')}
                               </div>
                             </div>
                             <div>
-                              <span className="text-gray-600 dark:text-gray-300 text-xs">Transferencia:</span>
+                              <span className="text-gray-600 dark:text-gray-300 text-sm">Transferencia:</span>
                               <div className="text-gray-900 dark:text-white font-medium">
                                 ${(log.details.transferAmount || 0).toLocaleString('es-CO')}
                               </div>
@@ -2568,28 +2568,28 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
                       </div>
 
                       <div className="border-t border-gray-200 dark:border-neutral-600 pt-4">
-                        <span className="text-gray-600 dark:text-gray-300 text-xs block mb-3 font-medium">Estado del Crédito:</span>
+                        <span className="text-gray-600 dark:text-gray-300 text-sm block mb-3 font-medium">Estado del Crédito:</span>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
                           <div className="bg-gray-50 dark:bg-neutral-800 p-3 rounded-lg">
-                            <span className="text-gray-600 dark:text-gray-300 text-xs block mb-1">Pendiente Anterior:</span>
+                            <span className="text-gray-600 dark:text-gray-300 text-sm block mb-1">Pendiente Anterior:</span>
                             <div className="text-gray-900 dark:text-white font-semibold">
                               ${(log.details.previousPendingAmount || 0).toLocaleString('es-CO')}
                             </div>
                           </div>
                           <div className="bg-gray-50 dark:bg-neutral-800 p-3 rounded-lg">
-                            <span className="text-gray-600 dark:text-gray-300 text-xs block mb-1">Pendiente Nuevo:</span>
+                            <span className="text-gray-600 dark:text-gray-300 text-sm block mb-1">Pendiente Nuevo:</span>
                             <div className="text-gray-900 dark:text-white font-semibold">
                               ${(log.details.newPendingAmount || 0).toLocaleString('es-CO')}
                             </div>
                           </div>
                           <div className="bg-gray-50 dark:bg-neutral-800 p-3 rounded-lg">
-                            <span className="text-gray-600 dark:text-gray-300 text-xs block mb-1">Pagado Anterior:</span>
+                            <span className="text-gray-600 dark:text-gray-300 text-sm block mb-1">Pagado Anterior:</span>
                             <div className="text-gray-900 dark:text-white font-semibold">
                               ${(log.details.previousPaidAmount || 0).toLocaleString('es-CO')}
                             </div>
                           </div>
                           <div className="bg-gray-50 dark:bg-neutral-800 p-3 rounded-lg">
-                            <span className="text-gray-600 dark:text-gray-300 text-xs block mb-1">Pagado Nuevo:</span>
+                            <span className="text-gray-600 dark:text-gray-300 text-sm block mb-1">Pagado Nuevo:</span>
                             <div className="font-semibold tabular-nums text-zinc-900 dark:text-zinc-50">
                               ${(log.details.newPaidAmount || 0).toLocaleString('es-CO')}
                             </div>
@@ -2599,23 +2599,23 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
 
                       {log.details.isCompleted && (
                         <div className="border-t border-gray-200 dark:border-neutral-600 pt-4">
-                          <span className="text-gray-600 dark:text-gray-300 text-xs block mb-3 font-medium">Resumen del Crédito Completado:</span>
+                          <span className="text-gray-600 dark:text-gray-300 text-sm block mb-3 font-medium">Resumen del Crédito Completado:</span>
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
                             <div className="rounded-lg border border-zinc-200/90 bg-zinc-50 p-3 dark:border-zinc-700 dark:bg-zinc-900/50">
-                              <span className="mb-1 block text-xs text-gray-600 dark:text-gray-300">Monto Total del Crédito:</span>
+                              <span className="mb-1 block text-sm text-gray-600 dark:text-gray-300">Monto Total del Crédito:</span>
                               <div className="text-lg font-bold tabular-nums text-zinc-900 dark:text-zinc-50">
                                 ${(log.details.totalAmount || 0).toLocaleString('es-CO')}
                               </div>
                             </div>
                             <div className="rounded-lg border border-zinc-200/90 bg-zinc-50 p-3 dark:border-zinc-700 dark:bg-zinc-900/50">
-                              <span className="mb-1 block text-xs text-gray-600 dark:text-gray-300">Total Pagado:</span>
+                              <span className="mb-1 block text-sm text-gray-600 dark:text-gray-300">Total Pagado:</span>
                               <div className="text-lg font-bold tabular-nums text-zinc-500 dark:text-zinc-400">
                                 ${(log.details.totalPaid || 0).toLocaleString('es-CO')}
                               </div>
                             </div>
                             {log.details.completedAt && (
                               <div className="col-span-2 rounded-lg border border-zinc-200/90 bg-zinc-50 p-3 dark:border-zinc-700 dark:bg-zinc-900/50">
-                                <span className="text-gray-600 dark:text-gray-300 text-xs block mb-1">Fecha de Completación:</span>
+                                <span className="text-gray-600 dark:text-gray-300 text-sm block mb-1">Fecha de Completación:</span>
                                 <div className="text-gray-900 dark:text-white font-medium">
                                   {new Date(log.details.completedAt).toLocaleDateString('es-CO', {
                                     year: 'numeric',
@@ -2633,7 +2633,7 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
 
                       {log.details.paymentDescription && (
                         <div className="border-t border-gray-200 dark:border-neutral-600 pt-4">
-                          <span className="text-gray-600 dark:text-gray-300 text-xs block mb-2">Descripción del Pago:</span>
+                          <span className="text-gray-600 dark:text-gray-300 text-sm block mb-2">Descripción del Pago:</span>
                           <div className="text-gray-900 dark:text-white bg-gray-50 dark:bg-neutral-800 p-3 rounded-lg">
                             {log.details.paymentDescription}
                           </div>
@@ -2650,7 +2650,7 @@ export function LogDetailModal({ isOpen, onClose, log }: LogDetailModalProps) {
           <Button
             type="button"
             onClick={onClose}
-            className="h-9 rounded-lg border border-zinc-300 bg-white px-4 text-sm font-medium text-zinc-700 shadow-none hover:translate-y-0 hover:bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:bg-zinc-800"
+            className="border border-zinc-300 bg-white px-4 font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:bg-zinc-800"
           >
             Cerrar
           </Button>

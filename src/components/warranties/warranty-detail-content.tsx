@@ -79,7 +79,7 @@ function formatDateTime(iso: string) {
 }
 
 const panel =
-  'rounded-xl border border-zinc-200/90 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900/50'
+  'zonat-preserve-surface overflow-hidden rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900/40'
 
 interface WarrantyDetailContentProps {
   warranty: Warranty
@@ -96,8 +96,8 @@ function Field({
 }) {
   return (
     <div className={className}>
-      <dt className="text-[11px] font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-500">{label}</dt>
-      <dd className="mt-1 text-sm text-zinc-900 dark:text-zinc-100">{children}</dd>
+      <dt className="text-sm font-medium text-zinc-500 dark:text-zinc-500">{label}</dt>
+      <dd className="mt-1 text-base text-zinc-900 dark:text-zinc-100">{children}</dd>
     </div>
   )
 }
@@ -109,7 +109,7 @@ export function WarrantyDetailContent({ warranty }: WarrantyDetailContentProps) 
       <aside className="w-full shrink-0 lg:sticky lg:top-6 lg:w-80">
         <div className={panel}>
           <div className="border-b border-zinc-200 px-4 py-3 dark:border-zinc-800">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Estado del registro</p>
+            <p className="text-sm font-medium text-zinc-500">Estado del registro</p>
             <div className="mt-3">
               <Badge
                 variant="outline"
@@ -124,8 +124,8 @@ export function WarrantyDetailContent({ warranty }: WarrantyDetailContentProps) 
             <div className="flex gap-3 px-4 py-3">
               <Hash className="mt-0.5 h-4 w-4 shrink-0 text-zinc-400" strokeWidth={1.5} />
               <div className="min-w-0">
-                <dt className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">ID interno</dt>
-                <dd className="mt-1 break-all font-mono text-xs leading-relaxed text-zinc-700 dark:text-zinc-300">
+                <dt className="text-sm font-medium text-zinc-500">ID interno</dt>
+                <dd className="mt-1 break-all font-mono text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
                   {warranty.id}
                 </dd>
               </div>
@@ -133,24 +133,24 @@ export function WarrantyDetailContent({ warranty }: WarrantyDetailContentProps) 
             <div className="flex gap-3 px-4 py-3">
               <Calendar className="mt-0.5 h-4 w-4 shrink-0 text-zinc-400" strokeWidth={1.5} />
               <div className="min-w-0 flex-1">
-                <dt className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">Creado</dt>
-                <dd className="mt-1 text-sm text-zinc-900 dark:text-zinc-100">{formatDateTime(warranty.createdAt)}</dd>
+                <dt className="text-sm font-medium text-zinc-500">Creado</dt>
+                <dd className="mt-1 text-base text-zinc-900 dark:text-zinc-100">{formatDateTime(warranty.createdAt)}</dd>
               </div>
             </div>
             {warranty.completedAt && (
               <div className="flex gap-3 px-4 py-3">
                 <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600/80 dark:text-emerald-400/90" strokeWidth={1.5} />
                 <div className="min-w-0 flex-1">
-                  <dt className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">Completado</dt>
-                  <dd className="mt-1 text-sm text-zinc-900 dark:text-zinc-100">{formatDateTime(warranty.completedAt)}</dd>
+                  <dt className="text-sm font-medium text-zinc-500">Completado</dt>
+                  <dd className="mt-1 text-base text-zinc-900 dark:text-zinc-100">{formatDateTime(warranty.completedAt)}</dd>
                 </div>
               </div>
             )}
             <div className="flex gap-3 px-4 py-3">
               <Clock className="mt-0.5 h-4 w-4 shrink-0 text-zinc-400" strokeWidth={1.5} />
               <div className="min-w-0 flex-1">
-                <dt className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">Última modificación</dt>
-                <dd className="mt-1 text-sm text-zinc-900 dark:text-zinc-100">{formatDateTime(warranty.updatedAt)}</dd>
+                <dt className="text-sm font-medium text-zinc-500">Última modificación</dt>
+                <dd className="mt-1 text-base text-zinc-900 dark:text-zinc-100">{formatDateTime(warranty.updatedAt)}</dd>
               </div>
             </div>
           </dl>
@@ -161,8 +161,8 @@ export function WarrantyDetailContent({ warranty }: WarrantyDetailContentProps) 
       <div className="min-w-0 flex-1">
         <div className={panel}>
           <div className="border-b border-zinc-200 px-4 py-3 dark:border-zinc-800">
-            <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">Datos de la garantía</h2>
-            <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">Cliente, mercancía de entrada y salida del proceso.</p>
+            <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-50">Datos de la garantía</h2>
+            <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">Cliente, mercancía de entrada y salida del proceso.</p>
           </div>
 
           <div className="divide-y divide-zinc-100 dark:divide-zinc-800">
@@ -170,7 +170,7 @@ export function WarrantyDetailContent({ warranty }: WarrantyDetailContentProps) 
             <section className="px-4 py-5 md:px-6">
               <div className="mb-4 flex items-center gap-2">
                 <User className="h-4 w-4 text-zinc-500" strokeWidth={1.5} />
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-zinc-500">Cliente</h3>
+                <h3 className="text-base font-semibold text-zinc-500">Cliente</h3>
               </div>
               <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-x-8">
                 <Field label="Nombre">{warranty.clientName}</Field>
@@ -184,10 +184,10 @@ export function WarrantyDetailContent({ warranty }: WarrantyDetailContentProps) 
               <div className="mb-4 flex items-center gap-2 border-l-2 border-red-500/50 pl-3">
                 <Package className="h-4 w-4 text-red-600 dark:text-red-400" strokeWidth={1.5} />
                 <div>
-                  <h3 className="text-xs font-semibold uppercase tracking-wide text-zinc-800 dark:text-zinc-200">
+                  <h3 className="text-base font-semibold text-zinc-800 dark:text-zinc-200">
                     Mercancía recibida (defectuosa)
                   </h3>
-                  <p className="text-[11px] text-zinc-500">Producto ingresado al proceso de garantía</p>
+                  <p className="text-sm text-zinc-500">Producto ingresado al proceso de garantía</p>
                 </div>
               </div>
               <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-x-8">
@@ -206,8 +206,8 @@ export function WarrantyDetailContent({ warranty }: WarrantyDetailContentProps) 
                   </Field>
                 )}
                 <div className="sm:col-span-2">
-                  <dt className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">Motivo / observación</dt>
-                  <dd className="mt-2 rounded-lg border border-zinc-200 bg-zinc-50/80 px-3 py-2.5 text-sm leading-relaxed text-zinc-900 dark:border-zinc-700 dark:bg-zinc-950/50 dark:text-zinc-100">
+                  <dt className="text-sm font-medium text-zinc-500">Motivo / observación</dt>
+                  <dd className="mt-2 rounded-lg border border-zinc-200 bg-zinc-50/80 px-3 py-2.5 text-base leading-relaxed text-zinc-900 dark:border-zinc-700 dark:bg-zinc-950/50 dark:text-zinc-100">
                     {warranty.reason || '—'}
                   </dd>
                 </div>
@@ -219,10 +219,10 @@ export function WarrantyDetailContent({ warranty }: WarrantyDetailContentProps) 
               <div className="mb-4 flex items-center gap-2 border-l-2 border-emerald-500/50 pl-3">
                 <Package className="h-4 w-4 text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} />
                 <div>
-                  <h3 className="text-xs font-semibold uppercase tracking-wide text-zinc-800 dark:text-zinc-200">
+                  <h3 className="text-base font-semibold text-zinc-800 dark:text-zinc-200">
                     Resolución — mercancía entregada
                   </h3>
-                  <p className="text-[11px] text-zinc-500">Reemplazo o cierre del caso</p>
+                  <p className="text-sm text-zinc-500">Reemplazo o cierre del caso</p>
                 </div>
               </div>
 

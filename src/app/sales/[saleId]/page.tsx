@@ -67,7 +67,7 @@ export default function SaleDetailPage() {
   if (loading) {
     return (
       <RoleProtectedRoute module="sales" requiredAction="view">
-        <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-gradient-to-b from-zinc-50/90 via-white to-zinc-50/80 py-24 dark:from-zinc-950 dark:via-zinc-950 dark:to-zinc-900">
+        <div className="flex min-h-screen flex-col items-center justify-center gap-3 py-24 bg-white dark:bg-neutral-950">
           <div className="h-10 w-10 animate-spin rounded-full border-2 border-zinc-200 border-t-zinc-600 dark:border-zinc-700 dark:border-t-zinc-300" />
           <p className="text-sm text-zinc-500 dark:text-zinc-400">Cargando venta…</p>
         </div>
@@ -78,7 +78,7 @@ export default function SaleDetailPage() {
   if (notFound || !sale) {
     return (
       <RoleProtectedRoute module="sales" requiredAction="view">
-        <div className="min-h-screen bg-gradient-to-b from-zinc-50/90 via-white to-zinc-50/80 px-4 py-16 dark:from-zinc-950 dark:via-zinc-950 dark:to-zinc-900">
+        <div className="min-h-screen px-4 py-16 bg-white dark:bg-neutral-950">
           <div className="mx-auto max-w-lg rounded-xl border border-zinc-200 bg-white p-8 text-center dark:border-zinc-800 dark:bg-zinc-900/40">
             <p className="text-base font-medium text-zinc-900 dark:text-zinc-100">Venta no encontrada</p>
             <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">No existe o no tienes acceso.</p>

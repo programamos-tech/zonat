@@ -3,18 +3,18 @@
 import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { BarChart3, Receipt, Package, Users, CreditCard, ShieldCheck, Activity, UserCog, UserCircle, Truck, PackageCheck, Store, FileText, Globe } from 'lucide-react'
+import { BarChart3, Receipt, Package, Users, CreditCard, ShieldCheck, Activity, UserCog, UserCircle, Truck, PackageCheck, Store, FileText } from 'lucide-react'
 import { usePermissions } from '@/hooks/usePermissions'
 import { useAuth } from '@/contexts/auth-context'
 import { isMainStoreUser, canAccessAllStores } from '@/lib/store-helper'
 import { StoresService } from '@/lib/stores-service'
 import type { Store as StoreType } from '@/types/store'
 import { Logo } from '@/components/ui/logo'
+import { isNavItemActive } from '@/lib/nav-active'
 
 const items = [
   { href: '/reportes', label: 'Reportes', icon: BarChart3, module: 'dashboard', alwaysVisible: true },
   { href: '/inventory/products', label: 'Productos', icon: Package, module: 'products' },
-  { href: '/inventory/virtual-store', label: 'Tienda virtual', icon: Globe, module: 'virtual_store' },
   { href: '/inventory/transfers', label: 'Traslados', icon: Truck, module: 'transfers', requiresMainStore: true },
   { href: '/inventory/receptions', label: 'Recepciones', icon: PackageCheck, module: 'receptions' },
   { href: '/clients', label: 'Clientes', icon: Users, module: 'clients' },
@@ -135,16 +135,16 @@ export function BottomNav() {
     <nav className="zonat-preserve-surface pointer-events-auto fixed bottom-0 left-0 right-0 z-[90] isolate translate-z-0 transform-gpu touch-manipulation xl:hidden">
       {/* Barra pegada al borde inferior: padding seguro dentro del contenedor para que el fondo llegue hasta abajo */}
       <div
-        className="zonat-preserve-surface relative flex flex-col overflow-hidden border-t border-zinc-800 bg-gradient-to-b from-zinc-950 via-zinc-950 to-zinc-950 pt-0 shadow-none backdrop-blur-xl"
+        className="zonat-preserve-surface relative flex flex-col overflow-hidden border-t pt-0 border-zinc-800 bg-zinc-900"
         style={{ paddingBottom: 'max(0px, env(safe-area-inset-bottom))' }}
       >
-        {/* Móvil y tablet: barra oscura; en móvil solo iconos (sin texto debajo) */}
+        {/* Móvil y tablet: en móvil solo iconos (sin texto debajo) */}
         <div className="flex h-11 shrink-0 items-stretch gap-2 md:h-12 md:gap-2">
         {/* Logo de tienda a la izquierda */}
         <div className="flex w-12 shrink-0 items-center justify-center pl-2 md:w-14">
           <Link
             href="/profile"
-            className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full border border-zinc-700 bg-zinc-900/90 ring-1 ring-zinc-800/60 transition-colors hover:border-zinc-500"
+            className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full border transition-colors hover:border-zinc-400 border-zinc-700 bg-zinc-900"
             title={currentStore?.name ? `Tienda: ${currentStore.name}` : 'Tienda'}
           >
             {currentStore?.logo ? (
@@ -170,24 +170,15 @@ export function BottomNav() {
             const isStoresModule = href === '/stores'
             const canAccessStores = isStoresModule ? canAccessAllStores(user) : true
             
-            const active = currentPathname === href || 
-              (href !== '/reportes' && currentPathname?.startsWith(href)) ||
-              (href === '/payments' && currentPathname?.startsWith('/payments')) ||
-              (href === '/purchases/invoices' && currentPathname?.startsWith('/purchases')) ||
-              (href === '/inventory/products' && currentPathname?.startsWith('/inventory/products')) ||
-              (href === '/inventory/virtual-store' && currentPathname?.startsWith('/inventory/virtual-store')) ||
-              (href === '/inventory/transfers' && currentPathname?.startsWith('/inventory/transfers')) ||
-              (href === '/inventory/receptions' && currentPathname?.startsWith('/inventory/receptions')) ||
-              (href === '/sales' && currentPathname?.startsWith('/sales')) ||
-              (href === '/stores' && currentPathname?.startsWith('/stores'))
+            const active = isNavItemActive(currentPathname, href)
             
-            // Barra oscura: iconos en zinc; activo resaltado sin color extra
+            // Mismos colores que el menú lateral
             const getIconColor = () => {
-              if (!active) return 'text-zinc-500'
-              return 'text-zinc-100'
+              if (!active) return 'text-zinc-400'
+              return 'text-emerald-400'
             }
 
-            const activeLabelClass = active ? 'text-zinc-100' : 'text-zinc-400'
+            const activeLabelClass = active ? 'font-semibold text-zinc-50' : 'text-zinc-400'
             
             return (
               <li
@@ -196,7 +187,7 @@ export function BottomNav() {
               >
                 {isStoresModule && !canAccessStores ? (
                   <div
-                    className={`flex h-full w-full min-w-0 cursor-not-allowed flex-col items-center justify-center gap-0 px-1.5 text-[9px] opacity-50 transition-all duration-200 md:gap-1 md:px-1 md:text-[10px] ${
+                    className={`flex h-full w-full min-w-0 cursor-not-allowed flex-col items-center justify-center gap-0 px-1.5 text-xs opacity-50 transition-all duration-200 md:gap-1 md:px-1 md:text-xs ${
                       active ? activeLabelClass : 'text-zinc-500'
                     }`}
                     title="Solo disponible para Super Administradores"
@@ -210,10 +201,10 @@ export function BottomNav() {
                   href={href}
                   aria-label={label}
                   title={label}
-                  className={`flex h-full w-full min-w-0 flex-col items-center justify-center gap-0 px-1.5 text-[9px] transition-all duration-200 touch-manipulation md:gap-1 md:px-1 md:text-[10px] ${
+                  className={`flex h-full w-full min-w-0 flex-col items-center justify-center gap-0 px-1.5 text-xs transition-all duration-200 touch-manipulation md:gap-1 md:px-1 md:text-xs ${
                     active
                       ? `${activeLabelClass} bg-white/10`
-                      : 'text-zinc-400 hover:bg-white/5 hover:text-zinc-100 active:scale-95'
+                      : 'active:scale-95 text-zinc-400 hover:bg-white/5 hover:text-zinc-100'
                   }`}
                 >
                     <Icon strokeWidth={1.5} className={`h-5 w-5 shrink-0 transition-colors md:h-5 md:w-5 ${getIconColor()}`} />
@@ -229,14 +220,14 @@ export function BottomNav() {
         {/* Difuminado derecha: indica que hay más opciones sin quitar espacio */}
         {showRightButton && (
           <div
-            className="pointer-events-none absolute bottom-0 right-0 top-0 z-10 w-8 bg-gradient-to-l from-zinc-950 to-transparent md:w-10"
+            className="pointer-events-none absolute bottom-0 right-0 top-0 z-10 w-8 bg-gradient-to-l to-transparent md:w-10 from-zinc-900"
             aria-hidden
           />
         )}
         {/* Difuminado izquierda: cuando hay scroll, indica que hay más a la izquierda */}
         {showLeftButton && (
           <div
-            className="pointer-events-none absolute bottom-0 left-14 top-0 z-10 w-8 bg-gradient-to-r from-zinc-950 to-transparent md:left-16 md:w-10"
+            className="pointer-events-none absolute bottom-0 left-14 top-0 z-10 w-8 bg-gradient-to-r to-transparent md:left-16 md:w-10 from-zinc-900"
             aria-hidden
           />
         )}

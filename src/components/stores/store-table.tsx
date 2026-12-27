@@ -3,7 +3,7 @@
 import { useMemo } from 'react'
 import { Store } from '@/types'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent } from '@/components/ui/card'
 import { Plus, Edit, Store as StoreIcon, Crown, CircleDollarSign } from 'lucide-react'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
@@ -16,7 +16,7 @@ const storeCardShell = cn(cardShell, 'dark:shadow-none')
 const storeMetricIcon =
   'h-4 w-4 shrink-0 text-emerald-600/90 dark:text-emerald-400/90'
 const storeMetricLabel =
-  'text-[11px] font-semibold uppercase tracking-wide text-zinc-600 dark:text-zinc-400'
+  'text-sm font-medium text-zinc-500 dark:text-zinc-400'
 
 interface StoreTableProps {
   stores: Store[]
@@ -68,16 +68,16 @@ function StoreCard({
           'group relative flex w-full flex-col overflow-hidden transition-all duration-200',
           storeCardShell,
           isCurrentStore &&
-            'border-zinc-400/90 shadow-md ring-1 ring-zinc-300/80 dark:border-zinc-500 dark:ring-zinc-600/40',
+            'border-emerald-600/40 ring-1 ring-emerald-600/20 dark:border-emerald-500/40 dark:ring-emerald-500/20',
           isSuperAdmin &&
-            'cursor-pointer hover:border-zinc-300 hover:shadow-md dark:hover:border-zinc-600'
+            'cursor-pointer hover:border-zinc-400 dark:hover:border-zinc-600'
         )}
         title={isSuperAdmin ? `Haz click para ver los reportes de ${store.name}` : undefined}
       >
         <CardContent className="flex flex-col gap-3 p-4 sm:p-4.5">
           {isCurrentStore && (
             <span
-              className="absolute right-2 top-2 z-10 rounded-full border border-zinc-200/90 bg-white px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-zinc-700 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-200"
+              className="absolute right-3 top-3 z-10 rounded-full border border-emerald-600/25 bg-emerald-50 px-2 py-0.5 text-sm font-medium text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-950/50 dark:text-emerald-200"
               title="Vista actual"
             >
               Activa
@@ -124,11 +124,11 @@ function StoreCard({
                 </div>
               )}
             </div>
-            <h3 className="line-clamp-2 w-full px-1 text-base font-semibold leading-tight text-zinc-900 dark:text-zinc-50">
+            <h3 className="text-base font-semibold line-clamp-2 w-full px-1 leading-tight text-zinc-900 dark:text-zinc-50">
               {store.name}
             </h3>
             {store.invoicePrefix && (
-              <p className="mt-1 font-mono text-[11px] font-medium tracking-wide text-emerald-700 dark:text-emerald-400">
+              <p className="mt-1 font-mono text-sm font-medium tracking-wide text-zinc-500 dark:text-zinc-400">
                 Facturas: {store.invoicePrefix}-#####
               </p>
             )}
@@ -139,18 +139,18 @@ function StoreCard({
             onClick={e => e.stopPropagation()}
             onMouseDown={e => e.stopPropagation()}
           >
-            <div className="flex flex-col rounded-xl border border-solid border-zinc-200/90 bg-zinc-50/95 p-3 dark:border-zinc-700/80 dark:bg-zinc-800/35">
+            <div className="flex flex-col rounded-lg bg-zinc-50 p-3 dark:bg-zinc-800/40">
               <div className="flex items-center gap-1.5">
                 <CircleDollarSign className={storeMetricIcon} strokeWidth={1.75} aria-hidden />
                 <span className={storeMetricLabel}>Ventas del día</span>
               </div>
               <p
-                className="mt-1 line-clamp-2 text-left text-xl font-bold leading-tight tabular-nums text-zinc-900 dark:text-zinc-100"
+                className="mt-1 line-clamp-2 text-left text-xl font-semibold leading-tight tabular-nums text-zinc-900 dark:text-zinc-100"
                 title={`Ingresos del día: ${formatCOP(salesSummary.revenueToday)}`}
               >
                 {formatCOP(salesSummary.revenueToday)}
               </p>
-              <p className="mt-1 text-[11px] leading-snug text-zinc-500 dark:text-zinc-500">
+              <p className="mt-1 text-sm leading-snug text-zinc-500 dark:text-zinc-400">
                 Hoy · {todayLabel}
               </p>
             </div>
@@ -158,7 +158,7 @@ function StoreCard({
 
           <div
             data-store-card-footer
-            className="flex shrink-0 items-center border-t border-solid border-zinc-200/80 pt-1.5 dark:border-zinc-700/80"
+            className="flex shrink-0 items-center pt-0.5"
             onClick={e => {
               e.stopPropagation()
               e.preventDefault()
@@ -178,10 +178,10 @@ function StoreCard({
               }}
               variant="outline"
               size="sm"
-              className="h-8 w-full justify-center gap-1.5 border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900/40 dark:text-zinc-300 dark:hover:bg-zinc-800/70 dark:hover:text-zinc-100"
+              className="h-9 w-full justify-center gap-1.5"
               title="Editar"
             >
-              <Edit className="h-3.5 w-3.5" />
+              <Edit className="h-4 w-4" strokeWidth={1.5} />
               Editar
             </Button>
           </div>
@@ -266,32 +266,22 @@ export function StoreTable({
   }
 
   return (
-    <Card className="border-zinc-300/90 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900/40">
-      <CardHeader className="space-y-0 p-4 md:p-6">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div className="min-w-0 flex-1 space-y-1.5">
-            <CardTitle className="flex flex-wrap items-center gap-2 text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 md:text-xl">
-              <StoreIcon className="h-5 w-5 shrink-0 text-brand-lime" strokeWidth={1.5} aria-hidden />
-              Micro Tiendas
-            </CardTitle>
-            <p className="max-w-xl text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
-              Gestiona las micro tiendas del sistema
-            </p>
-          </div>
-          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:justify-end">
-            <Button
-              onClick={onCreate}
-              size="sm"
-              className="h-9 flex-1 border border-emerald-600 bg-emerald-600 text-sm font-medium text-white shadow-none hover:translate-y-0 hover:border-emerald-500 hover:bg-emerald-500 dark:border-emerald-500 dark:bg-emerald-500 dark:hover:border-emerald-400 dark:hover:bg-emerald-400 sm:flex-none"
-            >
-              <Plus className="mr-1.5 h-3.5 w-3.5 shrink-0" />
-              <span className="hidden sm:inline">Nueva Tienda</span>
-              <span className="sm:hidden">Nueva</span>
-            </Button>
-          </div>
+    <section className="space-y-6">
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="text-3xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
+            Tiendas
+          </h1>
+          <p className="mt-1 text-base text-zinc-500 dark:text-zinc-400">
+            {stores.length} {stores.length === 1 ? 'tienda registrada' : 'tiendas registradas'} · ingresos de hoy, {todayLabel}
+          </p>
         </div>
-      </CardHeader>
-      <CardContent className="p-4 md:p-6">
+        <Button onClick={onCreate} size="sm" className="h-11 w-full text-base sm:w-auto">
+          <Plus className="h-4 w-4 shrink-0" strokeWidth={2} />
+          Nueva tienda
+        </Button>
+      </header>
+      <div>
         {stores.length === 0 ? (
           <div className="p-8 text-center">
             <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-dashed border-zinc-300 dark:border-zinc-600">
@@ -301,13 +291,13 @@ export function StoreTable({
             <Button
               onClick={onCreate}
               size="sm"
-              className="mt-4 border border-emerald-600 bg-emerald-600 text-white shadow-none hover:border-emerald-500 hover:bg-emerald-500 dark:border-emerald-500 dark:bg-emerald-500 dark:hover:border-emerald-400 dark:hover:bg-emerald-400"
+              className="mt-4 border border-emerald-600 bg-emerald-600 text-white hover:border-emerald-500 hover:bg-emerald-500 dark:border-emerald-500 dark:bg-emerald-500 dark:hover:border-emerald-400 dark:hover:bg-emerald-400"
             >
-              Crear Primera Tienda
+              Crear primera tienda
             </Button>
           </div>
         ) : (
-          <div className="mx-auto grid max-w-6xl grid-cols-1 items-start gap-4 sm:grid-cols-2 xl:grid-cols-3 xl:gap-5">
+          <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 xl:grid-cols-3 xl:gap-5">
                 {stores.map((store) => {
                   const isMainStore = store.id === MAIN_STORE_ID
                   const isCurrentStore = store.id === currentStoreId
@@ -330,7 +320,7 @@ export function StoreTable({
                 })}
           </div>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </section>
   )
 }

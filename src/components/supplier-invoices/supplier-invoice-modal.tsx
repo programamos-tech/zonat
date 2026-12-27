@@ -310,15 +310,15 @@ export function SupplierInvoiceModal({
   /* Portal: blur + scrim como crédito, pero tamaño compacto (formulario corto). */
   const modal = (
     <div className="zonat-modal-scrim fixed inset-0 z-[100] flex items-center justify-center p-3 backdrop-blur-sm sm:p-4 xl:left-60">
-      <div className="zonat-preserve-surface flex max-h-[min(92dvh,calc(100dvh-2rem))] w-full max-w-[min(40rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-700 dark:bg-zinc-900">
+      <div className="zonat-preserve-surface flex max-h-[min(92dvh,calc(100dvh-2rem))] w-full max-w-[min(40rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-700 dark:bg-zinc-900">
           <div className="flex shrink-0 items-center justify-between gap-3 border-b border-zinc-200/90 px-4 py-3.5 sm:px-5 dark:border-zinc-800">
             <div className="flex min-w-0 items-center gap-2.5">
               <FileText className="h-5 w-5 shrink-0 text-brand-lime" strokeWidth={1.5} aria-hidden />
               <div className="min-w-0">
-                <h2 className="line-clamp-2 text-base font-semibold leading-tight tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-lg">
+                <h2 className="text-xl font-semibold line-clamp-2 leading-tight tracking-tight text-zinc-900 dark:text-zinc-50">
                   {isEdit ? 'Editar factura' : 'Nueva factura de proveedor'}
                 </h2>
-                <p className="mt-0.5 text-[11px] leading-snug text-zinc-500 dark:text-zinc-400">
+                <p className="mt-0.5 text-sm leading-snug text-zinc-500 dark:text-zinc-400">
                   {isEdit
                     ? 'Actualiza los datos y comprobantes de la factura.'
                     : 'Registra una factura pendiente de pago a un proveedor.'}
@@ -329,7 +329,7 @@ export function SupplierInvoiceModal({
               type="button"
               variant="ghost"
               size="sm"
-              className="h-9 w-9 shrink-0 touch-manipulation rounded-lg border-0 bg-transparent p-0 text-zinc-500 shadow-none hover:translate-y-0 hover:bg-zinc-100 hover:shadow-none hover:text-zinc-900 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+              className="h-9 w-9 shrink-0 touch-manipulation border-0 bg-transparent p-0 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
               onClick={onClose}
             >
               <X className="h-5 w-5" />
@@ -364,7 +364,7 @@ export function SupplierInvoiceModal({
                   <Label className="text-zinc-700 dark:text-zinc-300">Proveedor</Label>
                   <button
                     type="button"
-                    className="flex items-center gap-1 text-xs font-medium text-brand-lime underline-offset-4 hover:underline"
+                    className="flex items-center gap-1 text-sm font-medium text-brand-lime underline-offset-4 hover:underline"
                     onClick={() => setShowNewSupplier((v) => !v)}
                   >
                     <Plus className="h-3 w-3" />
@@ -393,7 +393,7 @@ export function SupplierInvoiceModal({
                   value={supplierId}
                   onChange={(e) => setSupplierId(e.target.value)}
                   disabled={blocked || isEdit}
-                  className="h-11 w-full rounded-lg border border-zinc-200 bg-white px-3 text-sm text-zinc-900 focus:border-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-400/25 disabled:opacity-60 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-500 dark:focus:ring-zinc-500/20"
+                  className="h-11 w-full rounded-xl border bg-white px-3 text-base text-zinc-900 disabled:opacity-60 dark:bg-zinc-950 dark:text-zinc-100 border-zinc-300 dark:border-zinc-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
                 >
                   <option value="">Seleccionar proveedor…</option>
                   {suppliers.map((s) => (
@@ -443,7 +443,7 @@ export function SupplierInvoiceModal({
                   onChange={(e) => setNotes(e.target.value)}
                   disabled={blocked}
                   rows={3}
-                  className="w-full rounded-lg border border-zinc-200 bg-white px-3 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-400/25 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-zinc-500 dark:focus:ring-zinc-500/20"
+                  className="w-full rounded-xl border bg-white px-3 py-2.5 text-base text-zinc-900 placeholder:text-zinc-400 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500 border-zinc-300 dark:border-zinc-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
                   placeholder="Orden de compra, observaciones…"
                 />
               </div>
@@ -451,11 +451,11 @@ export function SupplierInvoiceModal({
               <div className="space-y-2">
                 <div className="flex flex-wrap items-end justify-between gap-2">
                   <Label className="text-zinc-700 dark:text-zinc-300">Comprobantes (imagen o PDF)</Label>
-                  <span className="text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
+                  <span className="text-sm tabular-nums text-zinc-500 dark:text-zinc-400">
                     {attachmentRefs.length}/{SUPPLIER_INVOICE_MAX_ATTACHMENTS}
                   </span>
                 </div>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                <p className="text-sm text-zinc-500 dark:text-zinc-400">
                   Hasta {SUPPLIER_INVOICE_MAX_ATTACHMENTS} archivos. Imágenes máx. 2 MB (se comprimen en el
                   navegador). PDF máx. 5 MB.
                 </p>
@@ -516,7 +516,7 @@ export function SupplierInvoiceModal({
                                 />
                               </a>
                             )}
-                            <p className="mt-1 truncate text-xs text-zinc-500 dark:text-zinc-400">{label}</p>
+                            <p className="mt-1 truncate text-sm text-zinc-500 dark:text-zinc-400">{label}</p>
                           </div>
                           {!blocked && (
                             <Button
@@ -551,7 +551,7 @@ export function SupplierInvoiceModal({
               variant="outline"
               size="sm"
               onClick={onClose}
-              className="h-9 w-full flex-1 touch-manipulation border border-zinc-300 bg-white text-sm font-medium text-zinc-700 shadow-none hover:translate-y-0 hover:bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:bg-zinc-800 sm:w-auto sm:flex-none"
+              className="w-full flex-1 touch-manipulation border border-zinc-300 bg-white font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:bg-zinc-800 sm:w-auto sm:flex-none"
             >
               Cancelar
             </Button>
@@ -559,7 +559,7 @@ export function SupplierInvoiceModal({
               type="submit"
               size="sm"
               disabled={saving || blocked || uploading}
-              className="h-9 w-full flex-1 touch-manipulation border-0 bg-brand-lime text-sm font-medium text-white shadow-none hover:translate-y-0 hover:bg-brand-lime-muted disabled:opacity-50 sm:w-auto sm:flex-none"
+              className="w-full flex-1 touch-manipulation disabled:opacity-50 sm:w-auto sm:flex-none"
             >
               {saving ? 'Guardando…' : isEdit ? 'Guardar cambios' : 'Registrar'}
             </Button>

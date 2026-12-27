@@ -305,16 +305,16 @@ export function WarrantyModal({ isOpen, onClose, onSave, warranty }: WarrantyMod
 
   const modal = (
     <div className="zonat-modal-scrim fixed inset-0 z-[100] flex items-center justify-center p-3 backdrop-blur-sm sm:p-4 xl:left-60">
-      <div className="zonat-preserve-surface flex max-h-[min(90dvh,calc(100dvh-2rem))] min-h-0 w-full max-w-[min(64rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-700 dark:bg-zinc-900">
+      <div className="zonat-preserve-surface flex max-h-[min(90dvh,calc(100dvh-2rem))] min-h-0 w-full max-w-[min(64rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-700 dark:bg-zinc-900">
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain scrollbar-hide">
           <div className="flex items-center justify-between gap-3 border-b border-zinc-200/90 px-4 py-3.5 sm:px-5 dark:border-zinc-800">
             <div className="flex min-w-0 items-center gap-2.5">
               <Shield className="h-5 w-5 shrink-0 text-brand-lime" strokeWidth={1.5} aria-hidden />
               <div className="min-w-0">
-                <h2 className="line-clamp-2 text-base font-semibold leading-tight tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-lg">
+                <h2 className="text-xl font-semibold line-clamp-2 leading-tight tracking-tight text-zinc-900 dark:text-zinc-50">
                   {warranty ? 'Editar garantía' : 'Nueva garantía'}
                 </h2>
-                <p className="mt-0.5 text-[11px] leading-snug text-zinc-500 dark:text-zinc-400 sm:text-sm">
+                <p className="mt-0.5 text-sm leading-snug text-zinc-500 dark:text-zinc-400">
                   Registra una garantía entregando un producto en reemplazo.
                 </p>
               </div>
@@ -324,7 +324,7 @@ export function WarrantyModal({ isOpen, onClose, onSave, warranty }: WarrantyMod
               onClick={handleClose}
               variant="ghost"
               size="sm"
-              className="h-9 w-9 shrink-0 touch-manipulation rounded-lg border-0 bg-transparent p-0 text-zinc-500 shadow-none hover:translate-y-0 hover:bg-zinc-100 hover:shadow-none hover:text-zinc-900 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+              className="h-9 w-9 shrink-0 touch-manipulation border-0 bg-transparent p-0 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
             >
               <X className="h-5 w-5" />
             </Button>
@@ -350,10 +350,10 @@ export function WarrantyModal({ isOpen, onClose, onSave, warranty }: WarrantyMod
                         placeholder="Buscar producto defectuoso..."
                         value={defectiveSearch}
                         onChange={(e) => setDefectiveSearch(e.target.value)}
-                        className="h-10 w-full rounded-lg border border-zinc-200 bg-white pl-9 pr-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-400/25 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-500 dark:focus:ring-zinc-500/20"
+                        className="h-11 w-full rounded-xl border bg-white pl-9 pr-3 text-base text-zinc-900 placeholder:text-zinc-400 dark:bg-zinc-950 dark:text-zinc-100 border-zinc-300 dark:border-zinc-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
                       />
                     </div>
-                    <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                    <p className="text-sm text-zinc-500 dark:text-zinc-400">
                       Busca el producto que el cliente está devolviendo. Se registrará como defectuoso.
                     </p>
                     {defectiveLoading && (
@@ -410,12 +410,12 @@ export function WarrantyModal({ isOpen, onClose, onSave, warranty }: WarrantyMod
                         <X className="h-4 w-4" />
                       </Button>
                     </div>
-                    <p className="mt-2 flex items-center gap-1 text-xs text-zinc-600 dark:text-zinc-400">
+                    <p className="mt-2 flex items-center gap-1 text-sm text-zinc-600 dark:text-zinc-400">
                       <CheckCircle className="h-3 w-3 shrink-0 text-zinc-500" />
                       Producto defectuoso seleccionado
                     </p>
                     <div className="mt-3">
-                      <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
+                      <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
                         Cantidad recibida
                       </label>
                       <input
@@ -426,10 +426,10 @@ export function WarrantyModal({ isOpen, onClose, onSave, warranty }: WarrantyMod
                           const value = parseInt(e.target.value) || 1
                           setFormData(prev => ({ ...prev, quantityReceived: Math.max(1, value) }))
                         }}
-                        className="h-10 w-full rounded-lg border border-zinc-200 bg-white px-2.5 text-sm text-zinc-900 focus:border-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-400/25 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-500 dark:focus:ring-zinc-500/20"
+                        className="h-11 w-full rounded-xl border bg-white px-2.5 text-base text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 border-zinc-300 dark:border-zinc-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
                       />
                       {errors.quantityReceived && (
-                        <p className="text-xs text-red-600 dark:text-red-400 mt-1 flex items-center gap-1">
+                        <p className="text-sm text-red-600 dark:text-red-400 mt-1 flex items-center gap-1">
                           <AlertTriangle className="h-3 w-3" />
                           {errors.quantityReceived}
                         </p>
@@ -461,10 +461,10 @@ export function WarrantyModal({ isOpen, onClose, onSave, warranty }: WarrantyMod
                             placeholder="Buscar producto de reemplazo..."
                         value={replacementSearch}
                         onChange={(e) => setReplacementSearch(e.target.value)}
-                        className="h-10 w-full rounded-lg border border-zinc-200 bg-white pl-9 pr-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-400/25 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-500 dark:focus:ring-zinc-500/20"
+                        className="h-11 w-full rounded-xl border bg-white pl-9 pr-3 text-base text-zinc-900 placeholder:text-zinc-400 dark:bg-zinc-950 dark:text-zinc-100 border-zinc-300 dark:border-zinc-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
                           />
                         </div>
-                    <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                    <p className="text-sm text-zinc-500 dark:text-zinc-400">
                       Selecciona el producto que entregarás al cliente.
                     </p>
                     {replacementLoading && (
@@ -495,11 +495,11 @@ export function WarrantyModal({ isOpen, onClose, onSave, warranty }: WarrantyMod
                                 <div className="text-sm text-zinc-600 dark:text-zinc-400">
                                 Ref: {product.reference || 'N/A'}
                                 </div>
-                              <div className="text-xs mt-1 text-zinc-500 dark:text-zinc-400">
+                              <div className="text-sm mt-1 text-zinc-500 dark:text-zinc-400">
                                 Stock disponible: {stock} unidades
                                 </div>
                               {!hasStock && (
-                                <div className="text-xs text-red-600 dark:text-red-300 mt-1 flex items-center gap-1">
+                                <div className="text-sm text-red-600 dark:text-red-300 mt-1 flex items-center gap-1">
                                   <AlertTriangle className="h-3 w-3" />
                                   Sin stock para entregar
                                 </div>
@@ -526,7 +526,7 @@ export function WarrantyModal({ isOpen, onClose, onSave, warranty }: WarrantyMod
                         <div className="text-sm text-zinc-600 dark:text-zinc-400">
                           Ref: {selectedReplacementProduct.reference || 'N/A'}
                         </div>
-                        <div className="mt-1 flex items-center gap-1 text-xs text-zinc-600 dark:text-zinc-400">
+                        <div className="mt-1 flex items-center gap-1 text-sm text-zinc-600 dark:text-zinc-400">
                           <CheckCircle className="h-3 w-3 shrink-0 text-zinc-500" />
                           Stock disponible: {getProductStock(selectedReplacementProduct)} unidades
                         </div>
@@ -541,7 +541,7 @@ export function WarrantyModal({ isOpen, onClose, onSave, warranty }: WarrantyMod
                         </Button>
                     </div>
                     <div className="mt-3">
-                      <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
+                      <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
                         Cantidad a entregar
                       </label>
                       <input
@@ -554,15 +554,15 @@ export function WarrantyModal({ isOpen, onClose, onSave, warranty }: WarrantyMod
                           const maxStock = getProductStock(selectedReplacementProduct)
                           setFormData(prev => ({ ...prev, quantityDelivered: Math.max(1, Math.min(maxStock, value)) }))
                         }}
-                        className="h-10 w-full rounded-lg border border-zinc-200 bg-white px-2.5 text-sm text-zinc-900 focus:border-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-400/25 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-500 dark:focus:ring-zinc-500/20"
+                        className="h-11 w-full rounded-xl border bg-white px-2.5 text-base text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 border-zinc-300 dark:border-zinc-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
                       />
                       {errors.quantityDelivered && (
-                        <p className="text-xs text-red-600 dark:text-red-400 mt-1 flex items-center gap-1">
+                        <p className="text-sm text-red-600 dark:text-red-400 mt-1 flex items-center gap-1">
                           <AlertTriangle className="h-3 w-3" />
                           {errors.quantityDelivered}
                         </p>
                       )}
-                      <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
+                      <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
                         Se descontarán {formData.quantityDelivered} unidad{formData.quantityDelivered !== 1 ? 'es' : ''} del stock.
                       </p>
                     </div>
@@ -582,7 +582,7 @@ export function WarrantyModal({ isOpen, onClose, onSave, warranty }: WarrantyMod
               </CardHeader>
                 <CardContent className="space-y-3 p-3 pt-0 sm:p-4 sm:pt-0">
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
+                  <label className="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
                     Seleccionar cliente (opcional)
                   </label>
                   {clientsLoading ? (
@@ -595,7 +595,7 @@ export function WarrantyModal({ isOpen, onClose, onSave, warranty }: WarrantyMod
                       <select
                         value={selectedClientId}
                         onChange={(e) => handleSelectClient(e.target.value)}
-                        className="h-11 w-full rounded-lg border border-zinc-200 bg-white px-3 text-sm text-zinc-900 focus:border-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-400/25 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-500 dark:focus:ring-zinc-500/20"
+                        className="h-11 w-full rounded-xl border bg-white px-3 text-base text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 border-zinc-300 dark:border-zinc-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
                       >
                         <option value="">Selecciona un cliente...</option>
                         {filteredClients.map((client) => (
@@ -617,7 +617,7 @@ export function WarrantyModal({ isOpen, onClose, onSave, warranty }: WarrantyMod
                       )}
                 </div>
                   )}
-                  <p className="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
+                  <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
                     Puedes seleccionar un cliente existente o escribir un nombre personalizado.
                   </p>
                 </div>
@@ -641,7 +641,7 @@ export function WarrantyModal({ isOpen, onClose, onSave, warranty }: WarrantyMod
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="p-3 pt-0 sm:p-4 sm:pt-0">
-                  <label className="mb-1.5 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
+                  <label className="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
                     Notas (opcional)
                   </label>
                   <textarea
@@ -649,7 +649,7 @@ export function WarrantyModal({ isOpen, onClose, onSave, warranty }: WarrantyMod
                     onChange={(e) => setFormData(prev => ({ ...prev, notes: e.target.value }))}
                     placeholder="Notas adicionales sobre la garantía..."
                     rows={3}
-                    className="w-full resize-none rounded-lg border border-zinc-200 bg-white px-3 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-400/25 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-zinc-500 dark:focus:ring-zinc-500/20"
+                    className="w-full resize-none rounded-xl border bg-white px-3 py-2.5 text-base text-zinc-900 placeholder:text-zinc-400 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500 border-zinc-300 dark:border-zinc-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
                   />
               </CardContent>
             </Card>
@@ -668,7 +668,7 @@ export function WarrantyModal({ isOpen, onClose, onSave, warranty }: WarrantyMod
             onClick={handleClose}
             variant="outline"
             size="sm"
-            className="h-9 w-full flex-1 touch-manipulation border border-zinc-300 bg-white text-sm font-medium text-zinc-700 shadow-none hover:translate-y-0 hover:bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:bg-zinc-800 sm:w-auto sm:flex-none"
+            className="w-full flex-1 touch-manipulation border border-zinc-300 bg-white font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:bg-zinc-800 sm:w-auto sm:flex-none"
           >
             Cancelar
           </Button>
@@ -677,7 +677,7 @@ export function WarrantyModal({ isOpen, onClose, onSave, warranty }: WarrantyMod
             onClick={handleSave}
             disabled={loading}
             size="sm"
-            className="h-9 w-full flex-1 touch-manipulation border-0 bg-brand-lime text-sm font-medium text-white shadow-none hover:translate-y-0 hover:bg-brand-lime-muted disabled:opacity-50 sm:w-auto sm:flex-none"
+            className="w-full flex-1 touch-manipulation disabled:opacity-50 sm:w-auto sm:flex-none"
           >
             {loading ? (
               <span className="flex items-center justify-center gap-2">

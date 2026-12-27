@@ -33,10 +33,10 @@ const panelInner =
   'rounded-xl border border-zinc-200 bg-zinc-50 dark:border-0 dark:bg-zinc-900'
 
 const inputClass =
-  'w-full rounded-lg border border-zinc-300 bg-white px-3 text-zinc-900 transition-colors placeholder:text-zinc-400 focus:border-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-400/30 dark:border-0 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-400 dark:ring-1 dark:ring-inset dark:ring-white/10 dark:focus:ring-2 dark:focus:ring-emerald-500/35 dark:focus:ring-inset'
+  'w-full rounded-xl border bg-white px-3 text-zinc-900 transition-colors placeholder:text-zinc-400 dark:border-0 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-400 dark:ring-1 dark:ring-inset dark:ring-white/10 border-zinc-300 dark:border-zinc-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30'
 
 const selectTriggerClass =
-  'h-10 rounded-lg border border-zinc-300 bg-white py-2 pl-3 pr-3 text-sm text-zinc-900 focus:border-zinc-500 focus:ring-2 focus:ring-zinc-400/30 dark:border-0 dark:bg-zinc-950 dark:text-zinc-100 dark:ring-1 dark:ring-inset dark:ring-white/10 dark:focus:ring-2 dark:focus:ring-emerald-500/35 dark:focus:ring-inset'
+  'h-11 rounded-xl border border-zinc-300 bg-white py-2 pl-3 pr-3 text-base text-zinc-900 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30 dark:border-0 dark:bg-zinc-950 dark:text-zinc-100 dark:ring-1 dark:ring-inset dark:ring-white/10 dark:focus:ring-2 dark:focus:ring-emerald-500/35 dark:focus:ring-inset'
 
 /** Tarjeta por producto: en dark sin marco, bloque ligeramente más claro */
 const itemCardClass =
@@ -493,7 +493,7 @@ export function TransferModal({ isOpen, onClose, onSave, stores, fromStoreId }: 
         <div className="flex flex-shrink-0 items-center justify-between border-b border-zinc-200 !bg-zinc-50 px-4 py-3 dark:border-white/[0.06] dark:!bg-zinc-950">
           <div className="flex min-w-0 items-center gap-2.5">
             <Truck className="h-5 w-5 shrink-0 text-brand-coral" strokeWidth={1.5} />
-            <h2 id="transfer-modal-title" className="truncate text-lg font-semibold text-zinc-900 dark:text-zinc-50">
+            <h2 id="transfer-modal-title" className="text-xl font-semibold truncate text-zinc-900 dark:text-zinc-50">
               Nuevo traslado
             </h2>
           </div>
@@ -502,7 +502,7 @@ export function TransferModal({ isOpen, onClose, onSave, stores, fromStoreId }: 
             onClick={onClose}
             variant="ghost"
             size="sm"
-            className="h-8 min-h-0 w-8 shrink-0 rounded-lg p-0"
+            className="h-8 min-h-0 w-8 shrink-0 p-0"
           >
             <X className="h-5 w-5" />
           </Button>
@@ -533,7 +533,7 @@ export function TransferModal({ isOpen, onClose, onSave, stores, fromStoreId }: 
                   </SelectTrigger>
                   <SelectContent className={selectContentModalZ}>
                     {originStores.map((store) => (
-                      <SelectItem key={store.id} value={store.id} className="text-sm">
+                      <SelectItem key={store.id} value={store.id} className="text-base">
                         {store.name} {store.city && `- ${store.city}`}
                       </SelectItem>
                     ))}
@@ -550,14 +550,14 @@ export function TransferModal({ isOpen, onClose, onSave, stores, fromStoreId }: 
                   </SelectTrigger>
                   <SelectContent className={selectContentModalZ}>
                     {destinationStores.map(store => (
-                      <SelectItem key={store.id} value={store.id} className="text-sm">
+                      <SelectItem key={store.id} value={store.id} className="text-base">
                         {store.name} {store.city && `- ${store.city}`}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
                 {destinationStores.length === 0 && (
-                  <p className="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
+                  <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
                     {stores.filter(s => s.isActive).length <= 1
                       ? 'Para enviar a otra sede necesitas al menos dos tiendas activas. La tienda desde la que envías no puede ser destino.'
                       : 'No hay otras tiendas activas disponibles como destino (ya se excluye la tienda de origen). Revisa que existan tiendas activas en Configuración.'}
@@ -573,7 +573,7 @@ export function TransferModal({ isOpen, onClose, onSave, stores, fromStoreId }: 
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Ej: Envío mensual"
-                className={cn(inputClass, 'h-10 py-2 text-sm')}
+                className={cn(inputClass, 'h-11 py-2 text-base')}
               />
             </div>
 
@@ -581,7 +581,7 @@ export function TransferModal({ isOpen, onClose, onSave, stores, fromStoreId }: 
             <div className={cn('p-4', panelInner, 'dark:!bg-transparent dark:p-0')}>
               <div className="mb-4 flex items-center gap-2">
                 <Package className="h-4 w-4 text-zinc-500 dark:text-zinc-400" strokeWidth={1.5} />
-                <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">
+                <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-50">
                   Productos a trasladar
                 </h3>
               </div>
@@ -598,7 +598,7 @@ export function TransferModal({ isOpen, onClose, onSave, stores, fromStoreId }: 
                       placeholder="Buscar por referencia o nombre..."
                       value={globalProductSearch}
                       onChange={(e) => setGlobalProductSearch(e.target.value)}
-                      className={cn(inputClass, 'h-10 py-2 pl-10 pr-3 text-sm')}
+                      className={cn(inputClass, 'h-11 py-2 pl-10 pr-3 text-base')}
                       disabled={loadingProducts}
                     />
                     {loadingProducts && (
@@ -656,11 +656,11 @@ export function TransferModal({ isOpen, onClose, onSave, stores, fromStoreId }: 
                                       {product.name}
                                     </span>
                                     <div className="mt-1 flex items-center gap-2">
-                                      <span className="text-xs text-zinc-500 dark:text-zinc-400">Ref: {product.reference}</span>
-                                      <span className="text-xs text-zinc-400 dark:text-zinc-500">•</span>
+                                      <span className="text-sm text-zinc-500 dark:text-zinc-400">Ref: {product.reference}</span>
+                                      <span className="text-sm text-zinc-400 dark:text-zinc-500">•</span>
                                       <span
                                         className={cn(
-                                          'text-xs',
+                                          'text-sm',
                                           hasStock ? 'text-zinc-600 dark:text-zinc-300' : 'text-red-500 dark:text-red-400'
                                         )}
                                       >
@@ -672,7 +672,7 @@ export function TransferModal({ isOpen, onClose, onSave, stores, fromStoreId }: 
                                     type="button"
                                     onClick={() => handleSelectProductFromSearch(product)}
                                     size="sm"
-                                    className="h-auto flex-shrink-0 px-3 py-1.5 text-xs"
+                                    className="h-auto flex-shrink-0 px-3 py-1.5 text-sm"
                                     disabled={!hasStock}
                                   >
                                     <Plus className="mr-1 h-3.5 w-3.5" />
@@ -764,7 +764,7 @@ export function TransferModal({ isOpen, onClose, onSave, stores, fromStoreId }: 
                                   {item.productName || 'Seleccionar producto'}
                                 </div>
                                 {item.productReference && (
-                                  <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+                                  <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
                                     Ref: {item.productReference}
                                   </p>
                                 )}
@@ -785,7 +785,7 @@ export function TransferModal({ isOpen, onClose, onSave, stores, fromStoreId }: 
                             <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-zinc-200 pt-3 text-sm dark:border-white/[0.06]">
                               <span
                                 className={cn(
-                                  'inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium',
+                                  'inline-flex items-center rounded-md border px-2 py-0.5 text-sm font-medium',
                                   item.fromLocation === 'warehouse'
                                     ? 'border-brand-coral/35 bg-brand-coral-soft text-brand-coral'
                                     : item.fromLocation === 'store'
@@ -800,7 +800,7 @@ export function TransferModal({ isOpen, onClose, onSave, stores, fromStoreId }: 
                                     : 'Local + bodega'}
                               </span>
                               {item.fromLocation === 'both' && (
-                                <span className="text-xs text-zinc-500 dark:text-zinc-400">
+                                <span className="text-sm text-zinc-500 dark:text-zinc-400">
                                   (primero local, luego bodega)
                                 </span>
                               )}
@@ -810,7 +810,7 @@ export function TransferModal({ isOpen, onClose, onSave, stores, fromStoreId }: 
                               <span className="font-semibold text-zinc-900 dark:text-zinc-50">
                                 {formatCurrency((item.unitPrice || 0) * item.quantity)}
                               </span>
-                              <span className="text-xs text-zinc-500 dark:text-zinc-500">
+                              <span className="text-sm text-zinc-500 dark:text-zinc-500">
                                 Toca la flecha para editar
                               </span>
                             </div>
@@ -821,7 +821,7 @@ export function TransferModal({ isOpen, onClose, onSave, stores, fromStoreId }: 
                             <div className="space-y-3">
                               {/* Stock y Selección de Ubicación */}
                               <div>
-                                <Label className="mb-2 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
+                                <Label className="mb-2 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
                                   Trasladar desde
                                 </Label>
                                 <div
@@ -934,7 +934,7 @@ export function TransferModal({ isOpen, onClose, onSave, stores, fromStoreId }: 
                                         </div>
                                         <div
                                           className={cn(
-                                            'text-xs leading-snug',
+                                            'text-sm leading-snug',
                                             isDisabled
                                               ? 'text-zinc-400'
                                               : isSelected
@@ -954,7 +954,7 @@ export function TransferModal({ isOpen, onClose, onSave, stores, fromStoreId }: 
                               <div className="grid grid-cols-3 gap-3">
                                 {/* Cantidad */}
                                 <div>
-                                <Label className="mb-2 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
+                                <Label className="mb-2 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
                                   Cantidad
                                 </Label>
                                 <input
@@ -993,17 +993,17 @@ export function TransferModal({ isOpen, onClose, onSave, stores, fromStoreId }: 
                                   disabled={!item.productId || availableQty <= 0}
                                   className={cn(
                                     inputClass,
-                                    'h-10 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-50 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none'
+                                    'h-11 py-2 text-base disabled:cursor-not-allowed disabled:opacity-50 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none'
                                   )}
                                   placeholder="0"
                                 />
                                 {stockAlerts[index] ? (
-                                  <div className="mt-1 flex items-center gap-1.5 rounded border border-red-200 bg-red-50 p-2 text-xs text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-300">
+                                  <div className="mt-1 flex items-center gap-1.5 rounded border border-red-200 bg-red-50 p-2 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-300">
                                     <AlertTriangle className="h-3.5 w-3.5 flex-shrink-0" />
                                     <span>{stockAlerts[index]}</span>
                                   </div>
                                 ) : (
-                                  <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+                                  <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
                                     Max: {formatNumber(availableQty)}
                                   </p>
                                 )}
@@ -1011,7 +1011,7 @@ export function TransferModal({ isOpen, onClose, onSave, stores, fromStoreId }: 
                               
                               {/* Precio de venta (solo lectura, como referencia) */}
                               <div>
-                                <Label className="mb-2 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
+                                <Label className="mb-2 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
                                   Precio Venta (Ref.)
                                 </Label>
                                 <Input
@@ -1021,17 +1021,17 @@ export function TransferModal({ isOpen, onClose, onSave, stores, fromStoreId }: 
                                   readOnly
                                   className={cn(
                                     inputClass,
-                                    'h-10 cursor-not-allowed bg-zinc-100 py-2 text-sm text-zinc-600 dark:bg-zinc-900 dark:text-zinc-400'
+                                    'h-11 cursor-not-allowed bg-zinc-100 py-2 text-base text-zinc-600 dark:bg-zinc-900 dark:text-zinc-400'
                                   )}
                                 />
-                                <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+                                <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
                                   Precio de venta
                                 </p>
                               </div>
                               
                               {/* Precio de venta */}
                               <div>
-                                <Label className="mb-2 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
+                                <Label className="mb-2 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
                                   Precio Venta <span className="text-red-500">*</span>
                                 </Label>
                                 <Input
@@ -1070,10 +1070,10 @@ export function TransferModal({ isOpen, onClose, onSave, stores, fromStoreId }: 
                                       }
                                     }
                                   }}
-                                  className={cn(inputClass, 'h-10 py-2 text-sm')}
+                                  className={cn(inputClass, 'h-11 py-2 text-base')}
                                   placeholder="0.00"
                                 />
-                                <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+                                <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
                                   Subtotal: {formatCurrency((item.unitPrice || 0) * item.quantity)}
                                 </p>
                               </div>
@@ -1093,7 +1093,7 @@ export function TransferModal({ isOpen, onClose, onSave, stores, fromStoreId }: 
               <div className={cn('p-4', panelInner, 'dark:!bg-transparent dark:p-0')}>
                 <div className="mb-3 flex items-center gap-2">
                   <CreditCard className="h-4 w-4 text-zinc-500 dark:text-zinc-400" strokeWidth={1.5} />
-                  <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">
+                  <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-50">
                     Método de Pago
                   </h3>
                 </div>
@@ -1125,7 +1125,7 @@ export function TransferModal({ isOpen, onClose, onSave, stores, fromStoreId }: 
                   {paymentMethod === 'mixed' && (
                     <div className="space-y-3 rounded-xl border border-zinc-200 bg-zinc-50 p-3 dark:border-0 dark:bg-zinc-900">
                       <div>
-                        <Label className="mb-2 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
+                        <Label className="mb-2 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
                           Efectivo
                         </Label>
                         <Input
@@ -1138,11 +1138,11 @@ export function TransferModal({ isOpen, onClose, onSave, stores, fromStoreId }: 
                           }}
                           onFocus={(e) => e.target.select()}
                           placeholder="0"
-                          className={cn(inputClass, 'h-10 py-2 text-sm')}
+                          className={cn(inputClass, 'h-11 py-2 text-base')}
                         />
                       </div>
                       <div>
-                        <Label className="mb-2 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
+                        <Label className="mb-2 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
                           Transferencia
                         </Label>
                         <Input
@@ -1155,7 +1155,7 @@ export function TransferModal({ isOpen, onClose, onSave, stores, fromStoreId }: 
                           }}
                           onFocus={(e) => e.target.select()}
                           placeholder="0"
-                          className={cn(inputClass, 'h-10 py-2 text-sm')}
+                          className={cn(inputClass, 'h-11 py-2 text-base')}
                         />
                       </div>
                       <div className="border-t border-zinc-200 pt-2 dark:border-white/[0.06]">
@@ -1176,7 +1176,7 @@ export function TransferModal({ isOpen, onClose, onSave, stores, fromStoreId }: 
                   )}
 
                   {paymentError && (
-                    <div className="p-2 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded text-xs text-red-600 dark:text-red-400">
+                    <div className="p-2 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded text-sm text-red-600 dark:text-red-400">
                       {paymentError}
                     </div>
                   )}
@@ -1189,23 +1189,23 @@ export function TransferModal({ isOpen, onClose, onSave, stores, fromStoreId }: 
               <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-3 dark:border-0 dark:bg-zinc-900">
                 <div className="grid grid-cols-2 gap-3 text-center md:grid-cols-4">
                   <div>
-                    <div className="text-xs text-zinc-600 dark:text-zinc-400">Productos</div>
+                    <div className="text-sm text-zinc-600 dark:text-zinc-400">Productos</div>
                     <div className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">{items.length}</div>
                   </div>
                   <div>
-                    <div className="text-xs text-zinc-600 dark:text-zinc-400">Total Unidades</div>
+                    <div className="text-sm text-zinc-600 dark:text-zinc-400">Total Unidades</div>
                     <div className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">
                       {formatNumber(items.reduce((sum, item) => sum + item.quantity, 0))}
                     </div>
                   </div>
                   <div>
-                    <div className="text-xs text-zinc-600 dark:text-zinc-400">Destino</div>
+                    <div className="text-sm text-zinc-600 dark:text-zinc-400">Destino</div>
                     <div className="truncate text-sm font-semibold text-zinc-900 dark:text-zinc-50">
                       {stores.find(s => s.id === toStoreId)?.name || '-'}
                     </div>
                   </div>
                   <div>
-                    <div className="text-xs text-zinc-600 dark:text-zinc-400">Total Ingreso</div>
+                    <div className="text-sm text-zinc-600 dark:text-zinc-400">Total Ingreso</div>
                     <div className="text-lg font-bold text-zinc-900 dark:text-zinc-50">
                       {formatCurrency(calculateTotal())}
                     </div>

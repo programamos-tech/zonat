@@ -23,7 +23,9 @@ export default function SalesPage() {
     finalizeDraftSale,
     goToPage,
     searchSales,
-    refreshSales
+    refreshSales,
+    paymentFilter,
+    setPaymentFilter
   } = useSales()
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [saleToEdit, setSaleToEdit] = useState<Sale | null>(null)
@@ -126,7 +128,7 @@ export default function SalesPage() {
     }
   }
 
-  if (loading) {
+  if (loading && sales.length === 0) {
     return (
       <div className="flex min-h-[50dvh] items-center justify-center bg-white py-6 dark:bg-neutral-950">
         <div className="text-center">
@@ -154,6 +156,8 @@ export default function SalesPage() {
         onPageChange={goToPage}
         onSearch={searchSales}
         onRefresh={handleRefresh}
+        paymentFilter={paymentFilter}
+        onPaymentFilterChange={setPaymentFilter}
       />
 
       <SaleModal

@@ -10,7 +10,7 @@ import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 
 const inputBase =
-  'w-full rounded-lg border border-zinc-300 bg-white px-3 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 transition-colors focus:border-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-500/20 dark:border-zinc-600/80 dark:bg-zinc-800/80 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-zinc-400 dark:focus:ring-zinc-400/20'
+  'w-full rounded-xl border bg-white px-3 py-2.5 text-base text-zinc-900 placeholder:text-zinc-400 transition-colors dark:bg-zinc-800/80 dark:text-zinc-100 dark:placeholder:text-zinc-500 border-zinc-300 dark:border-zinc-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30'
 
 function formatNumber(value: number | string): string {
   const numValue = typeof value === 'string' ? parseFloat(value) : value
@@ -127,13 +127,13 @@ export function VirtualStoreProductModal({
   const previewSrc = uploadPreview || catalogImageUrl
 
   return createPortal(
-    <div className="fixed inset-0 z-[100] flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4">
+    <div className="zonat-modal-scrim fixed inset-0 z-[100] flex items-end justify-center p-0 sm:items-center sm:p-4">
       <div className="flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-2xl border border-zinc-200 bg-white shadow-xl dark:border-zinc-700 dark:bg-zinc-900 sm:rounded-2xl">
         <div className="flex items-center justify-between border-b border-zinc-200 px-4 py-3 dark:border-zinc-800">
           <div className="min-w-0 pr-3">
-            <p className="text-xs font-medium uppercase tracking-wide text-zinc-500">Tienda virtual</p>
-            <h2 className="truncate text-base font-semibold text-zinc-900 dark:text-zinc-100">{product.name}</h2>
-            <p className="truncate font-mono text-xs text-zinc-500">{product.reference}</p>
+            <p className="text-sm font-medium text-zinc-500">Tienda virtual</p>
+            <h2 className="text-xl font-semibold truncate text-zinc-900 dark:text-zinc-100">{product.name}</h2>
+            <p className="truncate font-mono text-sm text-zinc-500">{product.reference}</p>
           </div>
           <button
             type="button"
@@ -207,7 +207,7 @@ export function VirtualStoreProductModal({
                 placeholder="0"
               />
             </div>
-            <p className="mt-1.5 text-xs text-zinc-500">
+            <p className="mt-1.5 text-sm text-zinc-500">
               Este es el precio que verán los clientes en /tienda.
             </p>
           </div>

@@ -236,7 +236,7 @@ export function CancelledInvoicesModal({
       }}
     >
       <div
-        className="zonat-preserve-surface flex max-h-[min(90dvh,calc(100dvh-2rem))] w-full max-w-[min(36rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-700 dark:bg-zinc-900"
+        className="zonat-preserve-surface flex max-h-[min(90dvh,calc(100dvh-2rem))] w-full max-w-[min(36rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-700 dark:bg-zinc-900"
         role="dialog"
         aria-modal="true"
         aria-labelledby="cancelled-invoices-title"
@@ -248,11 +248,11 @@ export function CancelledInvoicesModal({
             <div className="min-w-0">
               <h2
                 id="cancelled-invoices-title"
-                className="truncate text-base font-semibold leading-tight tracking-tight text-zinc-900 dark:text-zinc-50"
+                className="text-xl font-semibold truncate leading-tight tracking-tight text-zinc-900 dark:text-zinc-50"
               >
                 Facturas anuladas
               </h2>
-              <p className="mt-0.5 truncate text-[11px] text-zinc-500 dark:text-zinc-400">
+              <p className="mt-0.5 truncate text-sm text-zinc-500 dark:text-zinc-400">
                 {periodLabel ? `Período: ${periodLabel}` : 'Ventas canceladas del período'}
               </p>
             </div>
@@ -262,7 +262,7 @@ export function CancelledInvoicesModal({
             onClick={onClose}
             variant="ghost"
             size="sm"
-            className="h-8 min-h-0 w-8 shrink-0 rounded-lg p-0 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
+            className="h-8 min-h-0 w-8 shrink-0 p-0 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
             aria-label="Cerrar"
           >
             <X className="h-5 w-5" strokeWidth={1.5} />
@@ -271,7 +271,7 @@ export function CancelledInvoicesModal({
 
         <div className="grid shrink-0 grid-cols-2 gap-2 border-b border-zinc-100 px-4 py-3 dark:border-zinc-800">
           <div className="rounded-lg bg-brand-coral-soft/60 px-3 py-2.5 dark:bg-brand-coral/10">
-            <p className="text-[10px] font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+            <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400">
               Anuladas
             </p>
             <p className="mt-0.5 text-lg font-semibold tabular-nums text-zinc-900 dark:text-zinc-50">
@@ -279,7 +279,7 @@ export function CancelledInvoicesModal({
             </p>
           </div>
           <div className="rounded-lg bg-zinc-50 px-3 py-2.5 dark:bg-zinc-800/50">
-            <p className="text-[10px] font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+            <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400">
               Valor perdido
             </p>
             <p className="mt-0.5 truncate text-lg font-semibold tabular-nums text-brand-coral">
@@ -310,11 +310,11 @@ export function CancelledInvoicesModal({
                         <span className="font-mono text-sm font-semibold text-zinc-900 dark:text-zinc-50">
                           {invoice.invoiceNumber || 'Sin número'}
                         </span>
-                        <span className="rounded px-1.5 py-0.5 text-[10px] font-medium text-brand-coral bg-brand-coral-soft dark:bg-brand-coral/15">
+                        <span className="rounded px-1.5 py-0.5 text-sm font-medium text-brand-coral bg-brand-coral-soft dark:bg-brand-coral/15">
                           Anulada
                         </span>
                       </div>
-                      <p className="mt-1 flex items-center gap-1.5 truncate text-xs text-zinc-600 dark:text-zinc-400">
+                      <p className="mt-1 flex items-center gap-1.5 truncate text-sm text-zinc-600 dark:text-zinc-400">
                         <User className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
                         {invoice.clientName}
                       </p>
@@ -324,7 +324,7 @@ export function CancelledInvoicesModal({
                     </p>
                   </div>
 
-                  <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-zinc-500 dark:text-zinc-400">
+                  <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-sm text-zinc-500 dark:text-zinc-400">
                     <span className="inline-flex items-center gap-1">
                       <User className="h-3 w-3" strokeWidth={1.5} />
                       {invoice.cancelledByName || 'Usuario desconocido'}
@@ -348,7 +348,7 @@ export function CancelledInvoicesModal({
                       className="mt-0.5 h-3.5 w-3.5 shrink-0 text-zinc-400"
                       strokeWidth={1.5}
                     />
-                    <p className="min-w-0 flex-1 text-xs leading-relaxed text-zinc-700 dark:text-zinc-300">
+                    <p className="min-w-0 flex-1 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
                       {invoice.cancellationReason || 'No especificado'}
                     </p>
                   </div>
@@ -361,7 +361,7 @@ export function CancelledInvoicesModal({
               <p className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
                 No hay facturas anuladas
               </p>
-              <p className="mt-1 max-w-xs text-xs text-zinc-500 dark:text-zinc-400">
+              <p className="mt-1 max-w-xs text-sm text-zinc-500 dark:text-zinc-400">
                 {periodLabel
                   ? `Ninguna anulación en ${periodLabel.toLowerCase()}.`
                   : 'En este período todas las ventas siguen activas.'}

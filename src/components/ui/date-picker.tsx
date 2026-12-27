@@ -213,7 +213,7 @@ export function DatePicker({
           <ChevronLeft className="h-4 w-4" strokeWidth={1.5} />
         </button>
 
-        <h3 className="px-1 text-center text-sm font-semibold text-zinc-900 dark:text-zinc-50">
+        <h3 className="text-base font-semibold px-1 text-center text-zinc-900 dark:text-zinc-50">
           {monthNames[currentMonth.getMonth()]} {currentMonth.getFullYear()}
         </h3>
 
@@ -230,7 +230,7 @@ export function DatePicker({
 
       <div className="mb-2 grid grid-cols-7 gap-1">
         {dayNames.map(day => (
-          <div key={day} className="py-1 text-center text-xs text-zinc-500 dark:text-zinc-400">
+          <div key={day} className="py-1 text-center text-sm text-zinc-500 dark:text-zinc-400">
             {day}
           </div>
         ))}
@@ -251,7 +251,7 @@ export function DatePicker({
               disabled={isDisabled}
               aria-selected={isSelectedDay}
               className={cn(
-                'h-8 w-8 touch-manipulation rounded-md text-xs font-normal transition-colors',
+                'h-8 w-8 touch-manipulation rounded-md text-sm font-normal transition-colors',
                 isDisabled &&
                   'cursor-not-allowed bg-zinc-100 text-zinc-300 dark:bg-zinc-950 dark:text-zinc-700',
                 !isDisabled &&
@@ -286,7 +286,7 @@ export function DatePicker({
             }}
             disabled={isDateDisabled(new Date())}
             className={cn(
-              'flex-1 touch-manipulation rounded-lg px-3 py-2 text-xs font-medium transition-colors',
+              'flex-1 touch-manipulation rounded-lg px-3 py-2 text-sm font-medium transition-colors',
               isDateDisabled(new Date())
                 ? 'cursor-not-allowed bg-zinc-100 text-zinc-400 dark:bg-zinc-900 dark:text-zinc-600'
                 : 'bg-emerald-100 text-emerald-900 hover:bg-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-200 dark:hover:bg-emerald-900/40'
@@ -297,7 +297,7 @@ export function DatePicker({
           <button
             type="button"
             onClick={handleClearDate}
-            className="flex-1 touch-manipulation rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-100 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
+            className="flex-1 touch-manipulation rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-100 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
           >
             Limpiar
           </button>

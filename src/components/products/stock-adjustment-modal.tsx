@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils'
 const MAIN_STORE_ID = '00000000-0000-0000-0000-000000000001'
 
 const inputBase =
-  'w-full rounded-lg border border-zinc-200/90 bg-white/95 px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 transition-[border-color,box-shadow] focus:border-zinc-400 focus:outline-none focus:ring-1 focus:ring-zinc-400/30 dark:border-zinc-600 dark:bg-zinc-900/95 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-zinc-500 dark:focus:ring-zinc-500/25'
+  'w-full rounded-xl border bg-white px-3 py-2.5 text-base text-zinc-900 placeholder:text-zinc-400 transition-[border-color,box-shadow] dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500 border-zinc-300 dark:border-zinc-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30'
 
 function SectionCard({
   title,
@@ -25,11 +25,11 @@ function SectionCard({
   return (
     <div
       className={cn(
-        'rounded-xl border border-zinc-200/90 bg-white/80 p-3.5 dark:border-zinc-700/80 dark:bg-zinc-900/80',
+        'rounded-xl border border-zinc-200/90 bg-white p-3.5 dark:border-zinc-700/80 dark:bg-zinc-900',
         className
       )}
     >
-      <h3 className="mb-3 text-sm font-semibold text-zinc-900 dark:text-zinc-100">{title}</h3>
+      <h3 className="text-base font-semibold mb-3 text-zinc-900 dark:text-zinc-100">{title}</h3>
       {children}
     </div>
   )
@@ -179,22 +179,22 @@ export function StockAdjustmentModal({ isOpen, onClose, onAdjust, product }: Sto
   return createPortal(
     <div className="zonat-modal-scrim fixed inset-0 z-[100] flex items-center justify-center overflow-hidden overscroll-none px-3 py-3 sm:py-5 xl:left-60">
       <div
-        className="zonat-preserve-surface flex max-h-[calc(100dvh-1.5rem)] w-full max-w-[min(40rem,calc(100vw-1.5rem))] touch-auto flex-col overflow-hidden rounded-2xl border border-zinc-200/80 bg-white/95 shadow-2xl dark:border-zinc-700/80 dark:bg-zinc-950/95 sm:max-h-[calc(100dvh-2.5rem)]"
+        className="zonat-preserve-surface flex max-h-[calc(100dvh-1.5rem)] w-full max-w-[min(40rem,calc(100vw-1.5rem))] touch-auto flex-col overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-2xl dark:border-zinc-700/80 dark:bg-zinc-950 sm:max-h-[calc(100dvh-2.5rem)]"
         role="dialog"
         aria-modal="true"
         aria-labelledby="stock-adjust-title"
       >
-        <header className="flex shrink-0 items-center justify-between gap-3 border-b border-zinc-100 bg-white/90 px-4 py-3 md:px-5 dark:border-zinc-800 dark:bg-zinc-950/90">
+        <header className="flex shrink-0 items-center justify-between gap-3 border-b border-zinc-100 bg-white px-4 py-3 md:px-5 dark:border-zinc-800 dark:bg-zinc-950">
           <div className="flex min-w-0 items-center gap-2.5">
             <Package className="h-5 w-5 shrink-0 text-zinc-400" strokeWidth={1.75} aria-hidden />
             <div className="min-w-0">
               <h2
                 id="stock-adjust-title"
-                className="text-base font-semibold tracking-tight text-zinc-900 dark:text-white"
+                className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-white"
               >
                 Ajustar stock
               </h2>
-              <p className="truncate text-xs text-zinc-500 dark:text-zinc-400">
+              <p className="truncate text-sm text-zinc-500 dark:text-zinc-400">
                 {isMainStore
                   ? 'Puedes actualizar Local y Bodega a la vez'
                   : 'Actualiza el stock del Local'}
@@ -216,13 +216,13 @@ export function StockAdjustmentModal({ isOpen, onClose, onAdjust, product }: Sto
             <SectionCard title="Producto">
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                 <div>
-                  <span className="mb-1 block text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                  <span className="mb-1 block text-sm font-medium text-zinc-500 dark:text-zinc-400">
                     Nombre
                   </span>
                   <p className="text-sm font-medium text-zinc-900 dark:text-zinc-50">{product.name}</p>
                 </div>
                 <div>
-                  <span className="mb-1 block text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                  <span className="mb-1 block text-sm font-medium text-zinc-500 dark:text-zinc-400">
                     Referencia
                   </span>
                   <p className="font-mono text-sm text-zinc-900 dark:text-zinc-50">{product.reference}</p>
@@ -235,7 +235,7 @@ export function StockAdjustmentModal({ isOpen, onClose, onAdjust, product }: Sto
                 <div>
                   <label
                     htmlFor="stock-adjust-store"
-                    className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-zinc-600 dark:text-zinc-400"
+                    className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-zinc-600 dark:text-zinc-400"
                   >
                     <Store className="h-3.5 w-3.5 text-brand-lime" strokeWidth={1.75} />
                     Local
@@ -249,7 +249,7 @@ export function StockAdjustmentModal({ isOpen, onClose, onAdjust, product }: Sto
                     className={cn(inputBase, errors.storeQuantity && 'border-red-400')}
                     placeholder="0"
                   />
-                  <p className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400">
+                  <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
                     Actual:{' '}
                     <span className="font-medium tabular-nums text-zinc-700 dark:text-zinc-300">
                       {formatNumber(product.stock.store)} u.
@@ -267,7 +267,7 @@ export function StockAdjustmentModal({ isOpen, onClose, onAdjust, product }: Sto
                     )}
                   </p>
                   {errors.storeQuantity && (
-                    <p className="mt-1 text-xs text-red-500">{errors.storeQuantity}</p>
+                    <p className="mt-1 text-sm text-red-500">{errors.storeQuantity}</p>
                   )}
                 </div>
 
@@ -275,7 +275,7 @@ export function StockAdjustmentModal({ isOpen, onClose, onAdjust, product }: Sto
                   <div>
                     <label
                       htmlFor="stock-adjust-warehouse"
-                      className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-zinc-600 dark:text-zinc-400"
+                      className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-zinc-600 dark:text-zinc-400"
                     >
                       <Package className="h-3.5 w-3.5 text-brand-coral" strokeWidth={1.75} />
                       Bodega
@@ -293,7 +293,7 @@ export function StockAdjustmentModal({ isOpen, onClose, onAdjust, product }: Sto
                       className={cn(inputBase, errors.warehouseQuantity && 'border-red-400')}
                       placeholder="0"
                     />
-                    <p className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400">
+                    <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
                       Actual:{' '}
                       <span className="font-medium tabular-nums text-zinc-700 dark:text-zinc-300">
                         {formatNumber(product.stock.warehouse)} u.
@@ -311,7 +311,7 @@ export function StockAdjustmentModal({ isOpen, onClose, onAdjust, product }: Sto
                       )}
                     </p>
                     {errors.warehouseQuantity && (
-                      <p className="mt-1 text-xs text-red-500">{errors.warehouseQuantity}</p>
+                      <p className="mt-1 text-sm text-red-500">{errors.warehouseQuantity}</p>
                     )}
                   </div>
                 )}
@@ -332,13 +332,13 @@ export function StockAdjustmentModal({ isOpen, onClose, onAdjust, product }: Sto
               />
               <div className="mt-1 flex items-center justify-between gap-2">
                 {errors.reason ? (
-                  <p className="text-xs text-red-500">{errors.reason}</p>
+                  <p className="text-sm text-red-500">{errors.reason}</p>
                 ) : (
                   <span />
                 )}
                 <span
                   className={cn(
-                    'ml-auto text-[11px]',
+                    'ml-auto text-sm',
                     formData.reason.length > 0 && formData.reason.length < 10
                       ? 'text-red-500'
                       : 'text-zinc-500 dark:text-zinc-400'
@@ -394,12 +394,12 @@ export function StockAdjustmentModal({ isOpen, onClose, onAdjust, product }: Sto
             )}
 
             {errors.general && (
-              <p className="text-center text-xs text-red-500">{errors.general}</p>
+              <p className="text-center text-sm text-red-500">{errors.general}</p>
             )}
           </div>
 
           <footer
-            className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-zinc-100 bg-white/90 px-4 py-3 md:px-5 dark:border-zinc-800 dark:bg-zinc-950/90"
+            className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-zinc-100 bg-white px-4 py-3 md:px-5 dark:border-zinc-800 dark:bg-zinc-950"
             style={{ paddingBottom: `max(0.75rem, calc(env(safe-area-inset-bottom, 0px) + 0.5rem))` }}
           >
             <Button
@@ -408,11 +408,10 @@ export function StockAdjustmentModal({ isOpen, onClose, onAdjust, product }: Sto
               size="sm"
               onClick={onClose}
               disabled={submitting}
-              className="min-h-9"
-            >
+              >
               Cancelar
             </Button>
-            <Button type="submit" size="sm" disabled={submitting || !hasAnyChange} className="min-h-9">
+            <Button type="submit" size="sm" disabled={submitting || !hasAnyChange} >
               {submitting ? 'Actualizando…' : 'Actualizar stock'}
             </Button>
           </footer>

@@ -51,10 +51,12 @@ export default function TransferDetailPage() {
         setNotFound(true)
         return
       }
+      // Mostrar el traslado ya; la factura llega después
       setTransfer(t)
       setLoadingSale(true)
+      setLoading(false)
       try {
-        const s = await StoreStockTransferService.getTransferSale(transferId)
+        const s = await StoreStockTransferService.getTransferSale(t)
         setSale(s)
       } catch {
         setSale(null)

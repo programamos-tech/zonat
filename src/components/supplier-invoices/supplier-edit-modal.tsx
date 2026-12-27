@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils'
 import { toast } from 'sonner'
 
 const inputClass =
-  'w-full rounded-lg border border-zinc-200/90 bg-white px-3 py-2.5 text-sm text-zinc-900 transition-colors placeholder:text-zinc-400 focus:border-zinc-400 focus:outline-none focus:ring-1 focus:ring-zinc-400/30 dark:border-zinc-600 dark:bg-zinc-950/50 dark:text-zinc-100 dark:focus:border-zinc-500 dark:focus:ring-zinc-500/25'
+  'w-full rounded-xl border bg-white px-3 py-2.5 text-base text-zinc-900 transition-colors placeholder:text-zinc-400 dark:bg-zinc-950/50 dark:text-zinc-100 border-zinc-300 dark:border-zinc-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30'
 
 interface SupplierEditModalProps {
   isOpen: boolean
@@ -95,7 +95,7 @@ export function SupplierEditModal({ isOpen, onClose, supplierId, onSaved }: Supp
   return (
     <div className="zonat-modal-scrim fixed inset-0 z-[100] flex items-center justify-center p-3 backdrop-blur-sm sm:p-4 xl:left-60">
       <div
-        className="zonat-preserve-surface flex max-h-[min(90dvh,calc(100dvh-2rem))] w-full max-w-[min(28rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-700 dark:bg-zinc-900"
+        className="zonat-preserve-surface flex max-h-[min(90dvh,calc(100dvh-2rem))] w-full max-w-[min(28rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-700 dark:bg-zinc-900"
         role="dialog"
         aria-modal="true"
         aria-labelledby="supplier-edit-title"
@@ -106,11 +106,11 @@ export function SupplierEditModal({ isOpen, onClose, supplierId, onSaved }: Supp
             <div className="min-w-0">
               <h2
                 id="supplier-edit-title"
-                className="truncate text-lg font-semibold text-zinc-900 dark:text-zinc-50"
+                className="text-xl font-semibold truncate text-zinc-900 dark:text-zinc-50"
               >
                 Editar proveedor
               </h2>
-              <p className="mt-0.5 text-[11px] text-zinc-500 dark:text-zinc-400">
+              <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">
                 Actualiza los datos del proveedor
               </p>
             </div>
@@ -119,7 +119,7 @@ export function SupplierEditModal({ isOpen, onClose, supplierId, onSaved }: Supp
             type="button"
             variant="ghost"
             size="sm"
-            className="h-8 w-8 shrink-0 rounded-lg p-0 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
+            className="h-8 w-8 shrink-0 p-0 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
             onClick={onClose}
             disabled={saving}
           >
@@ -143,7 +143,7 @@ export function SupplierEditModal({ isOpen, onClose, supplierId, onSaved }: Supp
           <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col overflow-hidden">
             <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain p-4">
               <div className="space-y-2">
-                <Label htmlFor="supplier-name" className="text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                <Label htmlFor="supplier-name" className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
                   Nombre <span className="text-brand-coral">*</span>
                 </Label>
                 <Input
@@ -156,7 +156,7 @@ export function SupplierEditModal({ isOpen, onClose, supplierId, onSaved }: Supp
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="supplier-contact" className="text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                <Label htmlFor="supplier-contact" className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
                   Contacto
                 </Label>
                 <Input
@@ -169,7 +169,7 @@ export function SupplierEditModal({ isOpen, onClose, supplierId, onSaved }: Supp
               </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
-                  <Label htmlFor="supplier-phone" className="text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                  <Label htmlFor="supplier-phone" className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
                     Teléfono
                   </Label>
                   <Input
@@ -182,7 +182,7 @@ export function SupplierEditModal({ isOpen, onClose, supplierId, onSaved }: Supp
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="supplier-email" className="text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                  <Label htmlFor="supplier-email" className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
                     Correo
                   </Label>
                   <Input
@@ -197,7 +197,7 @@ export function SupplierEditModal({ isOpen, onClose, supplierId, onSaved }: Supp
                 </div>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="supplier-document" className="text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                <Label htmlFor="supplier-document" className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
                   NIT / documento
                 </Label>
                 <Input
@@ -211,7 +211,7 @@ export function SupplierEditModal({ isOpen, onClose, supplierId, onSaved }: Supp
               <div className="flex items-center justify-between gap-3 rounded-lg border border-zinc-200 px-3 py-3 dark:border-zinc-700">
                 <div>
                   <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">Proveedor activo</p>
-                  <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                  <p className="text-sm text-zinc-500 dark:text-zinc-400">
                     Si lo desactivas, no aparecerá al crear facturas nuevas.
                   </p>
                 </div>
@@ -234,7 +234,7 @@ export function SupplierEditModal({ isOpen, onClose, supplierId, onSaved }: Supp
               <Button
                 type="submit"
                 disabled={saving}
-                className="w-full border-0 bg-brand-lime text-white hover:bg-brand-lime-muted sm:w-auto"
+                className="w-full sm:w-auto"
               >
                 {saving ? 'Guardando…' : 'Guardar cambios'}
               </Button>

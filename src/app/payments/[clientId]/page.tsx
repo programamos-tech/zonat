@@ -5,17 +5,13 @@ import Link from 'next/link'
 import { useParams, useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
 import {
   CreditCard,
   DollarSign,
-  Clock,
-  CheckCircle,
-  AlertCircle,
-  XCircle,
   Star,
   ArrowLeft,
   Eye,
+  User,
   Wallet,
   ListChecks,
 } from 'lucide-react'
@@ -33,11 +29,11 @@ import {
 } from '@/lib/credit-bulk-payment'
 import { cn } from '@/lib/utils'
 import { cardShell } from '@/lib/card-shell'
+import { CreditStatusBadge } from '@/components/credits/credit-status-badge'
+import { ReportStat } from '@/components/reports/report-ui'
 import { UserAvatar } from '@/components/ui/user-avatar'
 import {
-  creditStatusBadgeClass,
-  creditStatusIconClass,
-  creditStatusLabel,
+  formatCreditDueDate,
   getEffectiveCreditStatus,
   isCreditCancelled,
 } from '@/lib/credit-status-ui'
@@ -273,49 +269,6 @@ export default function ClientCreditsPage() {
     }).format(amount)
   }
 
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('es-CO', {
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit'
-    })
-  }
-
-  const getDueDateClass = (dueDate: string) => {
-    const today = new Date()
-    const due = new Date(dueDate)
-    const diffDays = Math.ceil((due.getTime() - today.getTime()) / (1000 * 60 * 60 * 24))
-    if (diffDays < 0) {
-      return 'font-medium tabular-nums text-zinc-800 dark:text-zinc-200'
-    }
-    if (diffDays <= 7) {
-      return 'font-medium tabular-nums text-zinc-700 dark:text-zinc-300'
-    }
-    return 'tabular-nums text-zinc-600 dark:text-zinc-400'
-  }
-
-  const getStatusIcon = (status: string, credit?: Credit) => {
-    const ic = creditStatusIconClass(status, credit)
-    if (credit && isCreditCancelled(credit)) {
-      return <XCircle className={ic} />
-    }
-
-    switch (status) {
-      case 'completed':
-        return <CheckCircle className={ic} />
-      case 'partial':
-        return <Clock className={ic} />
-      case 'pending':
-        return <AlertCircle className={ic} />
-      case 'overdue':
-        return <XCircle className={ic} />
-      case 'cancelled':
-        return <XCircle className={ic} />
-      default:
-        return <AlertCircle className={ic} />
-    }
-  }
-
   const getCreditDescription = (credit: Credit): string => {
     // Generar ID del crédito con las primeras 2 letras del cliente + últimos 6 caracteres del UUID
     const clientInitials = credit.clientName
@@ -341,6 +294,12 @@ export default function ClientCreditsPage() {
     (sum, credit) => (credit.status === 'cancelled' ? sum : sum + credit.totalAmount),
     0
   )
+
+  const totalOverdue = payableCredits.reduce(
+    (sum, credit) => (getEffectiveCreditStatus(credit) === 'overdue' ? sum + credit.pendingAmount : sum),
+    0
+  )
+  const validCount = credits.filter((credit) => !isCreditCancelled(credit)).length
 
   // Calcular score del cliente (1-5 estrellas)
   const calculateClientScore = (): { stars: number; label: string; color: string; description: string } => {
@@ -450,108 +409,99 @@ export default function ClientCreditsPage() {
 
   return (
     <RoleProtectedRoute module="payments" requiredAction="view">
-      <div className="space-y-6 bg-gradient-to-b from-zinc-50/90 via-white to-zinc-50/80 py-4 dark:from-zinc-950 dark:via-zinc-950 dark:to-zinc-900 max-xl:pb-1 md:py-6">
-        <Card className={cn(cardShell, 'overflow-hidden')}>
-          <CardContent className="p-0">
-            <div className="flex flex-col gap-3 px-4 pt-4 pb-2 sm:flex-row sm:items-start sm:justify-between md:px-6 md:pt-5 md:pb-2">
-              <div className="flex min-w-0 flex-1 items-start gap-3">
-                <UserAvatar
-                  name={clientName || 'Cliente'}
-                  seed={clientId}
-                  size="sm"
-                  className="shrink-0 md:h-8 md:w-8 md:text-xs"
-                />
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2 md:gap-3">
-                    <h1 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 md:text-2xl">
-                      {clientName || 'Cliente'}
-                    </h1>
-                    <div
-                      className="flex items-center gap-1 rounded-lg border border-zinc-200/90 bg-zinc-50/80 px-2.5 py-1.5 dark:border-zinc-700 dark:bg-zinc-900/40"
-                      title={clientScore.description}
-                    >
-                      {Array.from({ length: 5 }).map((_, index) => (
-                        <Star
-                          key={index}
-                          className={cn(
-                            'h-3.5 w-3.5 md:h-4 md:w-4',
-                            index < clientScore.stars
-                              ? 'fill-zinc-500 text-zinc-500 dark:fill-zinc-400 dark:text-zinc-400'
-                              : 'fill-zinc-200 text-zinc-200 dark:fill-zinc-800 dark:text-zinc-800'
-                          )}
-                        />
-                      ))}
-                      <span className="ml-1.5 text-xs font-medium text-zinc-600 dark:text-zinc-400">
-                        {clientScore.label}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div className="flex w-full shrink-0 flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
-                {!isLoading && credits.length > 0 && payableCredits.length > 0 && (
-                  <Button
-                    type="button"
-                    variant={creditSelectionMode ? 'secondary' : 'outline'}
-                    size="sm"
-                    className="w-full sm:w-auto"
-                    onClick={toggleCreditSelectionMode}
-                  >
-                    {creditSelectionMode ? (
-                      <>Cancelar selección</>
-                    ) : (
-                      <>
-                        <ListChecks className="mr-2 h-4 w-4" strokeWidth={1.5} />
-                        Seleccionar créditos
-                      </>
-                    )}
-                  </Button>
-                )}
-                <Button
-                  onClick={() => router.push('/payments')}
-                  variant="outline"
-                  size="sm"
-                  className="w-full sm:w-auto"
-                >
-                  <ArrowLeft className="mr-2 h-4 w-4" strokeWidth={1.5} />
-                  Créditos
-                </Button>
-              </div>
-            </div>
-            <div className="h-px w-full shrink-0 bg-zinc-200 dark:bg-zinc-800" aria-hidden />
-            <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2 px-4 pb-4 pt-3 md:px-6 md:pb-5 md:pt-3">
-              <div>
-                <div className="mb-0.5 text-[11px] font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-500">
-                  Total créditos
-                </div>
-                <div className="text-lg font-semibold tabular-nums text-zinc-900 dark:text-zinc-50 md:text-xl">
-                  {formatCurrency(totalAmount)}
-                </div>
-              </div>
-              <div>
-                <div className="mb-0.5 text-[11px] font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-500">
-                  Total pagado
-                </div>
-                <div className="text-lg font-semibold tabular-nums text-zinc-700 dark:text-zinc-300 md:text-xl">
-                  {formatCurrency(totalPaid)}
-                </div>
-              </div>
-              <div>
-                <div className="mb-0.5 text-[11px] font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-500">
-                  Total adeudado
-                </div>
+      <div className="space-y-4 bg-white py-4 dark:bg-neutral-950 max-xl:pb-1 md:space-y-6 md:py-6">
+        <header className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex min-w-0 items-center gap-4">
+            <UserAvatar name={clientName || 'Cliente'} seed={clientId} size="lg" className="shrink-0" />
+            <div className="min-w-0">
+              <h1 className="break-words text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 md:text-3xl">
+                {clientName || 'Cliente'}
+              </h1>
+              {!isLoading && (
                 <div
-                  className={cn(
-                    'text-lg font-semibold tabular-nums md:text-xl text-zinc-900 dark:text-zinc-100',
-                    totalDebt === 0 && 'text-zinc-500 dark:text-zinc-500'
-                  )}
+                  className="mt-1 flex items-center gap-1 text-base text-zinc-500 dark:text-zinc-400"
+                  title={clientScore.description}
                 >
-                  {formatCurrency(totalDebt)}
+                  {Array.from({ length: 5 }).map((_, index) => (
+                    <Star
+                      key={index}
+                      aria-hidden
+                      className={cn(
+                        'h-4 w-4',
+                        index < clientScore.stars
+                          ? 'fill-amber-400 text-amber-400'
+                          : 'fill-zinc-200 text-zinc-200 dark:fill-zinc-800 dark:text-zinc-800'
+                      )}
+                    />
+                  ))}
+                  <span className="ml-1.5">{clientScore.label}</span>
                 </div>
-              </div>
+              )}
             </div>
-          </CardContent>
-        </Card>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              onClick={() => router.push('/payments')}
+              variant="outline"
+              size="sm"
+              className="h-11 flex-1 sm:flex-none"
+            >
+              <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden />
+              Volver
+            </Button>
+            <Link
+              href={`/clients/${clientId}`}
+              className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-lg border border-zinc-300 bg-white px-3.5 text-base font-medium text-zinc-800 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900/60 dark:text-zinc-100 dark:hover:bg-zinc-800 sm:flex-none"
+            >
+              <User className="h-4 w-4 shrink-0" aria-hidden />
+              Ver cliente
+            </Link>
+            {!isLoading && payableCredits.length > 0 && (
+              <Button
+                type="button"
+                variant={creditSelectionMode ? 'secondary' : 'outline'}
+                size="sm"
+                className="h-11 w-full sm:w-auto"
+                onClick={toggleCreditSelectionMode}
+              >
+                {creditSelectionMode ? (
+                  'Cancelar selección'
+                ) : (
+                  <>
+                    <ListChecks className="h-4 w-4 shrink-0" aria-hidden />
+                    Pagar varios
+                  </>
+                )}
+              </Button>
+            )}
+          </div>
+        </header>
+
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 [&>*:last-child]:col-span-2 md:[&>*:last-child]:col-span-1">
+          <ReportStat
+            label="Debe hoy"
+            value={isLoading ? undefined : formatCurrency(totalDebt)}
+            hint={
+              totalOverdue > 0 ? (
+                <span className="font-medium text-red-600 dark:text-red-400">{formatCurrency(totalOverdue)} ya vencido</span>
+              ) : totalDebt > 0 ? (
+                `${payableCredits.length} ${payableCredits.length === 1 ? 'factura pendiente' : 'facturas pendientes'}`
+              ) : (
+                'Está al día'
+              )
+            }
+          />
+          <ReportStat
+            label="Ha pagado"
+            value={isLoading ? undefined : formatCurrency(totalPaid)}
+            hint={totalAmount > 0 ? `${Math.round((totalPaid / totalAmount) * 100)}% de lo que ha llevado a crédito` : ''}
+          />
+          <ReportStat
+            label="Total a crédito"
+            value={isLoading ? undefined : formatCurrency(totalAmount)}
+            hint={`${validCount} ${validCount === 1 ? 'factura' : 'facturas'}`}
+          />
+        </div>
 
         {isLoading ? (
           <Card className={cn(cardShell, 'overflow-hidden')}>
@@ -577,7 +527,7 @@ export default function ClientCreditsPage() {
           <Card className={cn(cardShell, 'overflow-hidden')}>
             <div className="px-4 pt-4 pb-3 md:px-6 md:pt-5 md:pb-4">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-                <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">Créditos del cliente</h2>
+                <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-50">Facturas a crédito</h2>
                 {creditSelectionMode && selectedCredits.length > 0 && (
                   <div className="flex w-full flex-wrap items-center gap-2 rounded-lg border border-emerald-200/80 bg-emerald-50/90 px-3 py-2 dark:border-emerald-800/50 dark:bg-emerald-950/35 sm:w-auto sm:justify-end">
                     <span className="text-sm text-zinc-700 dark:text-zinc-300">
@@ -610,7 +560,7 @@ export default function ClientCreditsPage() {
                   <div
                     key={credit.id}
                     className={cn(
-                      'flex rounded-xl border border-zinc-200/90 bg-zinc-50/50 p-4 dark:border-zinc-800 dark:bg-zinc-950/30',
+                      'zonat-preserve-surface flex rounded-xl border border-zinc-200/90 bg-zinc-50/50 p-4 dark:border-zinc-800 dark:bg-zinc-950/30',
                       creditSelectionMode && 'gap-3'
                     )}
                   >
@@ -636,15 +586,16 @@ export default function ClientCreditsPage() {
                     >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <div className="font-mono text-sm font-semibold text-zinc-900 dark:text-zinc-50">
+                        <div className="text-base font-semibold text-zinc-900 dark:text-zinc-50">
                           #{getCreditDescription(credit)}
                         </div>
-                        <div className="mt-0.5 font-mono text-xs">
+                        <div className="mt-0.5 text-base">
                           {credit.saleId ? (
                             <Link
-                              href={`/sales/${credit.saleId}?from=${encodeURIComponent(`/payments/${clientId}`)}`}
+                              prefetch={false}
+                                href={`/sales/${credit.saleId}?from=${encodeURIComponent(`/payments/${clientId}`)}`}
                               onClick={(e) => e.stopPropagation()}
-                              className="text-blue-600 transition-colors hover:text-blue-700 hover:underline dark:text-blue-400 dark:hover:text-blue-300"
+                              className="text-emerald-700 hover:underline dark:text-emerald-400"
                               title="Ver detalle de la factura"
                             >
                               {credit.invoiceNumber}
@@ -654,20 +605,11 @@ export default function ClientCreditsPage() {
                           )}
                         </div>
                       </div>
-                      <Badge
-                        variant="outline"
-                        className={cn(
-                          'shrink-0 border px-2 py-0.5 text-[11px] font-normal',
-                          creditStatusBadgeClass(displayStatus, credit)
-                        )}
-                      >
-                        {getStatusIcon(displayStatus, credit)}
-                        {creditStatusLabel(displayStatus, credit)}
-                      </Badge>
+                      <CreditStatusBadge status={displayStatus} credit={credit} />
                     </div>
                     <dl className="mt-3 grid grid-cols-2 gap-2 border-t border-zinc-200/80 pt-3 text-left dark:border-zinc-800">
                       <div>
-                        <dt className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">Total adeudado</dt>
+                        <dt className="text-sm font-medium text-zinc-500">Debe</dt>
                         <dd
                           className={cn(
                             'mt-0.5 text-sm font-medium tabular-nums text-zinc-900 dark:text-zinc-100',
@@ -678,10 +620,10 @@ export default function ClientCreditsPage() {
                         </dd>
                       </div>
                       <div className="text-right">
-                        <dt className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">Vence</dt>
-                        <dd className="mt-0.5 text-sm tabular-nums">
+                        <dt className="text-sm font-medium text-zinc-500">Vence</dt>
+                        <dd className="mt-0.5 text-base tabular-nums">
                           {credit.dueDate ? (
-                            <span className={getDueDateClass(credit.dueDate)}>{formatDate(credit.dueDate)}</span>
+                            <span className="text-zinc-900 dark:text-zinc-100">{formatCreditDueDate(credit.dueDate)}</span>
                           ) : (
                             <span className="text-zinc-400">—</span>
                           )}
@@ -698,7 +640,7 @@ export default function ClientCreditsPage() {
                 <div className="overflow-x-auto">
                   <table
                     className={cn(
-                      'w-full border-collapse text-sm',
+                      'w-full border-collapse text-base',
                       creditSelectionMode ? 'min-w-[920px]' : 'min-w-[840px]'
                     )}
                   >
@@ -721,28 +663,28 @@ export default function ClientCreditsPage() {
                             ) : null}
                           </th>
                         )}
-                        <th className="whitespace-nowrap bg-zinc-50/80 px-4 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-zinc-500 dark:bg-zinc-900/50 dark:text-zinc-500">
+                        <th className="whitespace-nowrap pl-6 pr-4 py-3 text-left text-sm font-medium text-zinc-500 dark:text-zinc-500">
                           ID
                         </th>
-                        <th className="whitespace-nowrap bg-zinc-50/80 px-4 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-zinc-500 dark:bg-zinc-900/50 dark:text-zinc-500">
+                        <th className="whitespace-nowrap px-4 py-3 text-left text-sm font-medium text-zinc-500 dark:text-zinc-500">
                           Factura
                         </th>
-                        <th className="whitespace-nowrap bg-zinc-50/80 px-4 py-3 text-right text-[11px] font-medium uppercase tracking-wider text-zinc-500 dark:bg-zinc-900/50 dark:text-zinc-500">
+                        <th className="whitespace-nowrap px-4 py-3 text-right text-sm font-medium text-zinc-500 dark:text-zinc-500">
                           Total
                         </th>
-                        <th className="whitespace-nowrap bg-zinc-50/80 px-4 py-3 text-right text-[11px] font-medium uppercase tracking-wider text-zinc-500 dark:bg-zinc-900/50 dark:text-zinc-500">
+                        <th className="whitespace-nowrap px-4 py-3 text-right text-sm font-medium text-zinc-500 dark:text-zinc-500">
                           Pagado
                         </th>
-                        <th className="whitespace-nowrap bg-zinc-50/80 px-4 py-3 text-right text-[11px] font-medium uppercase tracking-wider text-zinc-500 dark:bg-zinc-900/50 dark:text-zinc-500">
-                          Total adeudado
+                        <th className="whitespace-nowrap px-4 py-3 text-right text-sm font-medium text-zinc-500 dark:text-zinc-500">
+                          Debe
                         </th>
-                        <th className="whitespace-nowrap bg-zinc-50/80 px-4 py-3 text-center text-[11px] font-medium uppercase tracking-wider text-zinc-500 dark:bg-zinc-900/50 dark:text-zinc-500">
+                        <th className="whitespace-nowrap px-4 py-3 text-left text-sm font-medium text-zinc-500 dark:text-zinc-500">
                           Estado
                         </th>
-                        <th className="whitespace-nowrap bg-zinc-50/80 px-4 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-zinc-500 dark:bg-zinc-900/50 dark:text-zinc-500">
+                        <th className="whitespace-nowrap px-4 py-3 text-left text-sm font-medium text-zinc-500 dark:text-zinc-500">
                           Vencimiento
                         </th>
-                        <th className="w-[5.5rem] bg-zinc-50/80 px-2 py-3 text-right text-[11px] font-medium uppercase tracking-wider text-zinc-500 dark:bg-zinc-900/50 dark:text-zinc-500">
+                        <th className="w-[6.5rem] py-3 pl-2 pr-6 text-right text-sm font-medium text-zinc-500 dark:text-zinc-500">
                           Acciones
                         </th>
                       </tr>
@@ -775,15 +717,16 @@ export default function ClientCreditsPage() {
                               )}
                             </td>
                           )}
-                          <td className="whitespace-nowrap px-4 py-3 font-mono text-xs font-medium text-zinc-900 dark:text-zinc-100">
+                          <td className="whitespace-nowrap py-3 pl-6 pr-4 tabular-nums text-zinc-900 dark:text-zinc-100">
                             #{getCreditDescription(credit)}
                           </td>
-                          <td className="whitespace-nowrap px-4 py-3 font-mono text-xs">
+                          <td className="whitespace-nowrap px-4 py-3 tabular-nums">
                             {credit.saleId ? (
                               <Link
+                                prefetch={false}
                                 href={`/sales/${credit.saleId}?from=${encodeURIComponent(`/payments/${clientId}`)}`}
                                 onClick={(e) => e.stopPropagation()}
-                                className="font-medium text-blue-600 transition-colors hover:text-blue-700 hover:underline dark:text-blue-400 dark:hover:text-blue-300"
+                                className="font-medium text-emerald-700 hover:underline dark:text-emerald-400"
                                 title="Ver detalle de la factura"
                               >
                                 {credit.invoiceNumber}
@@ -806,28 +749,17 @@ export default function ClientCreditsPage() {
                           >
                             {formatCurrency(credit.pendingAmount)}
                           </td>
-                          <td className="px-4 py-3 text-center">
-                            <Badge
-                              variant="outline"
-                              className={cn(
-                                'inline-flex border px-2 py-0.5 text-[11px] font-normal',
-                                creditStatusBadgeClass(displayStatus, credit)
-                              )}
-                            >
-                              <span className="flex items-center justify-center gap-1">
-                                {getStatusIcon(displayStatus, credit)}
-                                {creditStatusLabel(displayStatus, credit)}
-                              </span>
-                            </Badge>
+                          <td className="px-4 py-3">
+                            <CreditStatusBadge status={displayStatus} credit={credit} />
                           </td>
                           <td className="whitespace-nowrap px-4 py-3">
                             {credit.dueDate ? (
-                              <span className={getDueDateClass(credit.dueDate)}>{formatDate(credit.dueDate)}</span>
+                              <span className="text-zinc-900 dark:text-zinc-100">{formatCreditDueDate(credit.dueDate)}</span>
                             ) : (
                               <span className="text-zinc-400">—</span>
                             )}
                           </td>
-                          <td className="px-2 py-2 text-right" onClick={e => e.stopPropagation()}>
+                          <td className="py-2 pl-2 pr-4 text-right" onClick={e => e.stopPropagation()}>
                             <div className="flex flex-nowrap items-center justify-end gap-1">
                               {credit.pendingAmount > 0 &&
                                 !isCreditCancelled(credit) &&
@@ -836,7 +768,7 @@ export default function ClientCreditsPage() {
                                     type="button"
                                     size="icon"
                                     variant="outline"
-                                    className="h-8 w-8"
+                                    className="w-8"
                                     disabled={blockIndividualAbono}
                                     title={
                                       blockIndividualAbono
@@ -857,7 +789,7 @@ export default function ClientCreditsPage() {
                                 type="button"
                                 size="icon"
                                 variant="ghost"
-                                className="h-8 w-8"
+                                className="w-8"
                                 title="Ver detalle"
                                 aria-label="Ver detalle"
                                 onClick={() => goToCreditDetail(credit.id)}

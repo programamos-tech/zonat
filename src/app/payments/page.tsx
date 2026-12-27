@@ -1,12 +1,12 @@
 'use client'
 
-import { useState, useEffect, useMemo } from 'react'
-import { useSearchParams, useRouter } from 'next/navigation'
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
+import { useRouter } from 'next/navigation'
 import { CreditTable } from '@/components/payments/payment-table'
 import { CreditModal } from '@/components/credits/credit-modal'
 import { PaymentModal } from '@/components/credits/payment-modal'
 import { RoleProtectedRoute } from '@/components/auth/role-protected-route'
-import { aggregateCreditsDisplayStatus } from '@/lib/credit-status-ui'
+import { groupCreditsByClient, type ClientCredits } from '@/lib/credit-groups'
 import { Credit, PaymentRecord } from '@/types'
 import { CreditsService } from '@/lib/credits-service'
 import { bogotaDayRangeForInstant } from '@/lib/bogota-day'
@@ -14,111 +14,48 @@ import { useAuth } from '@/contexts/auth-context'
 
 export default function CreditsPage() {
   const router = useRouter()
-  const searchParams = useSearchParams()
   const { user } = useAuth()
-  const [credits, setCredits] = useState<Credit[]>([])
+  const [credits, setCredits] = useState<ClientCredits[]>([])
   const [isCreditModalOpen, setIsCreditModalOpen] = useState(false)
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false)
   const [selectedCredit, setSelectedCredit] = useState<Credit | null>(null)
   const [isLoading, setIsLoading] = useState(true)
-  const [initialSearch, setInitialSearch] = useState('')
+  const [loadFailed, setLoadFailed] = useState(false)
+  const lastLoad = useRef(0)
 
-  // Cargar créditos al montar el componente
-  useEffect(() => {
-    loadCredits()
-  }, [])
-  
-  // Escuchar cambios en el storeId del usuario y recargar créditos
-  useEffect(() => {
-    if (user) {
-      loadCredits()
-    }
-  }, [user?.storeId])
-
-  // Manejar parámetros de búsqueda de la URL
-  useEffect(() => {
-    const search = searchParams.get('search')
-    if (search) {
-      setInitialSearch(search)
-    }
-  }, [searchParams])
-
-
-  // Escuchar eventos de crédito cancelado para refrescar la vista
-  useEffect(() => {
-
-    const handleCreditCancelled = (event: CustomEvent) => {
-      loadCredits()
-    }
-
-    window.addEventListener('creditCancelled', handleCreditCancelled as EventListener)
-
-    return () => {
-
-      window.removeEventListener('creditCancelled', handleCreditCancelled as EventListener)
-    }
-  }, [])
-
-  const loadCredits = async () => {
+  const loadCredits = useCallback(async () => {
+    // Si hay varias cargas a la vez, solo cuenta la última
+    const request = ++lastLoad.current
+    setIsLoading(true)
     try {
-      setIsLoading(true)
-      // Solo cargar créditos - no cargar payment records aquí (se cargarán cuando se necesiten)
-      const creditsData = await CreditsService.getAllCredits()
-      
-      // Agrupar créditos por cliente
-      const groupedCredits = creditsData.reduce((acc, credit) => {
-        const key = credit.clientId
-        if (!acc[key]) {
-          acc[key] = {
-            clientId: credit.clientId,
-            clientName: credit.clientName,
-            credits: [],
-            totalAmount: 0,
-            paidAmount: 0,
-            pendingAmount: 0,
-          }
-        }
-        acc[key].credits.push(credit)
-        acc[key].totalAmount += Number(credit.totalAmount) || 0
-        acc[key].paidAmount += Number(credit.paidAmount) || 0
-        acc[key].pendingAmount +=
-          credit.status === 'cancelled' ? 0 : Number(credit.pendingAmount) || 0
-
-        return acc
-      }, {} as Record<string, any>)
-      
-      // Convertir a array
-      const consolidated = Object.values(groupedCredits).map(group => ({
-        ...group,
-        status: aggregateCreditsDisplayStatus(group.credits),
-        // Usar el primer crédito como referencia principal
-        id: group.credits[0].id,
-        invoiceNumber: `${group.credits.length} factura${group.credits.length > 1 ? 's' : ''}`,
-        dueDate: group.credits.sort((a: any, b: any) => 
-          new Date(b.dueDate || '').getTime() - new Date(a.dueDate || '').getTime()
-        )[0]?.dueDate,
-        lastPaymentDate: group.credits.sort((a: any, b: any) => 
-          new Date(b.lastPaymentDate || '').getTime() - new Date(a.lastPaymentDate || '').getTime()
-        )[0]?.lastPaymentDate,
-        lastPaymentAmount: group.credits[0].lastPaymentAmount,
-        lastPaymentUser: group.credits[0].lastPaymentUser,
-        createdAt: group.credits[0].createdAt
-      }))
-      
-      setCredits(consolidated as Credit[])
+      const all = await CreditsService.getAllCredits()
+      if (request !== lastLoad.current) return
+      setCredits(groupCreditsByClient(all))
+      setLoadFailed(false)
     } catch (error) {
-      // Error silencioso en producción
-      // Si es un error de tabla no encontrada, mostrar mensaje más útil
-      if (error instanceof Error && error.message.includes('relation "credits" does not exist')) {
-
-        setCredits([]) // Mostrar lista vacía en lugar de error
-      } else {
-        setCredits([]) // En caso de otros errores, mostrar lista vacía
-      }
+      if (request !== lastLoad.current) return
+      console.error('[Créditos] No cargaron:', error)
+      setCredits([])
+      setLoadFailed(true)
     } finally {
-      setIsLoading(false)
+      if (request === lastLoad.current) setIsLoading(false)
     }
-  }
+  }, [])
+
+  // Una sola carga cuando se conoce el usuario, y otra si cambia de tienda
+  const userId = user?.id
+  const storeId = user?.storeId
+  useEffect(() => {
+    if (!userId) return
+    setCredits([])
+    loadCredits()
+  }, [userId, storeId, loadCredits])
+
+  // Refrescar cuando se anula un crédito
+  useEffect(() => {
+    window.addEventListener('creditCancelled', loadCredits)
+    return () => window.removeEventListener('creditCancelled', loadCredits)
+  }, [loadCredits])
 
   const handleView = async (credit: Credit) => {
     // Navegar a la página del cliente
@@ -164,7 +101,7 @@ export default function CreditsPage() {
       const newPendingAmount = Math.max(0, selectedCredit.totalAmount - newPaidAmount)
       const newStatus = newPendingAmount <= 0 ? 'completed' : 'partial'
 
-      const updatedCredit = await CreditsService.updateCredit(selectedCredit.id, {
+      await CreditsService.updateCredit(selectedCredit.id, {
         paidAmount: newPaidAmount,
         pendingAmount: newPendingAmount,
         status: newStatus,
@@ -172,11 +109,6 @@ export default function CreditsPage() {
         lastPaymentDate: paymentData.paymentDate!,
         lastPaymentUser: paymentRecord.userId!
       })
-
-      // Actualizar el estado local
-      setCredits(prev => prev.map(credit => 
-        credit.id === selectedCredit.id ? updatedCredit : credit
-      ))
 
       setIsPaymentModalOpen(false)
       setSelectedCredit(null)
@@ -219,13 +151,14 @@ export default function CreditsPage() {
 
   return (
     <RoleProtectedRoute module="payments" requiredAction="view">
-      <div className="space-y-6 bg-gradient-to-b from-zinc-50/90 via-white to-zinc-50/80 py-6 dark:from-zinc-950 dark:via-zinc-950 dark:to-zinc-900 max-xl:pb-1">
+      <div className="space-y-4 bg-white py-4 dark:bg-neutral-950 max-xl:pb-1 md:space-y-6 md:py-6">
       <CreditTable
         todayPaymentsTotal={todayPaymentsTotal}
         credits={credits}
         onView={handleView}
         onCreate={handleCreate}
         isLoading={isLoading}
+        loadFailed={loadFailed}
         onRefresh={handleRefresh}
       />
 

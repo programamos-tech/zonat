@@ -581,15 +581,15 @@ export function CreditModal({ isOpen, onClose, onCreateCredit }: CreditModalProp
 
   const modal = (
     <div className={modalOverlayClass}>
-      <div className="zonat-preserve-surface flex h-[calc(100dvh-var(--zonat-topbar-height,3.25rem)-2rem)] max-h-[calc(100dvh-var(--zonat-topbar-height,3.25rem)-2rem)] w-full min-w-0 max-w-[min(1400px,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-700 dark:bg-zinc-900 sm:h-[calc(100dvh-var(--zonat-topbar-height,3.25rem)-2.5rem)] sm:max-h-[calc(100dvh-var(--zonat-topbar-height,3.25rem)-2.5rem)] xl:max-w-[min(1400px,calc(100vw-17rem))]">
+      <div className="zonat-preserve-surface flex h-[calc(100dvh-var(--zonat-topbar-height,3.25rem)-2rem)] max-h-[calc(100dvh-var(--zonat-topbar-height,3.25rem)-2rem)] w-full min-w-0 max-w-[min(1400px,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-700 dark:bg-zinc-900 sm:h-[calc(100dvh-var(--zonat-topbar-height,3.25rem)-2.5rem)] sm:max-h-[calc(100dvh-var(--zonat-topbar-height,3.25rem)-2.5rem)] xl:max-w-[min(1400px,calc(100vw-17rem))]">
         <div className="flex shrink-0 items-center justify-between gap-2 border-b border-zinc-200 bg-zinc-50/90 px-3 py-2.5 dark:border-zinc-700 dark:bg-zinc-950/80 sm:px-4">
           <div className="flex min-w-0 items-center gap-2">
             <CreditCard className="h-5 w-5 shrink-0 text-zinc-500 dark:text-zinc-300" strokeWidth={1.5} />
             <div className="min-w-0">
-              <h2 className="text-base font-semibold leading-tight tracking-tight text-zinc-900 dark:text-zinc-50">
+              <h2 className="text-xl font-semibold leading-tight tracking-tight text-zinc-900 dark:text-zinc-50">
                 Crear Venta a Crédito
               </h2>
-              <p className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-zinc-500 dark:text-zinc-400">
+              <p className="mt-0.5 line-clamp-2 text-sm leading-snug text-zinc-500 dark:text-zinc-400">
                 Crea una nueva venta a crédito y registra el crédito correspondiente.
               </p>
             </div>
@@ -599,7 +599,7 @@ export function CreditModal({ isOpen, onClose, onCreateCredit }: CreditModalProp
             onClick={handleClose}
             variant="ghost"
             size="sm"
-            className="h-8 min-h-0 w-8 shrink-0 rounded-lg p-0 text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+            className="h-8 min-h-0 w-8 shrink-0 p-0 text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
           >
             <X className="h-4 w-4" />
           </Button>
@@ -618,7 +618,7 @@ export function CreditModal({ isOpen, onClose, onCreateCredit }: CreditModalProp
                     <Package className={iconSection} strokeWidth={1.5} />
                     Productos
                   </CardTitle>
-                  <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                  <p className="text-sm text-zinc-500 dark:text-zinc-400">
                     Busca por nombre o referencia (búsqueda amplia desde 2 caracteres).
                   </p>
                 </div>
@@ -715,7 +715,7 @@ export function CreditModal({ isOpen, onClose, onCreateCredit }: CreditModalProp
                               </div>
                             </div>
                             {!hasStock && (
-                              <span className="flex-shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-200 border border-red-200 dark:border-red-700/50">
+                              <span className="flex-shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-sm font-medium bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-200 border border-red-200 dark:border-red-700/50">
                                 Sin stock
                               </span>
                             )}
@@ -743,7 +743,7 @@ export function CreditModal({ isOpen, onClose, onCreateCredit }: CreditModalProp
                             <div className="break-words font-medium text-zinc-900 dark:text-zinc-100">
                               {item.productName}
                             </div>
-                            <div className="break-words text-xs text-zinc-600 dark:text-zinc-400">
+                            <div className="break-words text-sm text-zinc-600 dark:text-zinc-400">
                               Ref: {reference} | Bodega: {warehouseStock} | Local: {localStock}
                             </div>
                           </div>
@@ -752,7 +752,7 @@ export function CreditModal({ isOpen, onClose, onCreateCredit }: CreditModalProp
                         {/* Controles de precio y cantidad */}
                         <div className="flex min-w-0 flex-wrap items-end gap-3">
                           <div className="min-w-0 flex-1">
-                            <label className="mb-2 block text-xs text-zinc-600 dark:text-zinc-400">
+                            <label className="mb-2 block text-sm text-zinc-600 dark:text-zinc-400">
                               Precio de venta
                             </label>
                             <input
@@ -770,7 +770,7 @@ export function CreditModal({ isOpen, onClose, onCreateCredit }: CreditModalProp
                           </div>
                           
                           <div>
-                            <label className="mb-2 block text-xs text-zinc-600 dark:text-zinc-400">
+                            <label className="mb-2 block text-sm text-zinc-600 dark:text-zinc-400">
                               Cantidad
                             </label>
                             <div className="flex items-center gap-1.5">
@@ -820,7 +820,7 @@ export function CreditModal({ isOpen, onClose, onCreateCredit }: CreditModalProp
                         {/* Total del producto */}
                         {item.totalPrice > 0 && (
                           <div className="flex min-w-0 items-center justify-between gap-2 border-t border-zinc-200 pt-1 dark:border-zinc-700">
-                            <span className="shrink-0 text-xs text-zinc-600 dark:text-zinc-400">Total:</span>
+                            <span className="shrink-0 text-sm text-zinc-600 dark:text-zinc-400">Total:</span>
                             <span className="min-w-0 break-all text-right font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">
                               ${item.totalPrice.toLocaleString('es-CO')}
                             </span>
@@ -837,7 +837,7 @@ export function CreditModal({ isOpen, onClose, onCreateCredit }: CreditModalProp
                   <div className="mt-2 overflow-hidden rounded-lg border border-red-300/80 bg-red-50 p-2 dark:border-red-700/60 dark:bg-red-950/40">
                     <div className="flex min-w-0 items-start gap-2">
                       <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-red-600 dark:text-red-400" />
-                      <div className="min-w-0 break-words text-xs font-medium text-red-800 dark:text-red-200">
+                      <div className="min-w-0 break-words text-sm font-medium text-red-800 dark:text-red-200">
                         {stockAlert.message}
                       </div>
                     </div>
@@ -856,7 +856,7 @@ export function CreditModal({ isOpen, onClose, onCreateCredit }: CreditModalProp
                     <User className={iconSection} strokeWidth={1.5} />
                     Cliente
                   </CardTitle>
-                  <p className="text-xs text-zinc-500 dark:text-zinc-400">Quién recibe la venta a crédito.</p>
+                  <p className="text-sm text-zinc-500 dark:text-zinc-400">Quién recibe la venta a crédito.</p>
                 </div>
                 <div className={modalSectionDividerClass} aria-hidden />
               </CardHeader>
@@ -882,7 +882,7 @@ export function CreditModal({ isOpen, onClose, onCreateCredit }: CreditModalProp
                 </div>
                 
                 {selectedClient && (
-                  <div className="rounded-lg border border-zinc-200/90 bg-zinc-50/90 p-3 text-xs leading-relaxed dark:border-zinc-700 dark:bg-zinc-950/40">
+                  <div className="rounded-lg border border-zinc-200/90 bg-zinc-50/90 p-3 text-sm leading-relaxed dark:border-zinc-700 dark:bg-zinc-950/40">
                     <div className="text-zinc-600 dark:text-zinc-400">
                       <div className="font-medium text-zinc-900 dark:text-zinc-100">
                         {selectedClient.name}
@@ -917,7 +917,7 @@ export function CreditModal({ isOpen, onClose, onCreateCredit }: CreditModalProp
                     />
                   </div>
                   <div>
-                    <label className="mb-2 block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                    <label className="mb-2 block text-sm font-medium text-zinc-600 dark:text-zinc-400">
                       Observaciones (opcional)
                     </label>
                     <textarea
@@ -943,7 +943,7 @@ export function CreditModal({ isOpen, onClose, onCreateCredit }: CreditModalProp
                 </CardHeader>
                 <CardContent className={cn(cardBodyCompact, 'min-w-0')}>
                   {selectedProducts.length === 0 ? (
-                    <p className="py-2 text-center text-xs text-zinc-500 dark:text-zinc-400">
+                    <p className="py-2 text-center text-sm text-zinc-500 dark:text-zinc-400">
                       Selecciona productos para ver el resumen
                     </p>
                   ) : (
@@ -955,7 +955,7 @@ export function CreditModal({ isOpen, onClose, onCreateCredit }: CreditModalProp
                               <div className="truncate font-medium text-zinc-900 dark:text-zinc-100">
                                 {item.productName}
                               </div>
-                              <div className="break-words text-xs text-zinc-600 dark:text-zinc-400">
+                              <div className="break-words text-sm text-zinc-600 dark:text-zinc-400">
                                 {item.quantity} x ${item.unitPrice.toLocaleString('es-CO')}
                               </div>
                             </div>
@@ -983,10 +983,10 @@ export function CreditModal({ isOpen, onClose, onCreateCredit }: CreditModalProp
                             onChange={(e) => setIncludeTax(e.target.checked)}
                             className="h-3.5 w-3.5 shrink-0 rounded border-zinc-300 bg-white text-emerald-600 focus:ring-2 focus:ring-emerald-500/40 dark:border-zinc-600 dark:bg-zinc-800"
                           />
-                          <span className="text-xs text-zinc-700 dark:text-zinc-300">Incluir IVA (19%)</span>
+                          <span className="text-sm text-zinc-700 dark:text-zinc-300">Incluir IVA (19%)</span>
                         </div>
                         {includeTax && (
-                          <span className="min-w-0 break-all text-right text-xs font-semibold tabular-nums text-zinc-700 dark:text-zinc-300">
+                          <span className="min-w-0 break-all text-right text-sm font-semibold tabular-nums text-zinc-700 dark:text-zinc-300">
                             ${calculateTax().toLocaleString('es-CO')}
                           </span>
                         )}

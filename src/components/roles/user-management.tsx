@@ -6,7 +6,7 @@ import { useAuth } from '@/contexts/auth-context'
 import { User, Permission, Store } from '@/types'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardDescription } from '@/components/ui/card'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
@@ -95,14 +95,6 @@ const roleDescriptions = {
   'inventario': 'Solo productos (permisos según lo que marques abajo)',
   'gestor_tienda_virtual': 'Gestiona imágenes y precios del catálogo público /tienda',
 }
-
-/** Mismo patrón que facturador / búsqueda unificada (select nativo + chevron) */
-const nativeSelectChevronStyle = {
-  backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2371717a' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")`,
-  backgroundRepeat: 'no-repeat',
-  backgroundPosition: 'right 0.65rem center',
-  backgroundSize: '1rem'
-} as const
 
 export function UserManagement() {
   const { user: currentUser, getAllUsers, createUser, updateUser, deleteUser } = useAuth()
@@ -465,36 +457,23 @@ export function UserManagement() {
   return (
     <div className="space-y-4 md:space-y-6">
       {/* Header */}
-      <Card className={cardShell}>
-        <CardHeader className="p-4 md:p-6">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-            <div className="min-w-0 flex-1">
-              <CardTitle className="flex flex-wrap items-center gap-2.5 text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 md:text-xl">
-                <Users
-                  className="h-5 w-5 shrink-0 text-brand-coral"
-                  strokeWidth={1.5}
-                  aria-hidden
-                />
-                <span>Gestión de usuarios</span>
-              </CardTitle>
-              <p className="mt-1.5 text-sm text-zinc-500 dark:text-zinc-400">
-                Administra los usuarios y sus permisos del sistema
-              </p>
-            </div>
-            <Button
-              type="button"
-              variant="default"
-              size="sm"
-              onClick={openCreateModal}
-              className="h-9 shrink-0 gap-2 rounded-lg border-0 bg-brand-lime px-4 text-sm font-medium text-white shadow-none hover:translate-y-0 hover:bg-brand-lime-muted hover:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand-lime)]/45 [&_svg]:text-white"
-            >
-              <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden />
-              <span className="hidden sm:inline">Nuevo usuario</span>
-              <span className="sm:hidden">Nuevo</span>
-            </Button>
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-3xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
+              Usuarios y roles
+            </h1>
           </div>
-        </CardHeader>
-      </Card>
+          <p className="mt-1 text-base text-zinc-500 dark:text-zinc-400">Quién entra al sistema y qué puede hacer</p>
+        </div>
+        <div className="flex w-full items-center gap-2 sm:w-auto">
+          <Button type="button" size="sm" onClick={openCreateModal} className="h-11 flex-1 text-base sm:flex-none">
+            <Plus className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden />
+            <span className="hidden sm:inline">Nuevo usuario</span>
+            <span className="sm:hidden">Nuevo</span>
+          </Button>
+        </div>
+      </header>
 
       {/* Modal de creación */}
       {isCreateModalOpen &&
@@ -503,15 +482,15 @@ export function UserManagement() {
         createPortal(
           (
             <div className="zonat-modal-scrim fixed inset-0 z-[100] flex items-center justify-center p-3 backdrop-blur-sm sm:p-4 xl:left-60">
-              <div className="zonat-preserve-surface flex w-full max-w-[min(52rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-700 dark:bg-zinc-900">
+              <div className="zonat-preserve-surface flex w-full max-w-[min(52rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-700 dark:bg-zinc-900">
                 <div className="flex shrink-0 items-center justify-between gap-3 border-b border-zinc-200/90 px-4 py-2.5 sm:px-5">
                   <div className="flex min-w-0 items-center gap-2.5">
                     <UserCheck className="h-5 w-5 shrink-0 text-brand-lime" strokeWidth={1.5} aria-hidden />
                     <div className="min-w-0">
-                      <h2 className="text-base font-semibold leading-tight tracking-tight text-zinc-900 dark:text-zinc-50">
+                      <h2 className="text-lg font-semibold leading-tight tracking-tight text-zinc-900 dark:text-zinc-50">
                         Crear usuario
                       </h2>
-                      <p className="mt-0.5 text-[11px] text-zinc-500 dark:text-zinc-400">
+                      <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">
                         Datos, rol y permisos del nuevo usuario
                       </p>
                     </div>
@@ -540,39 +519,39 @@ export function UserManagement() {
                         </div>
                         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                           <div>
-                            <Label className="text-xs font-medium text-zinc-600 dark:text-zinc-400">Nombre completo *</Label>
+                            <Label className="text-sm font-medium text-zinc-600 dark:text-zinc-400">Nombre completo *</Label>
                             <input
                               type="text"
                               value={formData.name}
                               onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                              className="mt-1 h-9 w-full rounded-lg border border-zinc-200 bg-white px-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-400/25 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+                              className="mt-1 h-11 w-full rounded-xl border bg-white px-3 text-base text-zinc-900 placeholder:text-zinc-400 dark:bg-zinc-950 dark:text-zinc-100 border-zinc-300 dark:border-zinc-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
                               placeholder="Ej: Juan Pérez"
                             />
                           </div>
                           <div>
-                            <Label className="text-xs font-medium text-zinc-600 dark:text-zinc-400">Email *</Label>
+                            <Label className="text-sm font-medium text-zinc-600 dark:text-zinc-400">Email *</Label>
                             <input
                               type="email"
                               value={formData.email}
                               onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                              className="mt-1 h-9 w-full rounded-lg border border-zinc-200 bg-white px-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-400/25 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+                              className="mt-1 h-11 w-full rounded-xl border bg-white px-3 text-base text-zinc-900 placeholder:text-zinc-400 dark:bg-zinc-950 dark:text-zinc-100 border-zinc-300 dark:border-zinc-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
                               placeholder="juan@zonat.com"
                             />
                           </div>
                           <div>
-                            <Label className="text-xs font-medium text-zinc-600 dark:text-zinc-400">Contraseña *</Label>
+                            <Label className="text-sm font-medium text-zinc-600 dark:text-zinc-400">Contraseña *</Label>
                             <input
                               type="password"
                               value={formData.password}
                               onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                              className="mt-1 h-9 w-full rounded-lg border border-zinc-200 bg-white px-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-400/25 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+                              className="mt-1 h-11 w-full rounded-xl border bg-white px-3 text-base text-zinc-900 placeholder:text-zinc-400 dark:bg-zinc-950 dark:text-zinc-100 border-zinc-300 dark:border-zinc-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
                               placeholder="Mínimo 6 caracteres"
                             />
                           </div>
                           <div>
-                            <Label className="text-xs font-medium text-zinc-600 dark:text-zinc-400">Rol *</Label>
+                            <Label className="text-sm font-medium text-zinc-600 dark:text-zinc-400">Rol *</Label>
                             <Select value={formData.role} onValueChange={applyRolePermissions}>
-                              <SelectTrigger className="mt-1 h-9 w-full rounded-lg border border-zinc-200 bg-white px-3 text-sm dark:border-zinc-700 dark:bg-zinc-950">
+                              <SelectTrigger className="mt-1 h-11 w-full rounded-xl border border-zinc-300 bg-white px-3 text-base dark:border-zinc-700 dark:bg-zinc-950">
                                 <SelectValue />
                               </SelectTrigger>
                               <SelectContent>
@@ -585,7 +564,7 @@ export function UserManagement() {
                             </Select>
                           </div>
                         </div>
-                        <p className="mt-2 line-clamp-2 text-[11px] leading-snug text-zinc-500 dark:text-zinc-400">
+                        <p className="mt-2 line-clamp-2 text-sm leading-snug text-zinc-500 dark:text-zinc-400">
                           {roleDescriptions[formData.role as keyof typeof roleDescriptions]}
                         </p>
                         <div className="mt-2.5 flex items-center gap-2.5">
@@ -601,7 +580,7 @@ export function UserManagement() {
                         </div>
                         {canManageStores && (
                           <div className="mt-2.5">
-                            <Label className="flex items-center gap-1.5 text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                            <Label className="flex items-center gap-1.5 text-sm font-medium text-zinc-600 dark:text-zinc-400">
                               <StoreIcon className="h-3.5 w-3.5" aria-hidden />
                               Tienda
                             </Label>
@@ -612,7 +591,7 @@ export function UserManagement() {
                                 setFormData({ ...formData, storeId: value === MAIN_STORE_ID ? '' : value })
                               }}
                             >
-                              <SelectTrigger className="mt-1 h-9 w-full rounded-lg border border-zinc-200 bg-white px-3 text-sm dark:border-zinc-700 dark:bg-zinc-950">
+                              <SelectTrigger className="mt-1 h-11 w-full rounded-xl border border-zinc-300 bg-white px-3 text-base dark:border-zinc-700 dark:bg-zinc-950">
                                 <SelectValue placeholder="Seleccionar tienda" />
                               </SelectTrigger>
                               <SelectContent>
@@ -653,7 +632,7 @@ export function UserManagement() {
                               onChange={() => toggleModule(module.value)}
                               className="h-3.5 w-3.5 shrink-0 rounded border-zinc-300 accent-[color:var(--brand-lime)] dark:border-zinc-600"
                             />
-                            <span className="truncate text-xs font-medium text-zinc-900 dark:text-zinc-100">{module.label}</span>
+                            <span className="truncate text-sm font-medium text-zinc-900 dark:text-zinc-100">{module.label}</span>
                           </label>
                         ))}
                       </div>
@@ -678,7 +657,7 @@ export function UserManagement() {
                     type="button"
                     size="sm"
                     onClick={handleCreateUser}
-                    className="h-9 w-full border-0 bg-brand-lime text-sm font-medium text-white shadow-none hover:translate-y-0 hover:bg-brand-lime-muted sm:w-auto [&_svg]:text-white"
+                    className="w-full sm:w-auto"
                   >
                     <UserCheck className="mr-2 h-4 w-4" strokeWidth={1.5} aria-hidden />
                     Crear usuario
@@ -691,58 +670,52 @@ export function UserManagement() {
         )}
 
       {/* Search and Filters — input nativo + selects nativos (misma línea base que facturador / logs) */}
-      <Card className={cardShell}>
-        <CardContent className="p-3 md:p-4">
-          <div className="flex flex-col gap-2 md:h-11 md:min-h-[2.75rem] md:flex-row md:gap-0 md:overflow-hidden md:rounded-xl md:border md:border-zinc-200/90 md:bg-white md:shadow-sm dark:md:border-zinc-700 dark:md:bg-zinc-950">
-            <div className="group relative min-w-0 flex-1">
-              <span className="sr-only">Buscar usuario</span>
-              <Search
-                className="pointer-events-none absolute left-3 top-1/2 z-[1] h-4 w-4 -translate-y-1/2 text-zinc-400 transition-colors group-focus-within:text-brand-lime"
-                strokeWidth={1.5}
-                aria-hidden
-              />
-              <input
-                id="search"
-                type="search"
-                autoComplete="off"
-                placeholder="Buscar usuario..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="h-11 w-full min-w-0 rounded-lg border border-zinc-200/90 bg-white py-2 pl-10 pr-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-400/25 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 md:h-full md:rounded-none md:border-0 md:focus-visible:ring-inset md:focus-visible:ring-2 md:focus-visible:ring-zinc-400/25 dark:md:bg-transparent dark:md:focus-visible:ring-zinc-500/20"
-              />
-            </div>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:contents">
-              <select
-                id="roleFilter"
-                value={roleFilter}
-                onChange={(e) => setRoleFilter(e.target.value)}
-                className="h-11 w-full min-w-0 cursor-pointer appearance-none rounded-lg border border-zinc-200/90 bg-white px-3 py-2 pr-9 text-sm text-zinc-900 focus:border-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-400/25 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 md:h-full md:w-[min(18rem,32vw)] md:min-w-[14rem] md:shrink-0 md:rounded-none md:border-0 md:border-l md:border-zinc-200 md:focus-visible:ring-inset md:focus-visible:ring-2 md:focus-visible:ring-zinc-400/25 dark:md:border-zinc-700 dark:md:bg-zinc-950 dark:md:focus-visible:ring-zinc-500/20"
-                style={nativeSelectChevronStyle}
-                aria-label="Filtrar por rol"
-              >
-                <option value="all">Todos los roles</option>
-                {roleOptions.map((role) => (
-                  <option key={role.value} value={role.value}>
-                    {role.label}
-                  </option>
-                ))}
-              </select>
-              <select
-                id="statusFilter"
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
-                className="h-11 w-full min-w-0 cursor-pointer appearance-none rounded-lg border border-zinc-200/90 bg-white px-3 py-2 pr-9 text-sm text-zinc-900 focus:border-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-400/25 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 md:h-full md:w-44 md:shrink-0 md:rounded-none md:border-0 md:border-l md:border-zinc-200 md:focus-visible:ring-inset md:focus-visible:ring-2 md:focus-visible:ring-zinc-400/25 dark:md:border-zinc-700 dark:md:bg-zinc-950 dark:md:focus-visible:ring-zinc-500/20"
-                style={nativeSelectChevronStyle}
-                aria-label="Filtrar por estado"
-              >
-                <option value="all">Todos</option>
-                <option value="active">Activos</option>
-                <option value="inactive">Inactivos</option>
-              </select>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+        <div className="relative min-w-0 flex-1">
+          <span className="sr-only">Buscar usuario</span>
+          <Search
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"
+            strokeWidth={1.5}
+            aria-hidden
+          />
+          <input
+            id="search"
+            type="search"
+            autoComplete="off"
+            placeholder="Buscar usuario..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="h-11 w-full pl-10 pr-3 placeholder:text-zinc-500 rounded-xl border border-zinc-300 bg-white text-base text-zinc-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:border-zinc-700 dark:bg-zinc-900/60 dark:text-zinc-100"
+          />
+        </div>
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:contents">
+          <select
+            id="roleFilter"
+            value={roleFilter}
+            onChange={(e) => setRoleFilter(e.target.value)}
+            className="h-11 w-full px-3 rounded-xl border border-zinc-300 bg-white text-base text-zinc-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:border-zinc-700 dark:bg-zinc-900/60 dark:text-zinc-100 lg:w-auto lg:min-w-[180px]"
+            aria-label="Filtrar por rol"
+          >
+            <option value="all">Todos los roles</option>
+            {roleOptions.map((role) => (
+              <option key={role.value} value={role.value}>
+                {role.label}
+              </option>
+            ))}
+          </select>
+          <select
+            id="statusFilter"
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            className="h-11 w-full px-3 rounded-xl border border-zinc-300 bg-white text-base text-zinc-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:border-zinc-700 dark:bg-zinc-900/60 dark:text-zinc-100 lg:w-auto lg:min-w-[180px]"
+            aria-label="Filtrar por estado"
+          >
+            <option value="all">Todos</option>
+            <option value="active">Activos</option>
+            <option value="inactive">Inactivos</option>
+          </select>
+        </div>
+      </div>
 
       {/* Users List */}
       <Card className={cardShell}>
@@ -752,7 +725,7 @@ export function UserManagement() {
               <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-zinc-200/80 bg-zinc-50/80 text-zinc-400 dark:border-zinc-700 dark:bg-zinc-900/60">
                 <Users className="h-6 w-6" strokeWidth={1.5} aria-hidden />
               </div>
-              <h3 className="mt-4 text-base font-semibold text-zinc-900 dark:text-zinc-100">
+              <h3 className="text-base font-semibold mt-4 text-zinc-900 dark:text-zinc-100">
                 No se encontraron usuarios
               </h3>
               <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
@@ -763,7 +736,7 @@ export function UserManagement() {
                 variant="default"
                 size="sm"
                 onClick={openCreateModal}
-                className="mt-4 h-9 gap-2 rounded-lg border-0 bg-brand-lime px-4 text-sm font-medium text-white shadow-none hover:translate-y-0 hover:bg-brand-lime-muted hover:shadow-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand-lime)]/45 [&_svg]:text-white"
+                className="mt-4 gap-2 px-4"
               >
                 <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden />
                 Nuevo usuario
@@ -800,16 +773,16 @@ export function UserManagement() {
                           />
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-2">
-                              <span className="text-xs tabular-nums text-zinc-400 dark:text-zinc-500">#{index + 1}</span>
-                              <h3 className="truncate text-sm font-semibold text-zinc-900 dark:text-zinc-50" title={user.name}>
+                              <span className="text-sm tabular-nums text-zinc-400 dark:text-zinc-500">#{index + 1}</span>
+                              <h3 className="text-base font-semibold truncate text-zinc-900 dark:text-zinc-50" title={user.name}>
                                 {user.name}
                               </h3>
                             </div>
-                            <p className="truncate text-xs text-zinc-500 dark:text-zinc-400" title={user.email}>
+                            <p className="truncate text-sm text-zinc-500 dark:text-zinc-400" title={user.email}>
                               {user.email}
                             </p>
                             <p
-                              className="truncate text-xs text-zinc-500 dark:text-zinc-400"
+                              className="truncate text-sm text-zinc-500 dark:text-zinc-400"
                               title={roleOptions.find(r => r.value === user.role)?.label || user.role}
                             >
                               {roleOptions.find(r => r.value === user.role)?.label || user.role}
@@ -817,7 +790,7 @@ export function UserManagement() {
                           </div>
                         </div>
                         <span
-                          className={`inline-flex shrink-0 items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-medium ${
+                          className={`inline-flex shrink-0 items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium ${
                             user.isActive
                               ? 'border-[color:var(--brand-lime)]/35 bg-brand-lime-soft text-[color:var(--brand-lime-muted)] dark:border-[color:var(--brand-lime)]/30 dark:text-brand-lime'
                               : 'border-zinc-600 bg-zinc-800/60 text-zinc-400 dark:border-zinc-600'
@@ -830,22 +803,22 @@ export function UserManagement() {
 
                       <div className="grid grid-cols-2 gap-2 border-t border-zinc-200/80 pt-2 dark:border-zinc-800">
                         <div className="text-center">
-                          <div className="mb-0.5 text-[10px] font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+                          <div className="mb-0.5 text-sm font-medium text-zinc-500 dark:text-zinc-400">
                             Rol
                           </div>
                           <div
-                            className="truncate text-xs font-medium text-zinc-900 dark:text-zinc-100"
+                            className="truncate text-sm font-medium text-zinc-900 dark:text-zinc-100"
                             title={roleOptions.find(r => r.value === user.role)?.label || user.role}
                           >
                             {roleOptions.find(r => r.value === user.role)?.label || user.role}
                           </div>
                         </div>
                         <div className="text-center">
-                          <div className="mb-0.5 text-[10px] font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+                          <div className="mb-0.5 text-sm font-medium text-zinc-500 dark:text-zinc-400">
                             Último acceso
                           </div>
                           <div
-                            className="truncate text-xs font-medium text-zinc-900 dark:text-zinc-100"
+                            className="truncate text-sm font-medium text-zinc-900 dark:text-zinc-100"
                             title={formatDateTime(user.lastLogin || '')}
                           >
                             {formatDateTime(user.lastLogin || '').split(',')[0]}
@@ -855,7 +828,7 @@ export function UserManagement() {
 
                       <div className="flex items-center justify-between gap-2 border-t border-zinc-200/80 pt-2 dark:border-zinc-800">
                         <p
-                          className="min-w-0 flex-1 truncate text-xs text-zinc-500 dark:text-zinc-400"
+                          className="min-w-0 flex-1 truncate text-sm text-zinc-500 dark:text-zinc-400"
                           title={user.lastLogin ? formatDateTime(user.lastLogin) : undefined}
                         >
                           {user.lastLogin ? formatDateTime(user.lastLogin) : 'Nunca ha iniciado sesión'}
@@ -905,7 +878,7 @@ export function UserManagement() {
                         />
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
-                            <h3 className="font-semibold text-zinc-900 dark:text-zinc-50">{user.name}</h3>
+                            <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-50">{user.name}</h3>
                             <span
                               className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium ${
                                 user.isActive
@@ -920,12 +893,12 @@ export function UserManagement() {
                               )}
                               {user.isActive ? 'Activo' : 'Inactivo'}
                             </span>
-                            <span className="inline-flex items-center rounded-md border border-zinc-300/90 bg-transparent px-2 py-0.5 text-xs font-medium text-zinc-700 dark:border-zinc-600 dark:text-zinc-200">
+                            <span className="inline-flex items-center rounded-md border border-zinc-300/90 bg-transparent px-2 py-0.5 text-sm font-medium text-zinc-700 dark:border-zinc-600 dark:text-zinc-200">
                               {roleOptions.find(r => r.value === user.role)?.label || user.role}
                             </span>
                           </div>
                           <p className="truncate text-sm text-zinc-500 dark:text-zinc-400">{user.email}</p>
-                          <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+                          <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">
                             Último acceso:{' '}
                             {user.lastLogin ? new Date(user.lastLogin).toLocaleString() : 'Nunca'}
                           </p>
@@ -971,15 +944,15 @@ export function UserManagement() {
         createPortal(
           (
             <div className="zonat-modal-scrim fixed inset-0 z-[100] flex items-center justify-center p-3 backdrop-blur-sm sm:p-4 xl:left-60">
-              <div className="zonat-preserve-surface flex w-full max-w-[min(52rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-700 dark:bg-zinc-900">
+              <div className="zonat-preserve-surface flex w-full max-w-[min(52rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-700 dark:bg-zinc-900">
                 <div className="flex shrink-0 items-center justify-between gap-3 border-b border-zinc-200/90 px-4 py-2.5 sm:px-5">
                   <div className="flex min-w-0 items-center gap-2.5">
                     <UserCheck className="h-5 w-5 shrink-0 text-brand-lime" strokeWidth={1.5} aria-hidden />
                     <div className="min-w-0">
-                      <h2 className="text-base font-semibold leading-tight tracking-tight text-zinc-900 dark:text-zinc-50">
+                      <h2 className="text-lg font-semibold leading-tight tracking-tight text-zinc-900 dark:text-zinc-50">
                         Editar usuario
                       </h2>
-                      <p className="mt-0.5 text-[11px] text-zinc-500 dark:text-zinc-400">
+                      <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">
                         Datos, rol y permisos
                       </p>
                     </div>
@@ -1005,7 +978,7 @@ export function UserManagement() {
                         </div>
                         <div className="space-y-2.5">
                           <div>
-                            <Label htmlFor="editName" className="text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                            <Label htmlFor="editName" className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
                               Nombre completo
                             </Label>
                             <Input
@@ -1016,7 +989,7 @@ export function UserManagement() {
                             />
                           </div>
                           <div>
-                            <Label htmlFor="editEmail" className="text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                            <Label htmlFor="editEmail" className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
                               Email
                             </Label>
                             <Input
@@ -1028,7 +1001,7 @@ export function UserManagement() {
                             />
                           </div>
                           <div>
-                            <Label htmlFor="editPassword" className="text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                            <Label htmlFor="editPassword" className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
                               Nueva contraseña (opcional)
                             </Label>
                             <Input
@@ -1049,13 +1022,13 @@ export function UserManagement() {
                           Rol y estado
                         </div>
                         <div>
-                          <Label htmlFor="editRole" className="text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                          <Label htmlFor="editRole" className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
                             Rol
                           </Label>
                           <Select value={formData.role} onValueChange={applyRolePermissions}>
                             <SelectTrigger
                               id="editRole"
-                              className="mt-1 h-9 rounded-lg border border-zinc-200 bg-white px-3 text-sm shadow-none dark:border-zinc-700 dark:bg-zinc-950"
+                              className="mt-1 h-11 rounded-xl border border-zinc-300 bg-white px-3 text-base shadow-none dark:border-zinc-700 dark:bg-zinc-950"
                             >
                               <SelectValue />
                             </SelectTrigger>
@@ -1067,7 +1040,7 @@ export function UserManagement() {
                               ))}
                             </SelectContent>
                           </Select>
-                          <p className="mt-1.5 line-clamp-2 text-[11px] leading-snug text-zinc-500 dark:text-zinc-400">
+                          <p className="mt-1.5 line-clamp-2 text-sm leading-snug text-zinc-500 dark:text-zinc-400">
                             {roleDescriptions[formData.role as keyof typeof roleDescriptions]}
                           </p>
                         </div>
@@ -1084,7 +1057,7 @@ export function UserManagement() {
                         </div>
                         {canManageStores && (
                           <div className="mt-2.5">
-                            <Label htmlFor="editStore" className="flex items-center gap-1.5 text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                            <Label htmlFor="editStore" className="flex items-center gap-1.5 text-sm font-medium text-zinc-600 dark:text-zinc-400">
                               <StoreIcon className="h-3.5 w-3.5 text-zinc-500" aria-hidden />
                               Tienda
                             </Label>
@@ -1097,7 +1070,7 @@ export function UserManagement() {
                             >
                               <SelectTrigger
                                 id="editStore"
-                                className="mt-1 h-9 rounded-lg border border-zinc-200 bg-white px-3 text-sm shadow-none dark:border-zinc-700 dark:bg-zinc-950"
+                                className="mt-1 h-11 rounded-xl border border-zinc-300 bg-white px-3 text-base shadow-none dark:border-zinc-700 dark:bg-zinc-950"
                               >
                                 <SelectValue placeholder="Seleccionar tienda" />
                               </SelectTrigger>
@@ -1139,7 +1112,7 @@ export function UserManagement() {
                               onChange={() => toggleModule(module.value)}
                               className="h-3.5 w-3.5 shrink-0 rounded border-zinc-300 accent-[color:var(--brand-lime)] dark:border-zinc-600"
                             />
-                            <span className="truncate text-xs font-medium text-zinc-900 dark:text-zinc-100">{module.label}</span>
+                            <span className="truncate text-sm font-medium text-zinc-900 dark:text-zinc-100">{module.label}</span>
                           </label>
                         ))}
                       </div>
@@ -1161,7 +1134,7 @@ export function UserManagement() {
                     type="button"
                     size="sm"
                     onClick={handleUpdateUser}
-                    className="h-9 w-full border-0 bg-brand-lime text-sm font-medium text-white shadow-none hover:translate-y-0 hover:bg-brand-lime-muted sm:w-auto"
+                    className="w-full sm:w-auto"
                   >
                     Actualizar usuario
                   </Button>

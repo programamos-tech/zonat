@@ -51,7 +51,7 @@ export function Footer() {
               programamos.st
             </span>
             {storeLabel && (
-              <span className="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5 truncate max-w-[140px]" title={storeLabel}>
+              <span className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 truncate max-w-[140px]" title={storeLabel}>
                 {storeLabel}
               </span>
             )}

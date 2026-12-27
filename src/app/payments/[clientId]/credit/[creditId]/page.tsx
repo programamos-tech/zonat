@@ -5,16 +5,9 @@ import Link from 'next/link'
 import { useParams, useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
 import {
-  CreditCard,
-  Calendar,
   DollarSign,
-  FileText,
   ArrowLeft,
-  Clock,
-  CheckCircle,
-  AlertCircle,
   XCircle
 } from 'lucide-react'
 import { RoleProtectedRoute } from '@/components/auth/role-protected-route'
@@ -22,15 +15,17 @@ import { Credit, PaymentRecord } from '@/types'
 import { CreditsService } from '@/lib/credits-service'
 import { PaymentModal } from '@/components/credits/payment-modal'
 import { UserAvatar } from '@/components/ui/user-avatar'
-import { cn } from '@/lib/utils'
+import { CreditStatusBadge } from '@/components/credits/credit-status-badge'
+import { ReportCard, ReportEmpty, ReportSkeleton, ReportStat, ReportTable } from '@/components/reports/report-ui'
+import { bogotaDateLabel } from '@/lib/bogota-day'
 import { cardShell } from '@/lib/card-shell'
 import {
-  creditStatusBadgeClass,
-  creditStatusIconClass,
-  creditStatusLabel,
+  formatCreditDueDate,
   getEffectiveCreditStatus,
   isCreditCancelled,
 } from '@/lib/credit-status-ui'
+
+const METHOD_LABEL: Record<string, string> = { cash: 'Efectivo', transfer: 'Transferencia', mixed: 'Mixto' }
 
 function getCreditDescription(credit: Credit): string {
   const clientInitials = credit.clientName
@@ -50,7 +45,7 @@ export default function CreditDetailPage() {
   const creditId = params.creditId as string
 
   const [credit, setCredit] = useState<Credit | null>(null)
-  const [paymentHistory, setPaymentHistory] = useState<PaymentRecord[]>([])
+  const [paymentHistory, setPaymentHistory] = useState<PaymentRecord[] | null | undefined>(undefined)
   const [isLoading, setIsLoading] = useState(true)
   const [notFound, setNotFound] = useState(false)
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false)
@@ -62,13 +57,6 @@ export default function CreditDetailPage() {
       minimumFractionDigits: 0
     }).format(amount)
 
-  const formatDate = (dateString: string) =>
-    new Date(dateString).toLocaleDateString('es-CO', {
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit'
-    })
-
   const formatDateTime = (dateString: string) =>
     new Date(dateString).toLocaleString('es-CO', {
       year: 'numeric',
@@ -77,51 +65,6 @@ export default function CreditDetailPage() {
       hour: '2-digit',
       minute: '2-digit'
     })
-
-  const getDueDateClass = (dueDate: string) => {
-    const today = new Date()
-    const due = new Date(dueDate)
-    const diffDays = Math.ceil((due.getTime() - today.getTime()) / (1000 * 60 * 60 * 24))
-    if (diffDays < 0) return 'font-medium tabular-nums text-zinc-800 dark:text-zinc-200'
-    if (diffDays <= 7) return 'font-medium tabular-nums text-zinc-700 dark:text-zinc-300'
-    return 'tabular-nums text-zinc-600 dark:text-zinc-400'
-  }
-
-  const getStatusIcon = (status: string, c?: Credit) => {
-    const ic = creditStatusIconClass(status, c)
-    if (c && isCreditCancelled(c)) {
-      return <XCircle className={ic} />
-    }
-    switch (status) {
-      case 'completed':
-        return <CheckCircle className={ic} />
-      case 'partial':
-        return <Clock className={ic} />
-      case 'pending':
-        return <AlertCircle className={ic} />
-      case 'overdue':
-        return <XCircle className={ic} />
-      case 'cancelled':
-        return <XCircle className={ic} />
-      default:
-        return <AlertCircle className={ic} />
-    }
-  }
-
-  const getPaymentMethodIcon = (method: string) => {
-    const ic = 'h-3.5 w-3.5 shrink-0'
-    switch (method) {
-      case 'cash':
-        return <DollarSign className={ic} strokeWidth={1.5} />
-      case 'transfer':
-        return <CreditCard className={ic} strokeWidth={1.5} />
-      default:
-        return <CreditCard className={ic} strokeWidth={1.5} />
-    }
-  }
-
-  const getPaymentMethodBadgeClass = () =>
-    'border-zinc-200/90 bg-zinc-50/90 text-zinc-700 dark:border-zinc-700 dark:bg-zinc-900/50 dark:text-zinc-300'
 
   const loadCredit = useCallback(async () => {
     try {
@@ -134,8 +77,9 @@ export default function CreditDetailPage() {
       }
       setCredit(c)
       setNotFound(false)
-      const history = await CreditsService.getPaymentHistory(creditId).catch(() => [])
-      setPaymentHistory(history)
+      // El crédito se ve de una vez; los abonos llegan un momento después
+      setIsLoading(false)
+      setPaymentHistory(await CreditsService.getPaymentHistory(c).catch(() => null))
     } catch {
       setNotFound(true)
       setCredit(null)
@@ -184,18 +128,20 @@ export default function CreditDetailPage() {
     }
   }
 
+  const canPay =
+    credit !== null && credit.pendingAmount > 0 && !isCreditCancelled(credit) && credit.status !== 'cancelled'
   const creditDisplayStatus = credit ? getEffectiveCreditStatus(credit) : 'pending'
 
   return (
     <RoleProtectedRoute module="payments" requiredAction="view">
-      <div className="min-h-screen space-y-6 bg-gradient-to-b from-zinc-50/90 via-white to-zinc-50/80 py-4 pb-24 dark:from-zinc-950 dark:via-zinc-950 dark:to-zinc-900 md:py-6 xl:pb-8">
+      <div className="min-h-screen space-y-4 bg-white py-4 pb-24 dark:bg-neutral-950 md:space-y-6 md:py-6 xl:pb-8">
         {isLoading && (
           <div className="flex items-center gap-2">
             <Button
               type="button"
               variant="outline"
               size="icon"
-              className="h-9 w-9"
+              className="w-9"
               title="Volver al cliente"
               aria-label="Volver al cliente"
               onClick={() => router.push(`/payments/${clientId}`)}
@@ -225,293 +171,119 @@ export default function CreditDetailPage() {
           </Card>
         ) : (
           <>
-            <Card className={cardShell}>
-              <CardContent className="p-4 md:p-6">
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                  <div className="min-w-0 flex-1">
-                    <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-3 sm:gap-x-6 md:gap-8">
-                      <div className="flex min-w-0 max-w-full items-center gap-2.5 sm:gap-3">
-                        <UserAvatar
-                          name={credit.clientName}
-                          seed={clientId}
-                          size="sm"
-                          className="shrink-0"
-                        />
-                        <div className="min-w-0">
-                          <div className="mb-0.5 text-[11px] font-medium uppercase tracking-wide text-zinc-500">
-                            Cliente
-                          </div>
-                          <p
-                            className="truncate text-base font-semibold leading-snug text-zinc-900 dark:text-zinc-50 sm:text-lg"
-                            title={credit.clientName}
-                          >
-                            {credit.clientName}
-                          </p>
-                        </div>
-                      </div>
-                      <span
-                        className="hidden h-9 w-px shrink-0 bg-zinc-200 dark:bg-zinc-700 sm:block"
-                        aria-hidden
-                      />
-                      <div className="min-w-0">
-                        <div className="mb-0.5 text-[11px] font-medium uppercase tracking-wide text-zinc-500">
-                          ID crédito
-                        </div>
-                        <h1 className="font-mono text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-xl">
-                          #{getCreditDescription(credit)}
-                        </h1>
-                      </div>
-                      <span
-                        className="hidden h-9 w-px shrink-0 bg-zinc-200 dark:bg-zinc-700 sm:block"
-                        aria-hidden
-                      />
-                      <div className="min-w-0">
-                        <div className="mb-0.5 text-[11px] font-medium uppercase tracking-wide text-zinc-500">
-                          Factura
-                        </div>
-                        {credit.saleId ? (
-                          <Link
-                            href={`/sales/${credit.saleId}?from=${encodeURIComponent(`/payments/${clientId}/credit/${creditId}`)}`}
-                            className="inline-flex items-center gap-1 font-mono text-sm font-medium text-blue-600 transition-colors hover:text-blue-700 hover:underline dark:text-blue-400 dark:hover:text-blue-300 sm:text-base"
-                            title="Ver detalle de la factura"
-                          >
-                            {credit.invoiceNumber}
-                          </Link>
-                        ) : (
-                          <p className="font-mono text-sm font-medium text-zinc-600 dark:text-zinc-400 sm:text-base">
-                            {credit.invoiceNumber}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
-                      <div>
-                        <div className="mb-0.5 text-[11px] font-medium uppercase tracking-wide text-zinc-500">
-                          Valor factura
-                        </div>
-                        <div className="text-sm font-semibold tabular-nums text-zinc-900 dark:text-zinc-50">
-                          {formatCurrency(credit.totalAmount)}
-                        </div>
-                      </div>
-                      <div>
-                        <div className="mb-0.5 text-[11px] font-medium uppercase tracking-wide text-zinc-500">
-                          Pagado
-                        </div>
-                        <div className="text-sm font-semibold tabular-nums text-zinc-600 dark:text-zinc-400">
-                          {formatCurrency(credit.paidAmount)}
-                        </div>
-                      </div>
-                      <div>
-                        <div className="mb-0.5 text-[11px] font-medium uppercase tracking-wide text-zinc-500">
-                          Total adeudado
-                        </div>
-                        <div
-                          className={cn(
-                            'text-sm font-semibold tabular-nums text-zinc-900 dark:text-zinc-100',
-                            credit.pendingAmount === 0 && 'text-zinc-500 dark:text-zinc-500'
-                          )}
-                        >
-                          {formatCurrency(credit.pendingAmount)}
-                        </div>
-                      </div>
-                      <div>
-                        <div className="mb-0.5 text-[11px] font-medium uppercase tracking-wide text-zinc-500">
-                          Estado
-                        </div>
-                        <Badge
-                          variant="outline"
-                          className={cn(
-                            'flex w-fit items-center gap-1 border px-2 py-0.5 text-[11px] font-normal',
-                            creditStatusBadgeClass(creditDisplayStatus, credit)
-                          )}
-                        >
-                          {getStatusIcon(creditDisplayStatus, credit)}
-                          {creditStatusLabel(creditDisplayStatus, credit)}
-                        </Badge>
-                      </div>
-                    </div>
-
-                    {credit.dueDate && (
-                      <div className="mt-4 border-t border-zinc-200/90 pt-4 dark:border-zinc-800">
-                        <div className="flex flex-wrap items-center gap-2 text-sm">
-                          <Calendar className="h-3.5 w-3.5 shrink-0 text-zinc-400" strokeWidth={1.5} />
-                          <span className="text-zinc-500">Vencimiento:</span>
-                          <span className={getDueDateClass(credit.dueDate)}>{formatDate(credit.dueDate)}</span>
-                        </div>
-                      </div>
+            <header className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+              <div className="flex min-w-0 items-center gap-4">
+                <UserAvatar name={credit.clientName} seed={clientId} size="lg" className="shrink-0" />
+                <div className="min-w-0">
+                  <h1 className="break-words text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 md:text-3xl">
+                    {credit.clientName}
+                  </h1>
+                  <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-base text-zinc-500 dark:text-zinc-400">
+                    <span>Crédito #{getCreditDescription(credit)}</span>
+                    {credit.saleId ? (
+                      <Link
+                        href={`/sales/${credit.saleId}?from=${encodeURIComponent(`/payments/${clientId}/credit/${creditId}`)}`}
+                        className="font-medium text-emerald-700 hover:underline dark:text-emerald-400"
+                        title="Ver detalle de la factura"
+                      >
+                        Factura {credit.invoiceNumber}
+                      </Link>
+                    ) : (
+                      <span>Factura {credit.invoiceNumber}</span>
                     )}
-                  </div>
-
-                  <div className="flex shrink-0 items-center gap-1">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="icon"
-                      className="h-9 w-9"
-                      title="Volver al cliente"
-                      aria-label="Volver al cliente"
-                      onClick={() => router.push(`/payments/${clientId}`)}
-                    >
-                      <ArrowLeft className="h-4 w-4" strokeWidth={1.5} />
-                    </Button>
-                    {credit.pendingAmount > 0 &&
-                      !isCreditCancelled(credit) &&
-                      credit.status !== 'cancelled' && (
-                        <Button
-                          type="button"
-                          size="icon"
-                          className="h-9 w-9 shrink-0"
-                          title="Abonar"
-                          aria-label="Abonar"
-                          onClick={() => setIsPaymentModalOpen(true)}
-                        >
-                          <DollarSign className="h-4 w-4" strokeWidth={1.5} />
-                        </Button>
-                      )}
+                    <CreditStatusBadge status={creditDisplayStatus} credit={credit} />
                   </div>
                 </div>
-              </CardContent>
-            </Card>
+              </div>
+              <div className="flex items-center gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="h-11 flex-1 sm:flex-none"
+                  onClick={() => router.push(`/payments/${clientId}`)}
+                >
+                  <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden />
+                  Volver
+                </Button>
+                {canPay && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    className="h-11 flex-1 sm:flex-none"
+                    onClick={() => setIsPaymentModalOpen(true)}
+                  >
+                    <DollarSign className="h-4 w-4 shrink-0" aria-hidden />
+                    Abonar
+                  </Button>
+                )}
+              </div>
+            </header>
 
-            <Card className={cardShell}>
-              <CardContent className="p-4 md:p-6">
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                  <div>
-                    <div className="mb-0.5 text-[11px] font-medium uppercase tracking-wide text-zinc-500">
-                      Fecha de creación
-                    </div>
-                    <div className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
-                      {formatDateTime(credit.createdAt)}
-                    </div>
-                  </div>
-                  {credit.createdByName && (
-                    <div>
-                      <div className="mb-0.5 text-[11px] font-medium uppercase tracking-wide text-zinc-500">
-                        Registrado por
-                      </div>
-                      <div className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
-                        {credit.createdByName}
-                      </div>
-                    </div>
-                  )}
-                  {credit.lastPaymentDate && (
-                    <div>
-                      <div className="mb-0.5 text-[11px] font-medium uppercase tracking-wide text-zinc-500">
-                        Último abono
-                      </div>
-                      <div className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
-                        {formatDateTime(credit.lastPaymentDate)}
-                      </div>
-                    </div>
-                  )}
-                  {credit.lastPaymentAmount != null && credit.lastPaymentAmount > 0 && (
-                    <div>
-                      <div className="mb-0.5 text-[11px] font-medium uppercase tracking-wide text-zinc-500">
-                        Monto último abono
-                      </div>
-                      <div className="text-sm font-medium tabular-nums text-zinc-800 dark:text-zinc-200">
-                        {formatCurrency(credit.lastPaymentAmount)}
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                <div className="mt-8">
-                  <div className="mb-3">
-                    <h2 className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm font-semibold text-zinc-900 dark:text-zinc-50">
-                      <span className="inline-flex items-center gap-2">
-                        <FileText className="h-4 w-4 shrink-0 text-zinc-400" strokeWidth={1.5} />
-                        Historial de abonos ({paymentHistory.length})
-                      </span>
-                    </h2>
-                    <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-                      Abonos registrados para{' '}
-                      <span className="font-medium text-zinc-700 dark:text-zinc-300">{credit.clientName}</span>
-                      {' · '}
-                      crédito #{getCreditDescription(credit)}
-                    </p>
-                  </div>
-
-                  {paymentHistory.length === 0 ? (
-                    <div className="rounded-xl border border-dashed border-zinc-200 bg-zinc-50/50 py-8 text-center dark:border-zinc-700 dark:bg-zinc-950/30">
-                      <p className="text-sm text-zinc-500 dark:text-zinc-400">
-                        No hay abonos registrados para {credit.clientName}
-                      </p>
-                    </div>
+            <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+              <ReportStat
+                label="Debe"
+                value={formatCurrency(credit.pendingAmount)}
+                hint={credit.pendingAmount > 0 ? `de ${formatCurrency(credit.totalAmount)}` : 'No debe nada'}
+              />
+              <ReportStat
+                label="Ha pagado"
+                value={formatCurrency(credit.paidAmount)}
+                hint={credit.totalAmount > 0 ? `${Math.round((credit.paidAmount / credit.totalAmount) * 100)}% de la factura` : ''}
+              />
+              <ReportStat
+                label={creditDisplayStatus === 'overdue' ? 'Venció' : 'Vence'}
+                value={formatCreditDueDate(credit.dueDate)}
+                hint={
+                  creditDisplayStatus === 'overdue' ? (
+                    <span className="font-medium text-red-600 dark:text-red-400">Está vencido</span>
                   ) : (
-                    <div className="space-y-2">
-                      {paymentHistory.map(payment => (
-                        <div
-                          key={payment.id}
-                          className="rounded-xl border border-zinc-200/90 bg-zinc-50/50 p-3 dark:border-zinc-800 dark:bg-zinc-950/30"
-                        >
-                          <div className="grid grid-cols-1 items-center gap-3 md:grid-cols-4">
-                            <div className="flex items-center gap-2">
-                              <DollarSign
-                                className="h-4 w-4 shrink-0 text-zinc-400 dark:text-zinc-500"
-                                strokeWidth={1.5}
-                              />
-                              <div>
-                                <div className="mb-0.5 text-[11px] font-medium uppercase tracking-wide text-zinc-500">
-                                  Monto
-                                </div>
-                                <div className="text-base font-semibold tabular-nums text-zinc-900 dark:text-zinc-50">
-                                  {formatCurrency(payment.amount)}
-                                </div>
-                              </div>
-                            </div>
-                            <div>
-                              <div className="mb-0.5 text-[11px] font-medium uppercase tracking-wide text-zinc-500">
-                                Método
-                              </div>
-                              <Badge
-                                variant="outline"
-                                className={cn(
-                                  getPaymentMethodBadgeClass(),
-                                  'flex w-fit items-center gap-1 border px-2 py-0.5 text-[11px] font-normal'
-                                )}
-                              >
-                                {getPaymentMethodIcon(payment.paymentMethod)}
-                                {payment.paymentMethod === 'cash'
-                                  ? 'Efectivo'
-                                  : payment.paymentMethod === 'transfer'
-                                    ? 'Transferencia'
-                                    : payment.paymentMethod}
-                              </Badge>
-                            </div>
-                            <div>
-                              <div className="mb-0.5 text-[11px] font-medium uppercase tracking-wide text-zinc-500">
-                                Registrado por
-                              </div>
-                              <div className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
-                                {payment.userName}
-                              </div>
-                            </div>
-                            <div>
-                              <div className="mb-0.5 text-[11px] font-medium uppercase tracking-wide text-zinc-500">
-                                Fecha
-                              </div>
-                              <div className="text-sm font-medium tabular-nums text-zinc-900 dark:text-zinc-100">
-                                {formatDateTime(payment.paymentDate)}
-                              </div>
-                            </div>
-                          </div>
-                          {payment.description && (
-                            <div className="mt-2 border-t border-zinc-200/90 pt-2 dark:border-zinc-800">
-                              <div className="mb-0.5 text-[11px] font-medium uppercase tracking-wide text-zinc-500">
-                                Descripción
-                              </div>
-                              <p className="text-sm text-zinc-700 dark:text-zinc-300">{payment.description}</p>
-                            </div>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
+                    ''
+                  )
+                }
+              />
+              <ReportStat
+                label="Se creó"
+                value={bogotaDateLabel(credit.createdAt, { day: 'numeric', month: 'short', year: 'numeric' })}
+                hint={credit.createdByName ? `Por ${credit.createdByName}` : ''}
+              />
+            </div>
+
+            <ReportCard title={paymentHistory?.length ? `Abonos (${paymentHistory.length})` : 'Abonos'}>
+              {paymentHistory === undefined ? (
+                <ReportSkeleton className="h-24 w-full" />
+              ) : paymentHistory === null ? (
+                <ReportEmpty>No se pudieron cargar los abonos.</ReportEmpty>
+              ) : paymentHistory.length === 0 ? (
+                <ReportEmpty>Todavía no tiene abonos.</ReportEmpty>
+              ) : (
+                <ReportTable
+                  headers={['Fecha', 'Pago', 'Valor']}
+                  rows={paymentHistory.map((payment) => {
+                    const cancelled = payment.status === 'cancelled'
+                    return {
+                      id: payment.id,
+                      cells: [
+                        <span key="fecha" className="block">
+                          <span className="block">{formatDateTime(payment.paymentDate)}</span>
+                          <span className="block text-sm text-zinc-500 dark:text-zinc-400">
+                            Registró {payment.userName}
+                            {payment.description ? `. ${payment.description}` : ''}
+                          </span>
+                        </span>,
+                        METHOD_LABEL[payment.paymentMethod] || payment.paymentMethod,
+                        <span key="valor">
+                          <span className={cancelled ? 'text-zinc-400 line-through' : 'font-semibold'}>
+                            {formatCurrency(payment.amount)}
+                          </span>
+                          {cancelled && <span className="block text-sm text-red-600 dark:text-red-400">Anulado</span>}
+                        </span>,
+                      ],
+                    }
+                  })}
+                />
+              )}
+            </ReportCard>
 
             <PaymentModal
               isOpen={isPaymentModalOpen}

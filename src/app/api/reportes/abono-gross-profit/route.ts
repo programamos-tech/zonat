@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase'
 import { getRequestUser, userHasPermission } from '@/lib/api-auth'
+import { fetchAllPages, runPool } from '@/lib/supabase-pages'
 
 type SaleItemRow = {
   sale_id: string
@@ -9,6 +10,17 @@ type SaleItemRow = {
   unit_price: number
   discount: number | null
   discount_type: string | null
+}
+
+/** Consulta por lotes de ids (una lista muy larga no cabe en la URL), varios a la vez. */
+async function fetchByIds<T>(
+  ids: string[],
+  page: (chunk: string[], from: number, to: number) => PromiseLike<{ data: unknown; error: { message: string } | null }>
+): Promise<T[]> {
+  const chunks: string[][] = []
+  for (let i = 0; i < ids.length; i += 100) chunks.push(ids.slice(i, i + 100))
+  const parts = await runPool(chunks, 6, (chunk) => fetchAllPages<T>((from, to) => page(chunk, from, to)))
+  return parts.flat()
 }
 
 function saleMarginFromItems(
@@ -56,30 +68,34 @@ export async function POST(request: NextRequest) {
       )
     }
 
+    if (storeId && !/^[0-9a-f-]{36}$/i.test(storeId)) {
+      return NextResponse.json({ error: 'storeId inválido' }, { status: 400 })
+    }
+
     const MAIN_STORE_ID = '00000000-0000-0000-0000-000000000001'
 
-    let paymentsQuery = supabaseAdmin
-      .from('payment_records')
-      .select('id, amount, payment_id, status, payment_date, store_id')
-      .gte('payment_date', startDate)
-      .lte('payment_date', endDate)
-      .limit(10000)
+    const storeFilter =
+      !storeId || storeId === MAIN_STORE_ID
+        ? `store_id.is.null,store_id.eq.${MAIN_STORE_ID}`
+        : `store_id.eq.${storeId}`
 
-    if (!storeId || storeId === MAIN_STORE_ID) {
-      paymentsQuery = paymentsQuery.or(
-        `store_id.is.null,store_id.eq.${MAIN_STORE_ID}`
-      )
-    } else {
-      paymentsQuery = paymentsQuery.eq('store_id', storeId)
-    }
+    const paymentRows = await fetchAllPages<{
+      id: string
+      amount: number
+      payment_id: string
+      status: string | null
+    }>((from, to) =>
+      supabaseAdmin
+        .from('payment_records')
+        .select('id, amount, payment_id, status')
+        .gte('payment_date', startDate)
+        .lte('payment_date', endDate)
+        .or(storeFilter)
+        .order('id')
+        .range(from, to)
+    )
 
-    const { data: paymentRows, error: paymentsError } = await paymentsQuery
-    if (paymentsError) {
-      console.error('[abono-gross-profit] payments', paymentsError)
-      return NextResponse.json({ error: paymentsError.message }, { status: 500 })
-    }
-
-    const activePayments = (paymentRows || []).filter(
+    const activePayments = paymentRows.filter(
       (p) => p.status !== 'cancelled' && Number(p.amount) > 0
     )
     if (activePayments.length === 0) {
@@ -95,16 +111,10 @@ export async function POST(request: NextRequest) {
     )
 
     const saleIdByPaymentId = new Map<string, string>()
-    for (let i = 0; i < paymentIds.length; i += 100) {
-      const chunk = paymentIds.slice(i, i + 100)
-      const { data: pays } = await supabaseAdmin
-        .from('payments')
-        .select('id, sale_id')
-        .in('id', chunk)
-      for (const p of pays || []) {
-        if (p.sale_id) saleIdByPaymentId.set(p.id, p.sale_id)
-      }
-    }
+    const pays = await fetchByIds<{ id: string; sale_id: string | null }>(paymentIds, (chunk, from, to) =>
+      supabaseAdmin.from('payments').select('id, sale_id').in('id', chunk).order('id').range(from, to)
+    )
+    for (const p of pays) if (p.sale_id) saleIdByPaymentId.set(p.id, p.sale_id)
 
     const paymentsWithSale = activePayments
       .map((p) => ({
@@ -123,47 +133,44 @@ export async function POST(request: NextRequest) {
       })
     }
 
-    const { data: sales, error: salesError } = await supabaseAdmin
-      .from('sales')
-      .select('id, total, status')
-      .in('id', saleIds)
-
-    if (salesError) {
-      console.error('[abono-gross-profit] sales', salesError)
-      return NextResponse.json({ error: salesError.message }, { status: 500 })
-    }
+    const [sales, items, credits] = await Promise.all([
+      fetchByIds<{ id: string; total: number; status: string }>(saleIds, (chunk, from, to) =>
+        supabaseAdmin.from('sales').select('id, total, status').in('id', chunk).order('id').range(from, to)
+      ),
+      fetchByIds<SaleItemRow>(saleIds, (chunk, from, to) =>
+        supabaseAdmin
+          .from('sale_items')
+          .select('sale_id, product_id, quantity, unit_price, discount, discount_type')
+          .in('sale_id', chunk)
+          .order('id')
+          .range(from, to)
+      ),
+      fetchByIds<{ sale_id: string; total_amount: number; status: string }>(saleIds, (chunk, from, to) =>
+        supabaseAdmin
+          .from('credits')
+          .select('sale_id, total_amount, status')
+          .in('sale_id', chunk)
+          .order('id')
+          .range(from, to)
+      ),
+    ])
 
     const saleById = new Map(
-      (sales || []).map((s) => [
+      sales.map((s) => [
         s.id as string,
         { total: Number(s.total) || 0, status: s.status as string },
       ])
     )
 
-    const { data: items, error: itemsError } = await supabaseAdmin
-      .from('sale_items')
-      .select('sale_id, product_id, quantity, unit_price, discount, discount_type')
-      .in('sale_id', saleIds)
-
-    if (itemsError) {
-      console.error('[abono-gross-profit] items', itemsError)
-      return NextResponse.json({ error: itemsError.message }, { status: 500 })
-    }
-
     const itemsBySale = new Map<string, SaleItemRow[]>()
-    for (const item of (items || []) as SaleItemRow[]) {
+    for (const item of items) {
       const list = itemsBySale.get(item.sale_id) || []
       list.push(item)
       itemsBySale.set(item.sale_id, list)
     }
 
-    const { data: credits } = await supabaseAdmin
-      .from('credits')
-      .select('sale_id, total_amount, status')
-      .in('sale_id', saleIds)
-
     const creditBySaleId = new Map(
-      (credits || [])
+      credits
         .filter((c) => c.sale_id)
         .map((c) => [
           c.sale_id as string,
@@ -175,37 +182,28 @@ export async function POST(request: NextRequest) {
     )
 
     const productIds = Array.from(
-      new Set((items || []).map((i: SaleItemRow) => i.product_id).filter(Boolean))
+      new Set(items.map((i) => i.product_id).filter(Boolean))
     )
 
     const costByProductId = new Map<string, number>()
 
     if (productIds.length > 0) {
-      for (let i = 0; i < productIds.length; i += 100) {
-        const chunk = productIds.slice(i, i + 100)
-        const { data: products } = await supabaseAdmin
-          .from('products')
-          .select('id, cost')
-          .in('id', chunk)
-        for (const p of products || []) {
-          const c = Number(p.cost)
-          if (c > 0) costByProductId.set(p.id, c)
-        }
-      }
+      const products = await fetchByIds<{ id: string; cost: number | null }>(productIds, (chunk, from, to) =>
+        supabaseAdmin.from('products').select('id, cost').in('id', chunk).order('id').range(from, to)
+      )
+      for (const p of products) if (Number(p.cost) > 0) costByProductId.set(p.id, Number(p.cost))
 
       if (storeId && storeId !== MAIN_STORE_ID) {
-        for (let i = 0; i < productIds.length; i += 100) {
-          const chunk = productIds.slice(i, i + 100)
-          const { data: stock } = await supabaseAdmin
+        const stock = await fetchByIds<{ product_id: string; cost: number | null }>(productIds, (chunk, from, to) =>
+          supabaseAdmin
             .from('store_stock')
             .select('product_id, cost')
             .eq('store_id', storeId)
             .in('product_id', chunk)
-          for (const row of stock || []) {
-            const c = Number(row.cost)
-            if (c > 0) costByProductId.set(row.product_id, c)
-          }
-        }
+            .order('product_id')
+            .range(from, to)
+        )
+        for (const row of stock) if (Number(row.cost) > 0) costByProductId.set(row.product_id, Number(row.cost))
       }
     }
 

@@ -96,9 +96,9 @@ export default function SupplierPayablesDetailPage() {
 
   return (
     <RoleProtectedRoute module="supplier_invoices" requiredAction="view">
-      <div className="min-h-screen bg-gradient-to-b from-zinc-50/90 via-white to-zinc-50/80 dark:from-zinc-950 dark:via-zinc-950 dark:to-zinc-900 pb-24 xl:pb-8">
-        <div className="border-b border-zinc-300 bg-white/90 backdrop-blur-sm dark:border-zinc-800 dark:bg-zinc-950/80">
-          <div className="flex w-full min-w-0 flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:py-5 md:px-6">
+      <div className="min-h-screen pb-24 xl:pb-8 bg-white dark:bg-neutral-950">
+        <div>
+          <div className="flex w-full min-w-0 flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 md:py-6">
             <div className="flex min-w-0 flex-1 items-center gap-3">
               <UserAvatar
                 name={supplierName}
@@ -107,10 +107,10 @@ export default function SupplierPayablesDetailPage() {
                 className="shrink-0 ring-2 ring-zinc-300 dark:ring-zinc-700"
               />
               <div className="min-w-0">
-                <h1 className="truncate text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 md:text-xl">
+                <h1 className="text-2xl font-semibold md:text-3xl truncate tracking-tight text-zinc-900 dark:text-zinc-50">
                   {supplierName}
                 </h1>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                <p className="text-sm text-zinc-500 dark:text-zinc-400">
                   {supplierInvoices.length} factura{supplierInvoices.length !== 1 ? 's' : ''} · Por pagar{' '}
                   <span className="font-medium tabular-nums text-zinc-700 dark:text-zinc-300">
                     {formatCurrency(pendingTotal)}
@@ -124,7 +124,7 @@ export default function SupplierPayablesDetailPage() {
                   type="button"
                   onClick={() => setSupplierEditOpen(true)}
                   className={cn(
-                    'inline-flex h-9 items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3.5 text-sm font-medium text-zinc-800 transition-colors',
+                    'inline-flex h-10 items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3.5 text-base font-medium text-zinc-800 transition-colors',
                     'hover:bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-950/40 dark:text-zinc-200 dark:hover:bg-zinc-900/70'
                   )}
                 >
@@ -135,7 +135,7 @@ export default function SupplierPayablesDetailPage() {
               <Link
                 href="/purchases/invoices"
                 className={cn(
-                  'inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3.5 text-sm font-medium text-zinc-800 transition-colors',
+                  'inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3.5 text-base font-medium text-zinc-800 transition-colors',
                   'hover:bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-950/40 dark:text-zinc-200 dark:hover:bg-zinc-900/70'
                 )}
               >
@@ -146,7 +146,7 @@ export default function SupplierPayablesDetailPage() {
           </div>
         </div>
 
-        <div className="py-4 md:py-8">
+        <div className="pb-6">
           {notFound ? (
             <div className="mx-auto max-w-md px-4 py-16 text-center text-sm text-zinc-500 dark:text-zinc-400">
               No hay facturas para este proveedor en esta tienda.

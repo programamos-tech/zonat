@@ -98,7 +98,7 @@ export class SalesService {
     }
   }
 
-  static async getAllSales(page: number = 1, limit: number = SALES_PAGE_SIZE): Promise<{ sales: Sale[], total: number, hasMore: boolean }> {
+  static async getAllSales(page: number = 1, limit: number = SALES_PAGE_SIZE, paymentFilter: 'all' | 'cash' | 'credit' = 'all'): Promise<{ sales: Sale[], total: number, hasMore: boolean }> {
     try {
       const offset = (page - 1) * limit
       const storeId = getCurrentUserStoreId()
@@ -114,6 +114,9 @@ export class SalesService {
       } else {
         countQuery = countQuery.eq('store_id', storeId)
       }
+
+      if (paymentFilter === 'credit') countQuery = countQuery.eq('payment_method', 'credit')
+      if (paymentFilter === 'cash') countQuery = countQuery.neq('payment_method', 'credit')
 
       const { count, error: countError } = await countQuery
 
@@ -151,6 +154,9 @@ export class SalesService {
       } else {
         dataQuery = dataQuery.eq('store_id', storeId)
       }
+
+      if (paymentFilter === 'credit') dataQuery = dataQuery.eq('payment_method', 'credit')
+      if (paymentFilter === 'cash') dataQuery = dataQuery.neq('payment_method', 'credit')
 
       const { data, error } = await dataQuery
         .order('created_at', { ascending: false })
@@ -508,15 +514,18 @@ export class SalesService {
    * Ventas anuladas cuya cancelación (updated_at) cae en el rango.
    * Usado en Reportes para alinear KPI/modal con el filtro de período.
    */
-  static async getCancelledSalesByDateRange(startDate: Date, endDate: Date): Promise<Sale[]> {
+  static async getCancelledSalesByDateRange(
+    startDate: Date,
+    endDate: Date,
+    storeId: string | 'all' | null = getCurrentUserStoreId()
+  ): Promise<Sale[]> {
     try {
-      const storeId = getCurrentUserStoreId()
       const MAIN_STORE_ID = '00000000-0000-0000-0000-000000000001'
 
       const startLocal = bogotaDayRangeForInstant(startDate).start
       const endExclusive = bogotaDayRangeForInstant(endDate).endExclusive
 
-      let query = supabase
+      const buildQuery = () => supabase
         .from('sales')
         .select(
           `
@@ -542,19 +551,27 @@ export class SalesService {
         .eq('status', 'cancelled')
         .gte('updated_at', startLocal.toISOString())
         .lt('updated_at', endExclusive.toISOString())
+        .or(
+          storeId === 'all'
+            ? 'store_id.is.null,store_id.not.is.null'
+            : !storeId || storeId === MAIN_STORE_ID
+              ? `store_id.is.null,store_id.eq.${MAIN_STORE_ID}`
+              : `store_id.eq.${storeId}`
+        )
         .order('updated_at', { ascending: false })
-        .limit(500)
+        .order('id', { ascending: false })
 
-      if (!storeId || storeId === MAIN_STORE_ID) {
-        query = query.or(`store_id.is.null,store_id.eq.${MAIN_STORE_ID}`)
-      } else {
-        query = query.eq('store_id', storeId)
+      // Supabase devuelve máximo 1.000 filas por consulta: traer por bloques
+      const PAGE_SIZE = 1000
+      const rows: any[] = []
+      for (let from = 0; ; from += PAGE_SIZE) {
+        const { data, error } = await buildQuery().range(from, from + PAGE_SIZE - 1)
+        if (error) throw error
+        rows.push(...(data || []))
+        if (!data || data.length < PAGE_SIZE) break
       }
 
-      const { data, error } = await query
-      if (error) throw error
-
-      return (data || []).map((sale: any) => ({
+      return rows.map((sale: any) => ({
         id: sale.id,
         clientId: sale.client_id,
         clientName: sale.client_name,
@@ -2277,6 +2294,48 @@ export class SalesService {
    * efectivo + transferencia de ventas activas (no canceladas/borrador) + abonos de crédito del día.
    * Tienda principal: agrupa store_id NULL y MAIN_STORE_ID.
    */
+  /** Resumen del día (hora Bogotá) de la tienda actual: total facturado y número de facturas, sin anuladas ni borradores. */
+  static async getTodaySummary(): Promise<{ total: number; count: number }> {
+    const MAIN_STORE_ID = '00000000-0000-0000-0000-000000000001'
+    const storeId = getCurrentUserStoreId()
+    const { startIso, endIsoExclusive } = bogotaDayQueryBounds()
+    const pageSize = 1000
+    let total = 0
+    let count = 0
+    let from = 0
+    try {
+      for (;;) {
+        let query = supabase
+          .from('sales')
+          .select('total')
+          .not('status', 'eq', 'cancelled')
+          .not('status', 'eq', 'draft')
+          .gte('created_at', startIso)
+          .lt('created_at', endIsoExclusive)
+          .range(from, from + pageSize - 1)
+        if (!storeId || storeId === MAIN_STORE_ID) {
+          query = query.or(`store_id.is.null,store_id.eq.${MAIN_STORE_ID}`)
+        } else {
+          query = query.eq('store_id', storeId)
+        }
+        const { data, error } = await query
+        if (error) throw error
+        if (!data?.length) break
+        for (const row of data) {
+          total += Number(row.total) || 0
+          count += 1
+        }
+        if (data.length < pageSize) break
+        from += pageSize
+      }
+    } catch (error) {
+      // Se propaga para que la pantalla no muestre $0 como si fuera un dato real
+      console.error('getTodaySummary:', error)
+      throw error
+    }
+    return { total, count }
+  }
+
   static async getTodayCompletedRevenueByStore(): Promise<Record<string, number>> {
     const MAIN_STORE_ID = '00000000-0000-0000-0000-000000000001'
     const map: Record<string, number> = {}

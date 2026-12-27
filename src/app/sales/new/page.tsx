@@ -10,11 +10,8 @@ import {
   Plus, 
   Minus, 
   Search,
-  FileText,
   User,
   Package,
-  CreditCard,
-  DollarSign,
   AlertTriangle,
   CheckCircle,
   ArrowLeft,
@@ -41,7 +38,10 @@ const MAIN_STORE_ID = '00000000-0000-0000-0000-000000000001'
 const MIN_PROFIT_MARGIN = 0.10
 
 const inputClass =
-  'w-full rounded-lg border border-zinc-200 bg-white px-3 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-400/25 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-zinc-500 dark:focus:ring-zinc-500/20'
+  'w-full rounded-xl border border-zinc-300 bg-white px-3 py-2.5 text-base text-zinc-900 placeholder:text-zinc-500 focus:border-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-400/25 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-zinc-500 dark:focus:ring-zinc-500/20'
+
+// Mismas tarjetas que Ventas: borde fino, sin sombra
+const sectionCard = cn(cardShell, 'zonat-preserve-surface rounded-2xl shadow-none outline-none hover:shadow-none')
 
 const copFormatter = new Intl.NumberFormat('es-CO', {
   style: 'currency',
@@ -86,11 +86,11 @@ const SaleLineRow = memo(function SaleLineRow({
   
   return (
     <div
-      className="rounded-lg border border-zinc-200/90 bg-zinc-50/80 p-4 dark:border-zinc-700 dark:bg-zinc-950/40"
+      className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-800 dark:bg-zinc-950/40"
     >
       <div className="mb-3 flex items-start justify-between">
         <div className="min-w-0 flex-1">
-          <h4 className="mb-1 text-base font-semibold text-zinc-900 dark:text-zinc-50">
+          <h4 className="mb-1 text-lg font-semibold leading-snug text-zinc-900 dark:text-zinc-50">
             {item.productName}
           </h4>
           <div className="mb-2 text-sm text-zinc-500 dark:text-zinc-400">
@@ -109,7 +109,8 @@ const SaleLineRow = memo(function SaleLineRow({
                 }
               }}
               onBlur={() => actions.priceBlur(item.id)}
-              className="h-8 w-32 rounded-md border border-zinc-200 bg-white px-2 text-sm text-zinc-900 focus:border-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-400/25 dark:border-zinc-600 dark:bg-zinc-900 dark:text-zinc-100"
+              aria-label="Precio"
+              className="h-10 w-32 rounded-lg border border-zinc-300 bg-white px-3 text-base tabular-nums text-zinc-900 focus:border-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-400/25 dark:border-zinc-600 dark:bg-zinc-900 dark:text-zinc-100"
               min={product?.cost || 0}
               step="100"
               placeholder="0"
@@ -117,22 +118,21 @@ const SaleLineRow = memo(function SaleLineRow({
           </div>
         </div>
         <div className="ml-3 text-right">
-          <div className="text-lg font-bold tabular-nums text-zinc-900 dark:text-zinc-50">
+          <div className="whitespace-nowrap text-xl font-semibold tabular-nums text-zinc-900 dark:text-zinc-50">
             {formatCurrency(item.total)}
           </div>
-          <div className="text-sm text-zinc-500 dark:text-zinc-400">Subtotal línea</div>
         </div>
       </div>
       
-      <div className="flex items-center justify-between border-t border-zinc-200 pt-2 dark:border-zinc-700">
+      <div className="flex items-center justify-between border-t border-zinc-200 pt-3 dark:border-zinc-800">
         <div className="flex items-center gap-2">
-          <span className="text-sm font-medium text-zinc-600 dark:text-zinc-400">Cantidad</span>
+          <span className="hidden text-sm font-medium text-zinc-600 dark:text-zinc-400 sm:inline">Cantidad</span>
           <div className="flex items-center gap-1">
             <Button
               size="sm"
               variant="outline"
               onClick={() => actions.updateQuantity(item.id, item.quantity - 1)}
-              className="h-8 w-8 p-0"
+              className="h-10 w-10 p-0"
             >
               <Minus className="h-4 w-4" />
             </Button>
@@ -140,14 +140,15 @@ const SaleLineRow = memo(function SaleLineRow({
               type="text"
               value={item.quantity}
               onChange={(e) => actions.quantityInputChange(item.id, e.target.value)}
-              className="h-8 w-16 rounded-md border border-zinc-200 bg-white text-center text-base font-semibold text-zinc-900 focus:border-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-400/25 dark:border-zinc-600 dark:bg-zinc-900 dark:text-zinc-100"
+              aria-label="Cantidad"
+              className="h-10 w-16 rounded-lg border border-zinc-300 bg-white text-center text-base font-semibold text-zinc-900 focus:border-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-400/25 dark:border-zinc-600 dark:bg-zinc-900 dark:text-zinc-100"
               min="1"
             />
             <Button
               size="sm"
               variant="outline"
               onClick={() => actions.updateQuantity(item.id, item.quantity + 1)}
-              className="h-8 w-8 p-0"
+              className="h-10 w-10 p-0"
             >
               <Plus className="h-4 w-4" />
             </Button>
@@ -158,7 +159,7 @@ const SaleLineRow = memo(function SaleLineRow({
           size="sm"
           variant="ghost"
           onClick={() => actions.removeProduct(item.id)}
-          className="h-8 px-3 text-sm text-red-600 hover:bg-red-50 hover:text-red-700 dark:text-red-400 dark:hover:bg-red-950/50"
+          className="h-10 px-3 text-base text-red-600 hover:bg-red-50 hover:text-red-700 dark:text-red-400 dark:hover:bg-red-950/50"
         >
           <X className="mr-1 h-4 w-4" />
           Quitar
@@ -951,9 +952,9 @@ export default function NewSalePage() {
 
   return (
     <RoleProtectedRoute module="sales" requiredAction="create">
-      <div className="min-h-screen bg-gradient-to-b from-zinc-50/90 via-white to-zinc-50/80 pb-28 dark:from-zinc-950 dark:via-zinc-950 dark:to-zinc-900 xl:pb-8">
-        <header className="sticky top-0 z-40 border-b border-zinc-200/80 bg-white/90 backdrop-blur-sm dark:border-zinc-800 dark:bg-zinc-950/80">
-          <div className="flex w-full min-w-0 flex-wrap items-center gap-3 px-4 py-4 md:px-6">
+      <div className="min-h-screen bg-white pb-28 dark:bg-neutral-950 xl:pb-8">
+        <header className="sticky top-0 z-40 bg-white dark:bg-neutral-950">
+          <div className="flex w-full min-w-0 flex-wrap items-center gap-2 py-4 md:gap-3 md:py-6">
             <Button
               type="button"
               variant="ghost"
@@ -964,17 +965,13 @@ export default function NewSalePage() {
             >
               <ArrowLeft className="h-5 w-5" strokeWidth={1.5} />
             </Button>
-            <FileText className="h-6 w-6 shrink-0 text-brand-lime" strokeWidth={1.5} />
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="truncate text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 md:text-xl">
-                  Nueva factura de venta
+                <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 md:text-3xl">
+                  Nueva venta
                 </h1>
                 <StoreBadge />
               </div>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                Agrega productos, elige cliente y método de pago.
-              </p>
               {invoiceNumber !== 'Pendiente' && invoiceNumber !== 'Generando...' && (
                 <p className="mt-1 font-mono text-xs text-zinc-500 dark:text-zinc-400">{invoiceNumber}</p>
               )}
@@ -984,7 +981,7 @@ export default function NewSalePage() {
               variant="outline"
               size="sm"
               onClick={() => setPosMode(true)}
-              className="shrink-0 touch-manipulation"
+              className="h-11 shrink-0 touch-manipulation text-base"
             >
               <LayoutGrid className="mr-1.5 h-4 w-4" strokeWidth={1.5} />
               Modo POS
@@ -992,33 +989,27 @@ export default function NewSalePage() {
           </div>
         </header>
 
-        <div className="w-full min-w-0 px-4 py-6 md:px-6">
+        <div className="w-full min-w-0 pb-6">
           {/* Una columna solo en móvil; desde tablet (md) mismo layout que desktop con sidebar */}
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3 lg:gap-6">
             {/* Columna Izquierda - Productos (2/3 del ancho) */}
             <div className="md:col-span-2 space-y-6">
               {/* Búsqueda y Selección de Productos */}
               {/** sin overflow-hidden: el listado absoluto del buscador quedaría recortado */}
-              <Card className={cardShell}>
-                <CardHeader className="space-y-0 border-b border-zinc-200 p-4 dark:border-zinc-800">
-                  <CardTitle className="flex items-center gap-2 text-base font-semibold text-zinc-900 dark:text-zinc-50">
-                    <Package className="h-4 w-4 shrink-0 text-zinc-500 dark:text-zinc-300" strokeWidth={1.5} />
+              <Card className={sectionCard}>
+                <CardHeader className="space-y-0 p-4 pb-0 md:px-6 md:pt-5">
+                  <CardTitle className="text-lg font-semibold tracking-normal text-zinc-900 dark:text-zinc-50">
                     Productos
                   </CardTitle>
-                  <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-                    Busca por nombre, referencia o marca (desde 1 carácter en local; búsqueda amplia desde 2).
-                  </p>
                 </CardHeader>
-                <CardContent className="space-y-4 overflow-visible p-4 md:p-6 md:pt-4">
+                <CardContent className="space-y-4 overflow-visible p-4 pt-3 md:px-6 md:pb-6">
                   <div className="relative z-0">
-                    <label className="mb-2 block text-[11px] font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
-                      Buscar producto
-                    </label>
                     <div ref={productSearchRef} className="relative">
                       <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
                       <input
                         type="text"
-                        placeholder="Nombre, referencia o marca…"
+                        aria-label="Buscar producto"
+                        placeholder="Buscar producto por nombre, referencia o marca"
                         value={productSearch}
                         onChange={(e) => {
                           setProductSearch(e.target.value)
@@ -1026,7 +1017,7 @@ export default function NewSalePage() {
                         }}
                         onKeyDown={handleProductSearchKeyDown}
                         onFocus={() => setShowProductDropdown(true)}
-                        className={cn(inputClass, 'pl-10')}
+                        className={cn(inputClass, 'h-12 pl-10')}
                       />
                       
                       {showProductDropdown && productSearch && (
@@ -1105,12 +1096,12 @@ export default function NewSalePage() {
                   </div>
 
                   {orderedSelectedProducts.length > 0 && (
-                    <div className="mt-4 border-t border-zinc-200 pt-4 dark:border-zinc-800">
+                    <div className="mt-4">
                       <div className="mb-3 flex items-center justify-between">
-                        <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">Líneas en la factura</h3>
+                        <h3 className="text-base font-medium text-zinc-500 dark:text-zinc-400">En la factura</h3>
                         <Badge
                           variant="outline"
-                          className="border-zinc-200/90 text-zinc-700 dark:border-zinc-700 dark:text-zinc-300"
+                          className="border-zinc-200 text-sm font-medium text-zinc-700 dark:border-zinc-700 dark:text-zinc-300"
                         >
                           {orderedSelectedProducts.length} producto{orderedSelectedProducts.length !== 1 ? 's' : ''}
                         </Badge>
@@ -1132,7 +1123,7 @@ export default function NewSalePage() {
             </div>
 
             {/* Columna Derecha - Cliente, Pago y Resumen (1/3 del ancho, Sticky) */}
-            <div className="space-y-6 md:col-span-1">
+            <div className="space-y-4 md:col-span-1">
               {/** z-index alto solo con lista abierta: si no, la columna de abajo (pago/resumen) tapa el dropdown */}
               <div
                 className={cn(
@@ -1140,24 +1131,20 @@ export default function NewSalePage() {
                   showClientDropdown && !selectedClient ? 'z-[120]' : 'z-0'
                 )}
               >
-              <Card className={cardShell}>
-                <CardHeader className="space-y-0 border-b border-zinc-200 p-4 dark:border-zinc-800">
-                  <CardTitle className="flex items-center gap-2 text-base font-semibold text-zinc-900 dark:text-zinc-50">
-                    <User className="h-4 w-4 shrink-0 text-zinc-500 dark:text-zinc-300" strokeWidth={1.5} />
+              <Card className={sectionCard}>
+                <CardHeader className="space-y-0 p-4 pb-0 md:px-6 md:pt-5">
+                  <CardTitle className="text-lg font-semibold tracking-normal text-zinc-900 dark:text-zinc-50">
                     Cliente
                   </CardTitle>
-                  <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">Quién recibe la factura.</p>
                 </CardHeader>
-                <CardContent className="space-y-3 overflow-visible p-4 md:p-6 md:pt-4">
+                <CardContent className="space-y-3 overflow-visible p-4 pt-3 md:px-6 md:pb-6">
                   <div>
-                    <label className="mb-2 block text-[11px] font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
-                      Buscar cliente
-                    </label>
                     <div className="relative isolate">
                       <Search className="pointer-events-none absolute left-3 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-zinc-400" />
                       <input
                         type="text"
-                        placeholder="Nombre, email o teléfono…"
+                        aria-label="Buscar cliente"
+                          placeholder="Buscar cliente"
                         value={clientSearch}
                         onChange={(e) => {
                           const value = e.target.value
@@ -1176,7 +1163,7 @@ export default function NewSalePage() {
                             setShowClientDropdown(false)
                           }, 200)
                         }}
-                        className={cn(inputClass, 'pl-10')}
+                        className={cn(inputClass, 'h-12 pl-10')}
                       />
                       
                       {showClientDropdown && !selectedClient && filteredClients.length > 0 && (
@@ -1238,7 +1225,7 @@ export default function NewSalePage() {
                     <div className="rounded-lg border border-zinc-200/90 bg-zinc-50/90 p-3 dark:border-zinc-700 dark:bg-zinc-900/50">
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex min-w-0 flex-1 items-center gap-2">
-                          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-zinc-200 bg-white dark:border-zinc-600 dark:bg-zinc-800">
+                          <div className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full border border-zinc-200 bg-white xl:flex dark:border-zinc-600 dark:bg-zinc-800">
                             <User className="h-4 w-4 text-zinc-500 dark:text-zinc-400" strokeWidth={1.5} />
                           </div>
                           <div className="min-w-0 flex-1">
@@ -1253,7 +1240,7 @@ export default function NewSalePage() {
                           </div>
                         </div>
                         <div className="flex shrink-0 items-center gap-2">
-                          <Badge className={cn(getClientTypeColor(selectedClient.type), 'whitespace-nowrap text-xs')}>
+                          <Badge className={cn(getClientTypeColor(selectedClient.type), 'whitespace-nowrap text-xs md:hidden xl:inline-flex')}>
                             {selectedClient.type === 'mayorista' ? 'Mayorista' : 
                              selectedClient.type === 'minorista' ? 'Minorista' : 'Consumidor Final'}
                           </Badge>
@@ -1274,15 +1261,13 @@ export default function NewSalePage() {
               </Card>
               </div>
 
-              <Card className={cn(cardShell, 'relative z-0 overflow-hidden')}>
-                <CardHeader className="space-y-0 border-b border-zinc-200 p-4 dark:border-zinc-800">
-                  <CardTitle className="flex items-center gap-2 text-base font-semibold text-zinc-900 dark:text-zinc-50">
-                    <CreditCard className="h-4 w-4 shrink-0 text-zinc-500 dark:text-zinc-300" strokeWidth={1.5} />
+              <Card className={cn(sectionCard, 'relative z-0 overflow-hidden')}>
+                <CardHeader className="space-y-0 p-4 pb-0 md:px-6 md:pt-5">
+                  <CardTitle className="text-lg font-semibold tracking-normal text-zinc-900 dark:text-zinc-50">
                     Método de pago
                   </CardTitle>
-                  <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">Cómo se liquida la venta.</p>
                 </CardHeader>
-                <CardContent className="space-y-3 p-4 md:p-6 md:pt-4">
+                <CardContent className="space-y-3 p-4 pt-3 md:px-6 md:pb-6">
                     <select
                       value={paymentMethod}
                       onChange={(e) => {
@@ -1291,7 +1276,8 @@ export default function NewSalePage() {
                           setReceivedAmount('')
                         }
                       }}
-                      className={inputClass}
+                      aria-label="Método de pago"
+                      className={cn(inputClass, 'h-12')}
                     >
                       <option value="">Seleccionar método...</option>
                       <option value="cash">Efectivo</option>
@@ -1314,7 +1300,7 @@ export default function NewSalePage() {
                               updateMixedPayment(index, 'amount', parseInt(cleanValue, 10) || 0)
                             }}
                             placeholder="0"
-                            className={cn(inputClass, 'py-2 text-sm')}
+                            className={cn(inputClass, 'h-11 tabular-nums')}
                           />
                         </div>
                       ))}
@@ -1337,7 +1323,7 @@ export default function NewSalePage() {
 
                   {paymentMethod === 'cash' && validProducts.length > 0 && (
                     <div className="space-y-2 border-t border-zinc-200 pt-3 dark:border-zinc-700">
-                      <label className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Dinero recibido</label>
+                      <label className="text-base font-medium text-zinc-700 dark:text-zinc-300">Dinero recibido</label>
                       <input
                         type="text"
                         value={receivedAmount ? parseFloat(receivedAmount.replace(/[^\d]/g, '') || '0').toLocaleString('es-CO') : ''}
@@ -1347,7 +1333,7 @@ export default function NewSalePage() {
                         }}
                         onFocus={(e) => e.target.select()}
                         placeholder="0"
-                        className={cn(inputClass, 'text-base font-semibold')}
+                        className={cn(inputClass, 'h-12 text-lg font-semibold tabular-nums')}
                       />
                       {receivedAmount && parseFloat(receivedAmount.replace(/[^\d]/g, '')) > 0 && (
                         <div
@@ -1390,21 +1376,19 @@ export default function NewSalePage() {
                 </CardContent>
               </Card>
 
-              <Card className={cn(cardShell, 'relative z-0 overflow-hidden md:sticky md:top-24')}>
-                <CardHeader className="space-y-0 border-b border-zinc-200 p-4 dark:border-zinc-800">
-                  <CardTitle className="flex items-center gap-2 text-base font-semibold text-zinc-900 dark:text-zinc-50">
-                    <DollarSign className="h-4 w-4 shrink-0 text-zinc-500 dark:text-zinc-300" strokeWidth={1.5} />
+              <Card className={cn(sectionCard, 'relative z-0 overflow-hidden md:sticky md:top-24')}>
+                <CardHeader className="space-y-0 p-4 pb-0 md:px-6 md:pt-5">
+                  <CardTitle className="text-lg font-semibold tracking-normal text-zinc-900 dark:text-zinc-50">
                     Resumen
                   </CardTitle>
-                  <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">Totales y confirmación.</p>
                 </CardHeader>
-                <CardContent className="space-y-3 p-4 md:p-6 md:pt-4">
+                <CardContent className="space-y-3 p-4 pt-3 md:px-6 md:pb-6">
                   {orderedValidProducts.length === 0 ? (
                     <>
                       {saleBlockingAlert}
                       <div className="py-10 text-center text-zinc-500 dark:text-zinc-400">
                         <Package className="mx-auto mb-2 h-10 w-10 opacity-40" strokeWidth={1.5} />
-                        <p className="text-sm">Agrega productos para ver el resumen</p>
+                        <p className="text-base">Agrega productos para ver el total</p>
                       </div>
                     </>
                   ) : (
@@ -1416,7 +1400,7 @@ export default function NewSalePage() {
                             <div
                               key={item.id}
                               className={cn(
-                                'flex justify-between border-b border-zinc-100 py-2 text-sm last:border-b-0 dark:border-zinc-800',
+                                'flex justify-between border-b border-zinc-100 py-2 text-base last:border-b-0 dark:border-zinc-800',
                                 !hasPrice && 'opacity-70'
                               )}
                             >
@@ -1435,7 +1419,7 @@ export default function NewSalePage() {
                                     </span>
                                   )}
                                 </div>
-                                <div className="text-xs text-zinc-500 dark:text-zinc-400">
+                                <div className="text-sm text-zinc-500 dark:text-zinc-400">
                                   {item.quantity} × {formatCurrency(item.unitPrice || 0)}
                                 </div>
                               </div>
@@ -1453,15 +1437,15 @@ export default function NewSalePage() {
                       </div>
 
                       <div className="border-t border-zinc-200 pt-3 dark:border-zinc-800">
-                        <div className="flex justify-between text-base font-bold">
-                          <span className="text-zinc-900 dark:text-zinc-50">Total</span>
-                          <span className="tabular-nums text-emerald-700 dark:text-emerald-400">{formatCurrency(total)}</span>
+                        <div>
+                          <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400">Total</p>
+                          <p className="whitespace-nowrap text-2xl font-semibold tabular-nums leading-tight text-zinc-900 dark:text-zinc-50 lg:text-3xl">{formatCurrency(total)}</p>
                         </div>
                       </div>
 
                       {saleBlockingAlert}
 
-                      <div className="border-t border-zinc-200 pt-4 dark:border-zinc-800">
+                      <div className="pt-1">
                         <Button
                           onClick={handleSave}
                           disabled={
@@ -1472,7 +1456,7 @@ export default function NewSalePage() {
                             !paymentMethod ||
                             validProducts.some(item => !item.unitPrice || item.unitPrice <= 0)
                           }
-                          className="w-full"
+                          className="h-12 w-full text-base"
                           size="lg"
                         >
                           {isCreating ? (

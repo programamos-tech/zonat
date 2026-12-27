@@ -85,7 +85,7 @@ export default function WarrantiesPage() {
   const warrantiesToShow = searchResults.length > 0 ? searchResults : warranties
 
   return (
-    <div className="min-h-screen space-y-6 bg-gradient-to-b from-zinc-50/90 via-white to-zinc-50/80 py-6 pb-24 dark:from-zinc-950 dark:via-zinc-950 dark:to-zinc-900 xl:pb-8">
+    <div className="space-y-4 bg-white py-4 dark:bg-neutral-950 max-xl:pb-1 md:space-y-6 md:py-6">
       <WarrantyTable
           warranties={warrantiesToShow}
           loading={loading || isSearching}

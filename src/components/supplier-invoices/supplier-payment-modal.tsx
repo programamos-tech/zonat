@@ -197,7 +197,7 @@ export function SupplierPaymentModal({
     }).format(n)
 
   const inputClass =
-    'w-full rounded-lg border border-zinc-200/90 bg-white px-3 text-zinc-900 transition-colors placeholder:text-zinc-400 focus:border-zinc-400 focus:outline-none focus:ring-1 focus:ring-zinc-400/30 dark:border-zinc-600 dark:bg-zinc-950/50 dark:text-zinc-100 dark:focus:border-zinc-500 dark:focus:ring-zinc-500/25'
+    'w-full rounded-xl border bg-white px-3 text-zinc-900 transition-colors placeholder:text-zinc-400 dark:bg-zinc-950/50 dark:text-zinc-100 border-zinc-300 dark:border-zinc-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30'
 
   const methodOptions = [
     { v: 'transfer' as const, label: 'Transferencia', Icon: CreditCard, selected: 'border-brand-lime bg-brand-lime text-white shadow-sm' },
@@ -208,7 +208,7 @@ export function SupplierPaymentModal({
   return (
     <div className="zonat-modal-scrim fixed inset-0 z-[100] flex items-center justify-center p-3 backdrop-blur-sm sm:p-4 xl:left-60">
       <div
-        className="zonat-preserve-surface flex max-h-[min(90dvh,calc(100dvh-2rem))] w-full max-w-[min(28rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-700 dark:bg-zinc-900"
+        className="zonat-preserve-surface flex max-h-[min(90dvh,calc(100dvh-2rem))] w-full max-w-[min(28rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-700 dark:bg-zinc-900"
         role="dialog"
         aria-modal="true"
         aria-labelledby="payment-modal-title"
@@ -219,11 +219,11 @@ export function SupplierPaymentModal({
             <div className="min-w-0">
               <h2
                 id="payment-modal-title"
-                className="truncate text-lg font-semibold text-zinc-900 dark:text-zinc-50"
+                className="text-xl font-semibold truncate text-zinc-900 dark:text-zinc-50"
               >
                 Registrar abono
               </h2>
-              <p className="mt-0.5 truncate text-[11px] text-zinc-500 dark:text-zinc-400">
+              <p className="mt-0.5 truncate text-sm text-zinc-500 dark:text-zinc-400">
                 {invoice.supplierName} · {invoice.invoiceNumber}
               </p>
             </div>
@@ -232,7 +232,7 @@ export function SupplierPaymentModal({
             type="button"
             variant="ghost"
             size="sm"
-            className="h-8 min-h-0 w-8 shrink-0 rounded-lg p-0 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
+            className="h-8 min-h-0 w-8 shrink-0 p-0 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
             onClick={onClose}
           >
             <X className="h-5 w-5" />
@@ -241,7 +241,7 @@ export function SupplierPaymentModal({
 
         <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col overflow-hidden">
           <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain p-4">
-            <p className="text-xs text-zinc-500 dark:text-zinc-500">
+            <p className="text-sm text-zinc-500 dark:text-zinc-500">
               Pendiente:{' '}
               <span className="font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">
                 {formatCurrency(pending)}
@@ -249,7 +249,7 @@ export function SupplierPaymentModal({
             </p>
 
             <div className="space-y-2">
-              <Label className="text-xs font-medium text-zinc-600 dark:text-zinc-400">Monto del abono</Label>
+              <Label className="text-sm font-medium text-zinc-600 dark:text-zinc-400">Monto del abono</Label>
               <input
                 value={amountStr}
                 onChange={(e) => setAmountStr(formatNumber(e.target.value))}
@@ -261,7 +261,7 @@ export function SupplierPaymentModal({
             </div>
 
             <div className="space-y-2">
-              <Label className="text-xs font-medium text-zinc-600 dark:text-zinc-400">Método</Label>
+              <Label className="text-sm font-medium text-zinc-600 dark:text-zinc-400">Método</Label>
               <div className="flex rounded-lg border border-zinc-200 bg-zinc-50 p-0.5 dark:border-zinc-700 dark:bg-zinc-900/50">
                 {methodOptions.map(({ v, label, Icon, selected }) => {
                   const active = paymentMethod === v
@@ -277,7 +277,7 @@ export function SupplierPaymentModal({
                         }
                       }}
                       className={cn(
-                        'flex min-h-11 flex-1 flex-col items-center justify-center gap-1 rounded-md px-1 py-1.5 text-[11px] font-medium transition-colors sm:text-xs',
+                        'flex min-h-11 flex-1 flex-col items-center justify-center gap-1 rounded-md px-1 py-1.5 text-sm font-medium transition-colors sm:text-xs',
                         active
                           ? selected
                           : 'text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200'
@@ -295,7 +295,7 @@ export function SupplierPaymentModal({
               <div className="space-y-3 rounded-lg border border-zinc-200 bg-zinc-50/80 p-4 dark:border-zinc-700 dark:bg-zinc-950/40">
                 <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">Desglose del abono mixto</p>
                 <div className="space-y-2">
-                  <Label className="flex items-center gap-2 text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                  <Label className="flex items-center gap-2 text-sm font-medium text-zinc-600 dark:text-zinc-400">
                     <Banknote className="h-4 w-4" strokeWidth={1.5} />
                     Monto en efectivo
                   </Label>
@@ -308,7 +308,7 @@ export function SupplierPaymentModal({
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="flex items-center gap-2 text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                  <Label className="flex items-center gap-2 text-sm font-medium text-zinc-600 dark:text-zinc-400">
                     <CreditCard className="h-4 w-4" strokeWidth={1.5} />
                     Monto en transferencia
                   </Label>
@@ -321,7 +321,7 @@ export function SupplierPaymentModal({
                   />
                 </div>
                 {amountStr && (
-                  <p className="text-xs text-zinc-600 dark:text-zinc-400">
+                  <p className="text-sm text-zinc-600 dark:text-zinc-400">
                     Total abono:{' '}
                     <span className="font-semibold text-zinc-900 dark:text-zinc-100">
                       {formatCurrency(parseAmount(amountStr))}
@@ -337,7 +337,7 @@ export function SupplierPaymentModal({
             )}
 
             <div className="space-y-2">
-              <Label className="text-xs font-medium text-zinc-600 dark:text-zinc-400">Notas (opcional)</Label>
+              <Label className="text-sm font-medium text-zinc-600 dark:text-zinc-400">Notas (opcional)</Label>
               <textarea
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
@@ -348,10 +348,10 @@ export function SupplierPaymentModal({
             </div>
 
             <div className="space-y-2">
-              <Label className="text-xs font-medium text-zinc-600 dark:text-zinc-400">
+              <Label className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
                 Comprobante del abono (opcional)
               </Label>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">
+              <p className="text-sm text-zinc-500 dark:text-zinc-400">
                 Foto del recibo o transferencia. Máx. 2 MB; se comprime en el navegador si hace falta.
               </p>
               <div className="flex flex-wrap items-center gap-2">
@@ -420,8 +420,7 @@ export function SupplierPaymentModal({
               type="submit"
               size="sm"
               disabled={submitting || uploading}
-              className="border-0 bg-brand-lime text-white hover:bg-brand-lime-muted"
-            >
+              >
               {submitting ? 'Guardando…' : 'Registrar abono'}
             </Button>
           </div>

@@ -97,13 +97,13 @@ export function TransferDetailModal({ isOpen, onClose, transfer }: TransferDetai
           {/* Información General */}
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Número de traslado</p>
+              <p className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">Número de traslado</p>
               <p className="text-sm font-semibold text-gray-900 dark:text-white">
                 {transfer.transferNumber || transfer.id.substring(0, 8)}
               </p>
             </div>
             <div>
-              <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Estado</p>
+              <p className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">Estado</p>
               {getStatusBadge(transfer.status)}
             </div>
           </div>
@@ -111,14 +111,14 @@ export function TransferDetailModal({ isOpen, onClose, transfer }: TransferDetai
           {/* Tiendas */}
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-1 flex items-center gap-1">
+              <p className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-1 flex items-center gap-1">
                 <StoreIcon className="h-3 w-3" />
                 Tienda Origen
               </p>
               <p className="text-sm text-gray-900 dark:text-white">{transfer.fromStoreName || 'N/A'}</p>
             </div>
             <div>
-              <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-1 flex items-center gap-1">
+              <p className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-1 flex items-center gap-1">
                 <StoreIcon className="h-3 w-3" />
                 Tienda Destino
               </p>
@@ -129,7 +129,7 @@ export function TransferDetailModal({ isOpen, onClose, transfer }: TransferDetai
           {/* Descripción */}
           {transfer.description && (
             <div>
-              <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-1 flex items-center gap-1">
+              <p className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-1 flex items-center gap-1">
                 <FileText className="h-3 w-3" />
                 Descripción
               </p>
@@ -139,7 +139,7 @@ export function TransferDetailModal({ isOpen, onClose, transfer }: TransferDetai
 
           {/* Productos */}
           <div>
-            <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-2">Productos</p>
+            <p className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">Productos</p>
             <Card className="dark:bg-neutral-900 dark:border-neutral-700">
               <CardContent className="p-4">
                 {transfer.items && transfer.items.length > 0 ? (
@@ -156,7 +156,7 @@ export function TransferDetailModal({ isOpen, onClose, transfer }: TransferDetai
                             <div className="flex-1">
                               <p className="text-sm font-medium text-gray-900 dark:text-white">{item.productName}</p>
                               {item.productReference && (
-                                <p className="text-xs text-gray-500 dark:text-gray-400">Ref: {item.productReference}</p>
+                                <p className="text-sm text-gray-500 dark:text-gray-400">Ref: {item.productReference}</p>
                               )}
                             </div>
                             <div className="text-right">
@@ -165,7 +165,7 @@ export function TransferDetailModal({ isOpen, onClose, transfer }: TransferDetai
                               </p>
                               {unitPrice > 0 && (
                                 <>
-                                  <p className="text-xs text-gray-500 dark:text-gray-400">
+                                  <p className="text-sm text-gray-500 dark:text-gray-400">
                                     {formatCurrency(unitPrice)} c/u
                                   </p>
                                   <p className="text-sm font-semibold text-cyan-600 dark:text-cyan-400">
@@ -224,7 +224,7 @@ export function TransferDetailModal({ isOpen, onClose, transfer }: TransferDetai
             
             return (
             <div>
-              <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-2 flex items-center gap-1">
+              <p className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-2 flex items-center gap-1">
                 <DollarSign className="h-3 w-3" />
                 Valor del traslado
               </p>
@@ -240,7 +240,7 @@ export function TransferDetailModal({ isOpen, onClose, transfer }: TransferDetai
                     
                     {sale.payments && sale.payments.length > 0 ? (
                       <div className="pt-2 border-t border-gray-200 dark:border-neutral-700 space-y-2">
-                        <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-2">Desglose de pagos:</p>
+                        <p className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">Desglose de pagos:</p>
                         {sale.payments.map((payment) => (
                           <div key={payment.id} className="flex justify-between items-center">
                             <span className="text-sm text-gray-600 dark:text-gray-400 flex items-center gap-1">
@@ -273,7 +273,7 @@ export function TransferDetailModal({ isOpen, onClose, transfer }: TransferDetai
                     
                     {sale.invoiceNumber && (
                       <div className="pt-2 border-t border-gray-200 dark:border-neutral-700">
-                        <p className="text-xs text-gray-500 dark:text-gray-400">
+                        <p className="text-sm text-gray-500 dark:text-gray-400">
                           Factura: {sale.invoiceNumber}
                         </p>
                       </div>
@@ -288,7 +288,7 @@ export function TransferDetailModal({ isOpen, onClose, transfer }: TransferDetai
           {/* Fechas y Usuarios */}
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-1 flex items-center gap-1">
+              <p className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-1 flex items-center gap-1">
                 <Calendar className="h-3 w-3" />
                 Fecha de Creación
               </p>
@@ -298,7 +298,7 @@ export function TransferDetailModal({ isOpen, onClose, transfer }: TransferDetai
             </div>
             {transfer.receivedAt && (
               <div>
-                <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-1 flex items-center gap-1">
+                <p className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-1 flex items-center gap-1">
                   <Calendar className="h-3 w-3" />
                   Fecha de Recepción
                 </p>
@@ -311,7 +311,7 @@ export function TransferDetailModal({ isOpen, onClose, transfer }: TransferDetai
 
           {transfer.createdByName && (
             <div>
-              <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-1 flex items-center gap-1">
+              <p className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-1 flex items-center gap-1">
                 <User className="h-3 w-3" />
                 Creado por
               </p>
@@ -321,7 +321,7 @@ export function TransferDetailModal({ isOpen, onClose, transfer }: TransferDetai
 
           {transfer.receivedByName && (
             <div>
-              <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-1 flex items-center gap-1">
+              <p className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-1 flex items-center gap-1">
                 <User className="h-3 w-3" />
                 Recibido por
               </p>
@@ -332,7 +332,7 @@ export function TransferDetailModal({ isOpen, onClose, transfer }: TransferDetai
           {/* Notas */}
           {transfer.notes && (
             <div>
-              <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Notas</p>
+              <p className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">Notas</p>
               <p className="text-sm text-gray-900 dark:text-white">{transfer.notes}</p>
             </div>
           )}

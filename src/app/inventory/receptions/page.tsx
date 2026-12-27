@@ -5,8 +5,8 @@ import { useRouter } from 'next/navigation'
 import { RoleProtectedRoute } from '@/components/auth/role-protected-route'
 import { ReceptionsTable } from '@/components/inventory/receptions-table'
 import { ReceiveTransferModal } from '@/components/inventory/receive-transfer-modal'
-import { StoreStockTransfer, Sale } from '@/types'
-import { StoreStockTransferService } from '@/lib/store-stock-transfer-service'
+import { StoreStockTransfer } from '@/types'
+import { StoreStockTransferService, type TransferSaleRef } from '@/lib/store-stock-transfer-service'
 import { useAuth } from '@/contexts/auth-context'
 import { getCurrentUserStoreId, isMainStoreUser } from '@/lib/store-helper'
 import { toast } from 'sonner'
@@ -31,7 +31,7 @@ export default function ReceptionsPage() {
   const [receivedTotal, setReceivedTotal] = useState(0)
   const [pendingHasMore, setPendingHasMore] = useState(false)
   const [receivedHasMore, setReceivedHasMore] = useState(false)
-  const [transferSales, setTransferSales] = useState<Map<string, Sale>>(new Map())
+  const [transferSales, setTransferSales] = useState<Map<string, TransferSaleRef>>(new Map())
   const [loadingSalesForList, setLoadingSalesForList] = useState(false)
 
   const currentStoreId = getCurrentUserStoreId()
@@ -59,35 +59,17 @@ export default function ReceptionsPage() {
     }
     let cancelled = false
     setLoadingSalesForList(true)
-    ;(async () => {
-      try {
-        const fromMain = combined.filter(t => t.fromStoreId === MAIN_STORE_ID)
-        const seen = new Set<string>()
-        const unique = fromMain.filter(t => {
-          if (seen.has(t.id)) return false
-          seen.add(t.id)
-          return true
-        })
-        const results = await Promise.all(
-          unique.map(async t => {
-            try {
-              const sale = await StoreStockTransferService.getTransferSale(t.id)
-              return [t.id, sale] as const
-            } catch {
-              return [t.id, null] as const
-            }
-          })
-        )
-        if (cancelled) return
-        const m = new Map<string, Sale>()
-        for (const [id, sale] of results) {
-          if (sale) m.set(id, sale)
-        }
-        setTransferSales(m)
-      } finally {
+    StoreStockTransferService.getTransferSales(combined.filter(t => t.fromStoreId === MAIN_STORE_ID))
+      .then(sales => {
+        if (!cancelled) setTransferSales(sales)
+      })
+      .catch(error => {
+        console.error('Error loading transfer sales:', error)
+        if (!cancelled) setTransferSales(new Map())
+      })
+      .finally(() => {
         if (!cancelled) setLoadingSalesForList(false)
-      }
-    })()
+      })
     return () => {
       cancelled = true
     }

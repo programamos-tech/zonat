@@ -111,7 +111,7 @@ function ProductTile({
       )}
     >
       {rank != null && rank <= 3 && (
-        <span className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-amber-400 text-[10px] font-bold text-amber-950">
+        <span className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-amber-400 text-xs font-bold text-amber-950">
           {rank}
         </span>
       )}
@@ -127,7 +127,7 @@ function ProductTile({
         {product.name}
       </div>
       <div className="mt-auto flex items-center justify-between gap-1 pt-1">
-        <span className="truncate text-[10px] text-zinc-500 dark:text-zinc-400">
+        <span className="truncate text-xs text-zinc-500 dark:text-zinc-400">
           {product.reference || '—'}
         </span>
         <span className="shrink-0 text-xs font-bold tabular-nums text-emerald-700 dark:text-emerald-400">
@@ -218,7 +218,7 @@ export function PosSaleView({
             <StoreBadge />
           </div>
           {invoiceNumber !== 'Pendiente' && invoiceNumber !== 'Generando...' && (
-            <p className="font-mono text-[10px] text-zinc-500">{invoiceNumber}</p>
+            <p className="font-mono text-xs text-zinc-500">{invoiceNumber}</p>
           )}
         </div>
         <Button
@@ -237,7 +237,7 @@ export function PosSaleView({
         {/* Panel izquierdo: carrito + cliente + cobro */}
         <aside className="zonat-preserve-surface flex min-h-0 flex-col border-b border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950 lg:border-b-0 lg:border-r">
           <div className="shrink-0 space-y-2 border-b border-zinc-200 p-3 dark:border-zinc-800">
-            <label className="text-[10px] font-semibold uppercase tracking-wide text-zinc-500">Cliente</label>
+            <label className="text-sm font-medium text-zinc-500">Cliente</label>
             {selectedClient ? (
               <div className="flex items-center justify-between gap-2 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 dark:border-zinc-700 dark:bg-zinc-900/50">
                 <div className="flex min-w-0 items-center gap-2">
@@ -282,7 +282,7 @@ export function PosSaleView({
                         <span className="truncate text-sm font-medium text-zinc-900 dark:text-zinc-100">
                           {client.name}
                         </span>
-                        <Badge className={cn(getClientTypeColor(client.type), 'text-[10px]')}>
+                        <Badge className={cn(getClientTypeColor(client.type), 'text-xs')}>
                           {client.type === 'mayorista' ? 'May.' : client.type === 'minorista' ? 'Min.' : 'CF'}
                         </Badge>
                       </button>
@@ -295,8 +295,8 @@ export function PosSaleView({
 
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3">
             <div className="mb-2 flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wide text-zinc-500">Carrito</span>
-              <Badge variant="outline" className="text-[10px]">
+              <span className="text-sm font-medium text-zinc-500">Carrito</span>
+              <Badge variant="outline" className="text-xs">
                 {orderedSelectedProducts.length}
               </Badge>
             </div>
@@ -321,7 +321,7 @@ export function PosSaleView({
                           <p className="line-clamp-2 text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                             {item.productName}
                           </p>
-                          <p className="text-[10px] text-zinc-500">
+                          <p className="text-xs text-zinc-500">
                             Ref: {item.productReferenceCode || product?.reference || '—'}
                             {priceAdjusted && (
                               <span className="ml-1 text-amber-700 dark:text-amber-400">
@@ -340,7 +340,7 @@ export function PosSaleView({
                         </button>
                       </div>
                       <div className="mb-2 flex items-center gap-2">
-                        <label className="shrink-0 text-[10px] font-medium uppercase tracking-wide text-zinc-500">
+                        <label className="shrink-0 text-sm font-medium text-zinc-500">
                           Precio
                         </label>
                         <input
@@ -393,7 +393,7 @@ export function PosSaleView({
 
           <div className="shrink-0 space-y-3 border-t border-zinc-200 bg-zinc-50/80 p-3 dark:border-zinc-800 dark:bg-zinc-900/30">
             <div>
-              <p className="mb-2 text-[10px] font-semibold uppercase tracking-wide text-zinc-500">
+              <p className="mb-2 text-sm font-medium text-zinc-500">
                 Método de pago
               </p>
               <div className="grid grid-cols-3 gap-2">
@@ -413,7 +413,7 @@ export function PosSaleView({
                     )}
                   >
                     <Icon className="h-5 w-5 shrink-0" strokeWidth={1.75} />
-                    <span className="text-[11px] font-bold leading-tight">{label}</span>
+                    <span className="text-xs font-bold leading-tight">{label}</span>
                   </button>
                 ))}
               </div>
@@ -421,7 +421,7 @@ export function PosSaleView({
 
             {paymentMethod === 'cash' && validProducts.length > 0 && (
               <div className="space-y-2 rounded-2xl border-2 border-zinc-200 bg-white p-3 dark:border-zinc-700 dark:bg-zinc-950">
-                <label className="block text-xs font-semibold uppercase tracking-wide text-zinc-500">
+                <label className="block text-sm font-medium text-zinc-500">
                   Dinero recibido
                 </label>
                 <input
@@ -441,7 +441,7 @@ export function PosSaleView({
                         : 'bg-red-50 text-red-800 dark:bg-red-950/40 dark:text-red-200'
                     )}
                   >
-                    <p className="text-[10px] font-semibold uppercase tracking-wide opacity-80">Vuelto</p>
+                    <p className="text-sm font-medium opacity-80">Vuelto</p>
                     <p className="text-xl font-bold tabular-nums">{formatCurrency(changeAmount)}</p>
                   </div>
                 )}
@@ -453,7 +453,7 @@ export function PosSaleView({
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {mixedPayments.map((payment, index) => (
                     <div key={index}>
-                      <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-zinc-500">
+                      <label className="mb-1.5 block text-sm font-medium text-zinc-500">
                         {getPaymentTypeLabel(payment.paymentType)}
                       </label>
                       <input
@@ -509,7 +509,7 @@ export function PosSaleView({
             )}
 
             <div className="rounded-2xl border-2 border-zinc-200 bg-white px-4 py-3 dark:border-zinc-700 dark:bg-zinc-950">
-              <p className="text-[10px] font-semibold uppercase tracking-wide text-zinc-500">Total a cobrar</p>
+              <p className="text-sm font-medium text-zinc-500">Total a cobrar</p>
               <p className="text-3xl font-bold tabular-nums text-zinc-900 dark:text-zinc-50">
                 {formatCurrency(total)}
               </p>
@@ -527,7 +527,7 @@ export function PosSaleView({
               {isCreating ? 'Procesando…' : `COBRAR ${formatCurrency(total)}`}
             </Button>
             {validProducts.some((item) => !item.unitPrice || item.unitPrice <= 0) && (
-              <p className="text-center text-[10px] text-amber-700 dark:text-amber-400">
+              <p className="text-center text-xs text-amber-700 dark:text-amber-400">
                 Hay productos sin precio asignado
               </p>
             )}
@@ -555,7 +555,7 @@ export function PosSaleView({
               <TrendingUp className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" strokeWidth={1.75} />
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-amber-950 dark:text-amber-100">Más vendidos</p>
-                <p className="text-[10px] text-amber-800/80 dark:text-amber-300/80">
+                <p className="text-xs text-amber-800/80 dark:text-amber-300/80">
                   Últimos 90 días · usa la búsqueda para el resto del catálogo
                 </p>
               </div>

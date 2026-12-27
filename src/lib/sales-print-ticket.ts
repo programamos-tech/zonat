@@ -1,3 +1,4 @@
+import { formatCreditDueDate } from '@/lib/credit-status-ui'
 import { PaymentRecord, Sale } from '@/types'
 import { StoresService } from '@/lib/stores-service'
 import { getCurrentUserStoreId } from '@/lib/store-helper'
@@ -128,13 +129,7 @@ export async function printSaleTicket(sale: Sale): Promise<void> {
         const sorted = [...active].sort(
           (a, b) => new Date(a.paymentDate).getTime() - new Date(b.paymentDate).getTime()
         )
-        const dueStr = credit.dueDate
-          ? new Date(credit.dueDate).toLocaleDateString('es-CO', {
-              day: 'numeric',
-              month: 'short',
-              year: 'numeric',
-            })
-          : '—'
+        const dueStr = formatCreditDueDate(credit.dueDate)
 
         const abonosHtml =
           sorted.length > 0

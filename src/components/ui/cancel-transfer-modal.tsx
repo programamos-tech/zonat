@@ -41,7 +41,7 @@ export function CancelTransferModal({
   }
 
   return (
-    <div className="fixed inset-0 bg-white/70 dark:bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 xl:px-6">
+    <div className="zonat-modal-scrim fixed inset-0 backdrop-blur-sm z-50 flex items-center justify-center p-4 xl:px-6">
       <div className="bg-white dark:bg-neutral-950 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden border border-gray-200 dark:border-neutral-700 flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between p-4 md:p-6 border-b border-gray-200 dark:border-neutral-700 bg-gradient-to-r from-red-50 to-red-100 dark:from-red-900/20 dark:to-red-800/20 flex-shrink-0">
@@ -49,7 +49,7 @@ export function CancelTransferModal({
             <div className="p-2 rounded-full bg-red-900/20">
               <AlertTriangle className="h-4 w-4 md:h-5 md:w-5 text-red-400" />
             </div>
-            <h2 className="text-base md:text-lg font-semibold text-gray-900 dark:text-white">
+            <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
               Cancelar traslado
             </h2>
           </div>
@@ -74,7 +74,7 @@ export function CancelTransferModal({
           </p>
           
           <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-700 rounded-lg p-3">
-            <p className="text-xs text-yellow-800 dark:text-yellow-200">
+            <p className="text-sm text-yellow-800 dark:text-yellow-200">
               <strong>Importante:</strong> Esta acción devolverá el stock a la tienda origen y cancelará la venta asociada (si existe), devolviendo el dinero ingresado.
             </p>
           </div>
@@ -92,7 +92,7 @@ export function CancelTransferModal({
               disabled={isLoading}
               rows={4}
             />
-            <p className="text-xs text-gray-500 dark:text-gray-400">
+            <p className="text-sm text-gray-500 dark:text-gray-400">
               Este motivo quedará registrado en el log de actividades.
             </p>
           </div>

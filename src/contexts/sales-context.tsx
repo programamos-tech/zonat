@@ -20,6 +20,8 @@ interface SalesContextType {
   searchSales: (searchTerm: string) => Promise<Sale[]>
   refreshSales: () => Promise<void>
   goToPage: (page: number) => Promise<void>
+  paymentFilter: 'all' | 'cash' | 'credit'
+  setPaymentFilter: (filter: 'all' | 'cash' | 'credit') => void
 }
 
 const SalesContext = createContext<SalesContextType | undefined>(undefined)
@@ -30,13 +32,14 @@ export function SalesProvider({ children }: { children: ReactNode }) {
   const [currentPage, setCurrentPage] = useState(1)
   const [totalSales, setTotalSales] = useState(0)
   const [hasMore, setHasMore] = useState(false)
+  const [paymentFilter, setPaymentFilter] = useState<'all' | 'cash' | 'credit'>('all')
   const { user: currentUser } = useAuth()
   const { refreshProducts, returnStockFromSale } = useProducts()
 
   const fetchSales = useCallback(async (page: number = 1, append: boolean = false) => {
     try {
       setLoading(true)
-      const result = await SalesService.getAllSales(page, SALES_PAGE_SIZE)
+      const result = await SalesService.getAllSales(page, SALES_PAGE_SIZE, paymentFilter)
       
       if (append) {
         setSales(prev => [...prev, ...result.sales])
@@ -52,7 +55,7 @@ export function SalesProvider({ children }: { children: ReactNode }) {
     } finally {
       setLoading(false)
     }
-  }, [currentUser?.storeId])
+  }, [currentUser?.storeId, paymentFilter])
 
   useEffect(() => {
     fetchSales()
@@ -205,7 +208,9 @@ export function SalesProvider({ children }: { children: ReactNode }) {
       finalizeDraftSale,
       searchSales,
       refreshSales,
-      goToPage
+      goToPage,
+      paymentFilter,
+      setPaymentFilter
     }}>
       {children}
     </SalesContext.Provider>

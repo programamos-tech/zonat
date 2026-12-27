@@ -55,13 +55,13 @@ export default function SupplierInvoiceDetailPage() {
 
   return (
     <RoleProtectedRoute module="supplier_invoices" requiredAction="view">
-      <div className="min-h-screen bg-gradient-to-b from-zinc-50/90 via-white to-zinc-50/80 pb-28 dark:from-zinc-950 dark:via-zinc-950 dark:to-zinc-900 xl:pb-8">
-        <div className="border-b border-zinc-200/80 bg-white/90 backdrop-blur-sm dark:border-zinc-800 dark:bg-zinc-950/80">
-          <div className="flex w-full min-w-0 flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:py-5 md:px-6">
+      <div className="min-h-screen pb-28 xl:pb-8 bg-white dark:bg-neutral-950">
+        <div>
+          <div className="flex w-full min-w-0 flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 md:py-6">
             <div className="flex min-w-0 flex-1 items-center gap-2.5">
               <FileText className="h-6 w-6 shrink-0 text-brand-gold" strokeWidth={1.5} />
               <div className="min-w-0">
-                <h1 className="truncate text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 md:text-xl">
+                <h1 className="text-2xl font-semibold md:text-3xl truncate tracking-tight text-zinc-900 dark:text-zinc-50">
                   ID de factura
                   {shortId ? (
                     <span className="ml-1.5 font-mono text-base font-normal text-zinc-500 dark:text-zinc-400">
@@ -69,7 +69,7 @@ export default function SupplierInvoiceDetailPage() {
                     </span>
                   ) : null}
                 </h1>
-                <p className="truncate text-xs text-zinc-500 dark:text-zinc-400">
+                <p className="truncate text-sm text-zinc-500 dark:text-zinc-400">
                   {invoice?.invoiceNumber
                     ? `Folio ${invoice.invoiceNumber}`
                     : loading
@@ -94,7 +94,7 @@ export default function SupplierInvoiceDetailPage() {
                   type="button"
                   onClick={() => setSupplierEditOpen(true)}
                   className={cn(
-                    'inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3.5 text-sm font-medium text-zinc-800 transition-colors',
+                    'inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3.5 text-base font-medium text-zinc-800 transition-colors',
                     'hover:bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-950/40 dark:text-zinc-200 dark:hover:bg-zinc-900/70'
                   )}
                 >
@@ -111,7 +111,7 @@ export default function SupplierInvoiceDetailPage() {
                       : '/purchases/invoices'
                 }
                 className={cn(
-                  'inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3.5 text-sm font-medium text-zinc-800 transition-colors',
+                  'inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3.5 text-base font-medium text-zinc-800 transition-colors',
                   'hover:bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-950/40 dark:text-zinc-200 dark:hover:bg-zinc-900/70'
                 )}
               >
@@ -122,7 +122,7 @@ export default function SupplierInvoiceDetailPage() {
           </div>
         </div>
 
-        <div className="w-full min-w-0 px-4 py-6 md:px-6">
+        <div className="w-full min-w-0 pb-6">
           <SupplierInvoiceDetailView
             invoice={invoice}
             invoiceLoading={loading}
