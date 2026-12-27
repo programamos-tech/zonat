@@ -74,14 +74,17 @@ export function ConditionalLayout({ children }: ConditionalLayoutProps) {
               hideMainScrollbar && 'scrollbar-hide'
             )}
           >
-            {isPosSalePage ? (
-              children
-            ) : (
-              /* +1px horizontal vs px-* evita que overflow-auto recorte el borde de las cards a ancho completo */
-              <div className="box-border w-full min-w-0 max-w-full px-[13px] md:px-[25px] xl:px-[33px] 2xl:px-[41px]">
-                {children}
-              </div>
-            )}
+            {/* Mismo contenedor en ambos modos: si cambia, React recrea la página y se pierde la factura en curso.
+                +1px horizontal vs px-* evita que overflow-auto recorte el borde de las cards a ancho completo */}
+            <div
+              className={
+                isPosSalePage
+                  ? 'contents'
+                  : 'box-border w-full min-w-0 max-w-full px-[13px] md:px-[25px] xl:px-[33px] 2xl:px-[41px]'
+              }
+            >
+              {children}
+            </div>
           </div>
         </main>
       </div>
