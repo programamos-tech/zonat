@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { SalesTable } from '@/components/sales/sales-table'
+import { BelowCostError } from '@/lib/below-cost-error'
 import { SaleModal } from '@/components/sales/sale-modal'
 import { RoleProtectedRoute } from '@/components/auth/role-protected-route'
 import { useSales } from '@/contexts/sales-context'
@@ -93,7 +94,7 @@ export default function SalesPage() {
       await refreshSales()
     } catch (error) {
       // Error silencioso en producción
-      alert('Error al actualizar el borrador')
+      alert(error instanceof BelowCostError ? error.message : 'Error al actualizar el borrador')
     }
   }
 

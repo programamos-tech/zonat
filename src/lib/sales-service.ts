@@ -3,6 +3,7 @@ import { Sale, SaleItem, SalePayment } from '@/types'
 import { AuthService } from './auth-service'
 import { ProductsService } from './products-service'
 import { getCurrentUserStoreId, canAccessAllStores, getCurrentUser } from './store-helper'
+import { BelowCostError } from './below-cost-error'
 import { bogotaDayQueryBounds, bogotaDayRangeForInstant } from './bogota-day'
 
 /** Tamaño de página de la lista de ventas (contexto + servicio + tabla). */
@@ -24,6 +25,36 @@ function mapWebOrderFields(row: Record<string, unknown>) {
 }
 
 export class SalesService {
+  /**
+   * Última barrera antes de guardar: lee el costo actual y rechaza precios menores.
+   * Aplica a todas las pantallas; si no se puede leer el costo, no deja vender.
+   */
+  private static async assertPricesCoverCost(
+    items: Array<{ productId: string; productName: string; unitPrice: number }>
+  ): Promise<void> {
+    if (items.length === 0) return
+    const products = await ProductsService.getProductsByIds(
+      items.map((item) => item.productId),
+      { throwOnError: true }
+    )
+    const costById = new Map(products.map((product) => [product.id, product.cost]))
+
+    const errors: string[] = []
+    for (const item of items) {
+      const cost = costById.get(item.productId)
+      if (cost === undefined) {
+        throw new Error(`No se pudo verificar el costo de ${item.productName}`)
+      }
+      // Negado para rechazar también precios inválidos (NaN)
+      if (!(Number(item.unitPrice) >= cost)) {
+        errors.push(
+          `${item.productName} no puede ser vendido por menos de $${cost.toLocaleString('es-CO')} (costo de adquisición)`
+        )
+      }
+    }
+    if (errors.length > 0) throw new BelowCostError(errors.join(' • '))
+  }
+
   /**
    * Serial por tienda: PREFIX-##### (ej. ZT-00001).
    * Sin argumento usa la tienda del usuario; con `forStoreId` la tienda indicada (traslados/admin).
@@ -817,6 +848,8 @@ export class SalesService {
 
   static async createSale(saleData: Omit<Sale, 'id' | 'createdAt'>, currentUserId: string): Promise<Sale> {
     try {
+      await this.assertPricesCoverCost(saleData.items ?? [])
+
       // Obtener información del usuario actual
       const currentUser = await AuthService.getCurrentUser()
 
@@ -1108,6 +1141,8 @@ export class SalesService {
         throw new Error('Solo se pueden editar ventas en estado borrador')
       }
 
+      await this.assertPricesCoverCost(saleData.items ?? [])
+
       // Actualizar la venta
       const { data, error } = await supabase
         .from('sales')
@@ -1204,6 +1239,9 @@ export class SalesService {
       if (draftSale.status !== 'draft') {
         throw new Error('Esta venta no es un borrador')
       }
+
+      // El costo pudo subir desde que se guardó el borrador
+      await this.assertPricesCoverCost(draftSale.items ?? [])
 
       // Obtener información del usuario actual
       const currentUser = await AuthService.getCurrentUser()

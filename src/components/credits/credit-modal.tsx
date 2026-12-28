@@ -30,6 +30,7 @@ import { Credit, Client, SaleItem, Product } from '@/types'
 import { useProducts } from '@/contexts/products-context'
 import { useClients } from '@/contexts/clients-context'
 import { useAuth } from '@/contexts/auth-context'
+import { BelowCostError } from '@/lib/below-cost-error'
 import { SalesService } from '@/lib/sales-service'
 import { CreditsService } from '@/lib/credits-service'
 import { cn } from '@/lib/utils'
@@ -84,6 +85,8 @@ export function CreditModal({ isOpen, onClose, onCreateCredit }: CreditModalProp
   const [loading, setLoading] = useState(false)
   const [stockAlert, setStockAlert] = useState<{show: boolean, message: string, productId?: string}>({show: false, message: ''})
   const [searchedProducts, setSearchedProducts] = useState<Product[]>([])
+  /** Productos ya agregados: `products` se reemplaza con cada búsqueda y perdería su costo y stock */
+  const [productCache, setProductCache] = useState<Record<string, Product>>({})
   const [isSearchingProducts, setIsSearchingProducts] = useState(false)
   const [selectedDate, setSelectedDate] = useState<Date | null>(null)
   const [includeTax, setIncludeTax] = useState(false)
@@ -235,6 +238,9 @@ export function CreditModal({ isOpen, onClose, onCreateCredit }: CreditModalProp
     }
   }, [showProductDropdown, visibleProductIdsKey])
 
+  const findProductById = (productId: string) =>
+    productCache[productId] || products.find(p => p.id === productId)
+
   const addProduct = (product: Product) => {
     const totalStock = (product.stock?.warehouse || 0) + (product.stock?.store || 0)
     
@@ -244,6 +250,8 @@ export function CreditModal({ isOpen, onClose, onCreateCredit }: CreditModalProp
       return
     }
     
+    setProductCache(prev => ({ ...prev, [product.id]: product }))
+
     const existingItem = selectedProducts.find(item => item.productId === product.id)
     
     if (existingItem) {
@@ -297,7 +305,7 @@ export function CreditModal({ isOpen, onClose, onCreateCredit }: CreditModalProp
       return
     }
     
-    const product = products.find(p => p.id === productId)
+    const product = findProductById(productId)
     if (product) {
       const totalStock = (product.stock?.warehouse || 0) + (product.stock?.store || 0)
       // Verificar stock solo si la cantidad es mayor a 0
@@ -402,7 +410,7 @@ export function CreditModal({ isOpen, onClose, onCreateCredit }: CreditModalProp
     // Validar precio al perder el foco y mostrar alerta si es inválido
     const item = selectedProducts.find(i => i.productId === productId)
     if (item) {
-      const product = products.find(p => p.id === productId)
+      const product = findProductById(productId)
       if (!product) return
       
       // Precio mínimo: siempre el costo de adquisición (en Sincelejo y microtiendas)
@@ -457,7 +465,7 @@ export function CreditModal({ isOpen, onClose, onCreateCredit }: CreditModalProp
     // Validar que todos los precios de venta sean >= costo de adquisición (en Sincelejo y microtiendas)
     const invalidProducts: string[] = []
     selectedProducts.forEach(item => {
-      const product = products.find(p => p.id === item.productId)
+      const product = findProductById(item.productId)
       if (!product) return
       
       // Precio mínimo: siempre el costo de adquisición (en Sincelejo y microtiendas)
@@ -538,8 +546,11 @@ export function CreditModal({ isOpen, onClose, onCreateCredit }: CreditModalProp
       }
       
     } catch (error) {
-      // Error silencioso en producción
-      alert('❌ Error al crear el crédito. Por favor intenta de nuevo.')
+      alert(
+        error instanceof BelowCostError
+          ? `❌ ${error.message}`
+          : '❌ Error al crear el crédito. Por favor intenta de nuevo.'
+      )
     } finally {
       setLoading(false)
     }
@@ -553,6 +564,7 @@ export function CreditModal({ isOpen, onClose, onCreateCredit }: CreditModalProp
     })
     setSelectedClient(null)
     setSelectedProducts([])
+    setProductCache({})
     setProductSearch('')
     setShowProductDropdown(false)
     setSelectedDate(null)
@@ -731,7 +743,7 @@ export function CreditModal({ isOpen, onClose, onCreateCredit }: CreditModalProp
                 {selectedProducts.length > 0 && (
                   <div className="scrollbar-hide mt-2 min-h-0 min-w-0 flex-1 space-y-1.5 overflow-y-auto overflow-x-hidden max-h-[min(12rem,28vh)] sm:max-h-52 md:mt-3 md:max-h-none md:min-h-[12rem]">
                     {selectedProducts.map((item) => {
-                      const product = products.find(p => p.id === item.productId)
+                      const product = findProductById(item.productId)
                       const warehouseStock = product?.stock?.warehouse || 0
                       const localStock = product?.stock?.store || 0
                       const reference = item.productReferenceCode || product?.reference || 'N/A'
