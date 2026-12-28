@@ -21,10 +21,10 @@ const items = [
   { href: '/sales', label: 'Ventas', icon: Receipt, module: 'sales' },
   { href: '/warranties', label: 'Garantías', icon: ShieldCheck, module: 'warranties' },
   { href: '/payments', label: 'Créditos', icon: CreditCard, module: 'payments' },
-  { href: '/purchases/invoices', label: 'Facturador', icon: FileText, module: 'supplier_invoices' },
+  { href: '/purchases/invoices', label: 'Proveedores', icon: FileText, module: 'supplier_invoices' },
   { href: '/stores', label: 'Tiendas', icon: Store, module: 'roles' },
   { href: '/roles', label: 'Roles', icon: UserCog, module: 'roles' },
-  { href: '/logs', label: 'Actividades', icon: Activity, module: 'logs' },
+  { href: '/logs', label: 'Historial', icon: Activity, module: 'logs' },
   { href: '/profile', label: 'Perfil', icon: UserCircle, module: 'dashboard', alwaysVisible: true },
 ]
 

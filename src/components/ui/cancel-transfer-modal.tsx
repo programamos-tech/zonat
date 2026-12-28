@@ -93,7 +93,7 @@ export function CancelTransferModal({
               rows={4}
             />
             <p className="text-sm text-gray-500 dark:text-gray-400">
-              Este motivo quedará registrado en el log de actividades.
+              Este motivo quedará registrado en el historial.
             </p>
           </div>
         </div>

@@ -1,179 +1,84 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { Store } from '@/types'
-import { StoresService } from '@/lib/stores-service'
-import { SalesService } from '@/lib/sales-service'
+import { useCallback, useRef, useState } from 'react'
 import { toast } from 'sonner'
-import { StoreTable } from '@/components/stores/store-table'
-import { StoreModal } from '@/components/stores/store-modal'
-import { ConfirmModal } from '@/components/ui/confirm-modal'
 import { RoleProtectedRoute } from '@/components/auth/role-protected-route'
+import { useReportBlocks } from '@/components/reports/use-report-blocks'
+import { StoreModal } from '@/components/stores/store-modal'
+import { StoreTable, type StoresOverview } from '@/components/stores/store-table'
 import { useAuth } from '@/contexts/auth-context'
+import { MAIN_STORE_ID, dayRange, fetchSoldSales, fetchStoreClientIds, soldBetweenStores } from '@/lib/report-service'
 import { canAccessAllStores } from '@/lib/store-helper'
+import { fetchDebtByStore, fetchStockByStore, monthRanges, soldByStore } from '@/lib/stores-overview'
+import { StoresService } from '@/lib/stores-service'
+import type { Store } from '@/types'
+
+const loadOverview = (isCurrent: () => boolean) => {
+  const { current, previous } = monthRanges()
+  return {
+    stores: async () => {
+      const stores = await StoresService.getAllStores()
+      // Siempre existe al menos la principal: una lista vacía es un error de conexión
+      if (stores.length === 0) throw new Error('No se pudieron cargar las tiendas')
+      return stores
+    },
+    sales: async () => {
+      const [sales, storeClients] = await Promise.all([fetchSoldSales('all', current, isCurrent), fetchStoreClientIds()])
+      return {
+        month: soldByStore(sales),
+        today: soldByStore(sales, dayRange().start),
+        betweenStores: soldBetweenStores(sales, storeClients),
+      }
+    },
+    previous: async () => soldByStore(await fetchSoldSales('all', previous, isCurrent)),
+    debt: () => fetchDebtByStore('all'),
+    stock: () => fetchStockByStore('all'),
+  }
+}
 
 export default function StoresPage() {
   const { user } = useAuth()
-  const [stores, setStores] = useState<Store[]>([])
-  const [salesByStore, setSalesByStore] = useState<
-    Record<string, { revenueToday: number }>
-  >({})
-  const [loading, setLoading] = useState(true)
-  const [isModalOpen, setIsModalOpen] = useState(false)
-  const [selectedStore, setSelectedStore] = useState<Store | null>(null)
-  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false)
-  const [storeToDelete, setStoreToDelete] = useState<Store | null>(null)
+  const [refresh, setRefresh] = useState(0)
+  const [showCreateModal, setShowCreateModal] = useState(false)
+  const saving = useRef(false)
 
-  // Verificar si el usuario puede acceder a esta página
-  const canAccess = user && canAccessAllStores(user)
+  const canAccess = canAccessAllStores(user)
+  const { data, loading, failed } = useReportBlocks<StoresOverview>(canAccess ? 'stores' : null, refresh, loadOverview)
+  const reload = useCallback(() => setRefresh((n) => n + 1), [])
 
-  useEffect(() => {
-    if (canAccess) {
-      loadStores()
-    }
-  }, [canAccess, user])
-
-  const loadStores = async () => {
+  const handleCreate = async (store: Omit<Store, 'id' | 'createdAt' | 'updatedAt' | 'isActive' | 'deletedAt'>) => {
+    // Un doble clic no debe crear dos tiendas
+    if (saving.current) return
+    saving.current = true
     try {
-      setLoading(true)
-      const [data, todayRev] = await Promise.all([
-        StoresService.getAllStores(),
-        SalesService.getTodayCompletedRevenueByStore(),
-      ])
-      setStores(data)
-      const merged: Record<string, { revenueToday: number }> = {}
-      for (const s of data) {
-        merged[s.id] = { revenueToday: todayRev[s.id] ?? 0 }
-      }
-      setSalesByStore(merged)
-    } catch (error) {
-      console.error('Error loading stores:', error)
-      toast.error('Error al cargar las tiendas')
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  const handleEdit = (store: Store) => {
-    setSelectedStore(store)
-    setIsModalOpen(true)
-  }
-
-  const handleDelete = (store: Store) => {
-    setStoreToDelete(store)
-    setIsDeleteModalOpen(true)
-  }
-
-  const confirmDelete = async () => {
-    if (storeToDelete) {
-      try {
-        const success = await StoresService.deleteStore(storeToDelete.id)
-        if (success) {
-          toast.success('Tienda eliminada exitosamente')
-          setIsDeleteModalOpen(false)
-          setStoreToDelete(null)
-          await loadStores()
-        } else {
-          toast.error('Error eliminando tienda')
-        }
-      } catch (error) {
-        console.error('Error deleting store:', error)
-        toast.error('Error eliminando tienda')
-      }
-    }
-  }
-
-  const handleCreate = () => {
-    setSelectedStore(null)
-    setIsModalOpen(true)
-  }
-
-  const handleSaveStore = async (storeData: Omit<Store, 'id' | 'createdAt' | 'updatedAt' | 'isActive' | 'deletedAt'>) => {
-    try {
-      if (selectedStore) {
-        // Edit existing store
-        const updated = await StoresService.updateStore(selectedStore.id, storeData)
-        if (updated) {
-          toast.success('Tienda actualizada exitosamente')
-          setIsModalOpen(false)
-          setSelectedStore(null)
-          await loadStores()
-        } else {
-          toast.error('Error actualizando tienda')
-        }
+      if (await StoresService.createStore(store)) {
+        toast.success('Tienda creada')
+        setShowCreateModal(false)
+        reload()
       } else {
-        // Create new store
-        const newStore = await StoresService.createStore(storeData)
-        if (newStore) {
-          toast.success('Tienda creada exitosamente')
-          setIsModalOpen(false)
-          await loadStores()
-        } else {
-          toast.error('Error creando tienda')
-        }
+        toast.error('No se pudo crear la tienda')
       }
-    } catch (error) {
-      console.error('Error saving store:', error)
-      toast.error('Error al guardar la tienda')
+    } finally {
+      saving.current = false
     }
-  }
-
-  if (!canAccess) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="text-center">
-          <p className="text-gray-600 dark:text-gray-400">No tienes permisos para acceder a esta página</p>
-        </div>
-      </div>
-    )
-  }
-
-  if (loading) {
-    return (
-      <div className="flex min-h-[50vh] items-center justify-center">
-        <div
-          className="h-8 w-8 animate-spin rounded-full border-2 border-zinc-200 border-t-zinc-600 dark:border-zinc-700 dark:border-t-zinc-400"
-          aria-hidden
-        />
-      </div>
-    )
   }
 
   return (
     <RoleProtectedRoute module="roles" requiredAction="view">
       <div className="space-y-4 bg-white py-4 dark:bg-neutral-950 max-xl:pb-1 md:space-y-6 md:py-6">
-        <StoreTable
-          stores={stores}
-          salesByStore={salesByStore}
-          onEdit={handleEdit}
-          onDelete={handleDelete}
-          onCreate={handleCreate}
-          onRefresh={loadStores}
-        />
-
-        <StoreModal
-          isOpen={isModalOpen}
-          onClose={() => {
-            setIsModalOpen(false)
-            setSelectedStore(null)
-          }}
-          onSave={handleSaveStore}
-          store={selectedStore}
-        />
-
-        <ConfirmModal
-          isOpen={isDeleteModalOpen}
-          onClose={() => {
-            setIsDeleteModalOpen(false)
-            setStoreToDelete(null)
-          }}
-          onConfirm={confirmDelete}
-          title="Eliminar Tienda"
-          message={`¿Estás seguro de que quieres eliminar la tienda "${storeToDelete?.name}"? Esta acción desactivará la tienda y no se podrá deshacer.`}
-          confirmText="Eliminar"
-          cancelText="Cancelar"
-          type="danger"
-        />
+        {canAccess ? (
+          <StoreTable
+            data={data}
+            loading={loading}
+            failed={failed}
+            currentStoreId={user?.storeId || MAIN_STORE_ID}
+            onCreate={() => setShowCreateModal(true)}
+            onRefresh={reload}
+          />
+        ) : (
+          <p className="py-16 text-center text-base text-zinc-500 dark:text-zinc-400">No tienes permiso para ver las tiendas.</p>
+        )}
+        {showCreateModal && <StoreModal isOpen onClose={() => setShowCreateModal(false)} onSave={handleCreate} />}
       </div>
     </RoleProtectedRoute>
   )

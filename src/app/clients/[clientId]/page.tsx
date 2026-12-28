@@ -5,6 +5,7 @@ import { useParams, useRouter } from 'next/navigation'
 import { ClientDetailPageView, type ClientDetailEditDraft } from '@/components/clients/client-detail-page-view'
 import { ConfirmModal } from '@/components/ui/confirm-modal'
 import { useClients } from '@/contexts/clients-context'
+import { useGoBack } from '@/hooks/use-go-back'
 import { usePermissions } from '@/hooks/usePermissions'
 import { ClientsService } from '@/lib/clients-service'
 import { isStoreClient } from '@/lib/client-helpers'
@@ -31,6 +32,7 @@ function draftFromClient(c: Client): ClientDetailEditDraft {
 export default function ClientDetailPage() {
   const params = useParams()
   const router = useRouter()
+  const goBack = useGoBack('/clients')
   const clientId = typeof params.clientId === 'string' ? params.clientId : ''
 
   const { currentUser } = usePermissions()
@@ -218,7 +220,7 @@ export default function ClientDetailPage() {
     <>
       <ClientDetailPageView
         client={client}
-        onBack={() => router.push('/clients')}
+        onBack={goBack}
         onEdit={beginEdit}
         onDelete={() => setIsDeleteModalOpen(true)}
         canMutate={canMutate}

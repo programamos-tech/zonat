@@ -166,7 +166,7 @@ export async function fetchAppNotifications(
           out.push({
             id: 'supplier_invoices_overdue',
             kind: 'supplier_invoices_overdue',
-            title: 'Facturas proveedor vencidas',
+            title: 'Facturas de proveedores vencidas',
             description:
               count === 1
                 ? '1 factura de proveedor vencida'

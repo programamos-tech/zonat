@@ -55,7 +55,7 @@ const navigation = [
       { name: 'Clientes', href: '/clients', icon: Users, module: 'clients' },
       { name: 'Ventas', href: '/sales', icon: Receipt, module: 'sales' },
       { name: 'Créditos', href: '/payments', icon: CreditCard, module: 'payments' },
-      { name: 'Facturador', href: '/purchases/invoices', icon: FileText, module: 'supplier_invoices' },
+      { name: 'Proveedores', href: '/purchases/invoices', icon: FileText, module: 'supplier_invoices' },
       { name: 'Garantías', href: '/warranties', icon: ShieldCheck, module: 'warranties' },
     ]
   },
@@ -67,7 +67,7 @@ const navigation = [
     submenu: [
       { name: 'Tiendas', href: '/stores', icon: Store, module: 'roles', requiresAllStoresAccess: true },
       { name: 'Roles', href: '/roles', icon: UserCog, module: 'roles' },
-      { name: 'Actividades', href: '/logs', icon: Activity, module: 'logs' },
+      { name: 'Historial', href: '/logs', icon: Activity, module: 'logs' },
     ]
   },
   { name: 'Perfil', href: '/profile', icon: UserCircle, module: 'dashboard' },
@@ -373,7 +373,15 @@ export function Sidebar({ className, onMobileMenuToggle }: SidebarProps) {
             })}
           </nav>
 
-          <p className="shrink-0 px-6 py-3 text-xs tabular-nums text-zinc-500">Versión {APP_VERSION}</p>
+          <footer className="flex shrink-0 items-center justify-between px-6 py-4 text-xs text-zinc-500">
+            <span>Powered by</span>
+            {/* Letras blancas sin fondo: el menú es oscuro en los dos temas */}
+            <span className="flex flex-col items-center gap-1">
+              <img src="/berea.png" alt="Berea" width={320} height={70} className="h-4 w-auto opacity-70" />
+              <span className="whitespace-nowrap text-[6px] uppercase leading-none text-zinc-400">Sistemas comerciales</span>
+            </span>
+            <span className="tabular-nums">v{APP_VERSION}</span>
+          </footer>
         </div>
       </div>
     </>

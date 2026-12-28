@@ -1,326 +1,280 @@
 'use client'
 
-import { useMemo } from 'react'
-import { Store } from '@/types'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
-import { Plus, Edit, Store as StoreIcon, Crown, CircleDollarSign } from 'lucide-react'
-import Image from 'next/image'
+import type { ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
-import { useAuth } from '@/contexts/auth-context'
-import { canAccessAllStores } from '@/lib/store-helper'
-import { cn } from '@/lib/utils'
+import { ArrowRight, Plus, RefreshCcw } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { ReportSkeleton, ReportStat } from '@/components/reports/report-ui'
+import { PayableEmpty, PayableLoading, formatCurrency, mutedClass } from '@/components/supplier-invoices/payable-ui'
+import { GrowthBadge, StoreLogo, count, creditsLabel, previousMonthName, salesLabel } from '@/components/stores/store-ui'
+import { useEnterStore } from '@/hooks/use-enter-store'
+import { bogotaDateLabel, bogotaYmd } from '@/lib/bogota-day'
 import { cardShell } from '@/lib/card-shell'
+import { MAIN_STORE_ID } from '@/lib/report-service'
+import { amountOf, stockOf, totalOf, type Amount, type Stock } from '@/lib/stores-overview'
+import { cn } from '@/lib/utils'
+import type { Store } from '@/types'
 
-const storeCardShell = cn(cardShell, 'dark:shadow-none')
-const storeMetricIcon =
-  'h-4 w-4 shrink-0 text-emerald-600/90 dark:text-emerald-400/90'
-const storeMetricLabel =
-  'text-sm font-medium text-zinc-500 dark:text-zinc-400'
-
-interface StoreTableProps {
+export type StoresOverview = {
   stores: Store[]
-  /** Ingresos del día (efectivo + transferencia + abonos), misma lógica que Reportes. */
-  salesByStore: Record<string, { revenueToday: number }>
-  onEdit: (store: Store) => void
-  onDelete: (store: Store) => void
-  onCreate: () => void
-  onRefresh: () => void
+  sales: { month: Map<string, Amount>; today: Map<string, Amount>; betweenStores: number }
+  previous: Map<string, Amount>
+  debt: Map<string, Amount>
+  stock: Map<string, Stock>
 }
 
-interface StoreCardProps {
-  store: Store
-  salesSummary: { revenueToday: number }
-  /** Fecha legible del “hoy” usada para ingresos (hora local del navegador). */
-  todayLabel: string
-  isMainStore: boolean
-  isCurrentStore: boolean
-  isSuperAdmin: boolean
-  onStoreClick: (e: React.MouseEvent) => void
-  onEdit: () => void
+/** Cifra que llega después que la tienda: primero un espacio gris y, si no cargó, una raya. */
+function Figure<T>({ value, loading, children }: { value: T | undefined; loading: boolean; children: (value: T) => ReactNode }) {
+  if (value !== undefined) return <>{children(value)}</>
+  return loading ? <ReportSkeleton className="h-6 w-24" /> : <span className={mutedClass}>No cargó</span>
 }
 
-function formatCOP(value: number) {
-  return new Intl.NumberFormat('es-CO', {
-    style: 'currency',
-    currency: 'COP',
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(value)
-}
-
-function StoreCard({ 
-  store,
-  salesSummary,
-  todayLabel,
-  isMainStore, 
-  isCurrentStore, 
-  isSuperAdmin,
-  onStoreClick,
-  onEdit,
-}: StoreCardProps) {
-
+function Money({ amount, hint, strong }: { amount: Amount; hint: string; strong?: boolean }) {
   return (
-    <div className="min-w-0 w-full">
-      <Card
-        onClick={onStoreClick}
-        className={cn(
-          'group relative flex w-full flex-col overflow-hidden transition-all duration-200',
-          storeCardShell,
-          isCurrentStore &&
-            'border-emerald-600/40 ring-1 ring-emerald-600/20 dark:border-emerald-500/40 dark:ring-emerald-500/20',
-          isSuperAdmin &&
-            'cursor-pointer hover:border-zinc-400 dark:hover:border-zinc-600'
-        )}
-        title={isSuperAdmin ? `Haz click para ver los reportes de ${store.name}` : undefined}
-      >
-        <CardContent className="flex flex-col gap-3 p-4 sm:p-4.5">
-          {isCurrentStore && (
-            <span
-              className="absolute right-3 top-3 z-10 rounded-full border border-emerald-600/25 bg-emerald-50 px-2 py-0.5 text-sm font-medium text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-950/50 dark:text-emerald-200"
-              title="Vista actual"
-            >
-              Activa
-            </span>
-          )}
-
-          <div className="flex shrink-0 flex-col items-center gap-2 text-center">
-            <div className="relative">
-              {store.logo ? (
-                <div
-                  className={cn(
-                    'relative h-16 w-16 overflow-hidden rounded-full border-2 border-zinc-200 bg-white shadow-sm dark:border-zinc-600',
-                    isCurrentStore && 'border-zinc-300 ring-2 ring-zinc-200/80 dark:border-zinc-500 dark:ring-zinc-600/50'
-                  )}
-                >
-                  <Image
-                    src={store.logo}
-                    alt={store.name}
-                    fill
-                    className="object-cover"
-                    unoptimized
-                  />
-                </div>
-              ) : (
-                <div
-                  className={cn(
-                    'flex h-16 w-16 items-center justify-center overflow-hidden rounded-full border-2 border-zinc-200 bg-white shadow-sm dark:border-zinc-600 dark:bg-zinc-800/80',
-                    isCurrentStore && 'border-zinc-300 ring-2 ring-zinc-200/80 dark:border-zinc-500 dark:ring-zinc-600/50'
-                  )}
-                >
-                  <Image
-                    src="/zonat-logo.png"
-                    alt="Zona T Logo"
-                    width={44}
-                    height={44}
-                    className="object-contain"
-                    unoptimized
-                  />
-                </div>
-              )}
-              {isMainStore && (
-                <div className="absolute -bottom-1 -right-1 rounded-full border-2 border-white bg-zinc-900 p-1 text-amber-100 shadow-sm dark:border-zinc-900 dark:bg-amber-500/90 dark:text-zinc-950">
-                  <Crown className="h-2.5 w-2.5" strokeWidth={2.5} />
-                </div>
-              )}
-            </div>
-            <h3 className="text-base font-semibold line-clamp-2 w-full px-1 leading-tight text-zinc-900 dark:text-zinc-50">
-              {store.name}
-            </h3>
-            {store.invoicePrefix && (
-              <p className="mt-1 font-mono text-sm font-medium tracking-wide text-zinc-500 dark:text-zinc-400">
-                Facturas: {store.invoicePrefix}-#####
-              </p>
-            )}
-          </div>
-
-          <div
-            className="shrink-0"
-            onClick={e => e.stopPropagation()}
-            onMouseDown={e => e.stopPropagation()}
-          >
-            <div className="flex flex-col rounded-lg bg-zinc-50 p-3 dark:bg-zinc-800/40">
-              <div className="flex items-center gap-1.5">
-                <CircleDollarSign className={storeMetricIcon} strokeWidth={1.75} aria-hidden />
-                <span className={storeMetricLabel}>Ventas del día</span>
-              </div>
-              <p
-                className="mt-1 line-clamp-2 text-left text-xl font-semibold leading-tight tabular-nums text-zinc-900 dark:text-zinc-100"
-                title={`Ingresos del día: ${formatCOP(salesSummary.revenueToday)}`}
-              >
-                {formatCOP(salesSummary.revenueToday)}
-              </p>
-              <p className="mt-1 text-sm leading-snug text-zinc-500 dark:text-zinc-400">
-                Hoy · {todayLabel}
-              </p>
-            </div>
-          </div>
-
-          <div
-            data-store-card-footer
-            className="flex shrink-0 items-center pt-0.5"
-            onClick={e => {
-              e.stopPropagation()
-              e.preventDefault()
-            }}
-            onMouseDown={e => {
-              e.stopPropagation()
-            }}
-          >
-            <Button
-              onClick={e => {
-                e.stopPropagation()
-                e.preventDefault()
-                onEdit()
-              }}
-              onMouseDown={e => {
-                e.stopPropagation()
-              }}
-              variant="outline"
-              size="sm"
-              className="h-9 w-full justify-center gap-1.5"
-              title="Editar"
-            >
-              <Edit className="h-4 w-4" strokeWidth={1.5} />
-              Editar
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
-    </div>
+    <>
+      <span className={cn('block whitespace-nowrap tabular-nums', strong && 'font-semibold')}>{formatCurrency(amount.total)}</span>
+      <span className={cn('block whitespace-nowrap', mutedClass)}>{hint}</span>
+    </>
   )
 }
 
 export function StoreTable({
-  stores,
-  salesByStore,
-  onEdit,
-  onDelete,
+  data,
+  loading,
+  failed,
+  currentStoreId,
   onCreate,
-  onRefresh
-}: StoreTableProps) {
+  onRefresh,
+}: {
+  data: Partial<StoresOverview>
+  loading: boolean
+  failed: boolean
+  currentStoreId: string
+  onCreate: () => void
+  onRefresh: () => void
+}) {
   const router = useRouter()
-  const { user, switchStore } = useAuth()
-  const isSuperAdmin = user && canAccessAllStores(user)
-  const MAIN_STORE_ID = '00000000-0000-0000-0000-000000000001'
-  
-  // Determinar cuál es la tienda actualmente seleccionada
-  const getCurrentStoreId = (): string | undefined => {
-    if (!user) return undefined
-    // Si storeId es undefined o MAIN_STORE_ID, entonces está en la tienda principal
-    return user.storeId || MAIN_STORE_ID
-  }
-  
-  const currentStoreId = getCurrentStoreId()
+  const enterStore = useEnterStore()
+  const { stores, sales, previous, debt, stock } = data
 
-  const todayLabel = useMemo(
-    () =>
-      new Intl.DateTimeFormat('es-CO', {
-        timeZone: 'America/Bogota',
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-      }).format(new Date()),
-    []
+  // Con las ventas del mes: de la que más vende a la que menos
+  const sorted = stores && [...stores].sort((a, b) =>
+    sales
+      ? amountOf(sales.month, b.id).total - amountOf(sales.month, a.id).total || a.name.localeCompare(b.name)
+      : Number(b.id === MAIN_STORE_ID) - Number(a.id === MAIN_STORE_ID) || a.name.localeCompare(b.name)
   )
+  const month = sales && totalOf(sales.month)
+  const today = sales && totalOf(sales.today)
+  const owed = debt && totalOf(debt)
+  const selling = sales && stores?.filter((s) => amountOf(sales.month, s.id).count > 0).length
+  const previousMonth = previousMonthName()
+  const { d } = bogotaYmd()
+  const period = `${d === 1 ? '1' : `1 al ${d}`} de ${bogotaDateLabel(new Date(), { month: 'long' })}`
 
-  const handleStoreClick = (store: Store, e: React.MouseEvent) => {
-    // Solo permitir click si es super admin y no se hizo click en los botones de acción
-    if (!isSuperAdmin || !switchStore) return
-    
-    const target = e.target as HTMLElement
-    const currentTarget = e.currentTarget as HTMLElement
-    
-    // Si se hizo click en un botón o en sus hijos, no cambiar de tienda
-    if (
-      target.closest('button') || 
-      target.closest('[role="button"]') ||
-      target.tagName === 'BUTTON' ||
-      (currentTarget.querySelector('[data-store-card-footer]')?.contains(target))
-    ) {
-      return
-    }
-
-    // Prevenir propagación adicional
-    e.stopPropagation()
-    e.preventDefault()
-
-    // Cambiar de tienda
-    const newStoreId = store.id === MAIN_STORE_ID ? MAIN_STORE_ID : store.id
-    switchStore(newStoreId)
-    
-    // Crear slug de la tienda para la URL
-    const storeSlug = store.name
-      .toLowerCase()
-      .trim()
-      .replace(/\s+/g, '-')
-      .replace(/[^a-z0-9-]/g, '')
-      .replace(/-+/g, '-')
-      .replace(/^-|-$/g, '')
-      .substring(0, 30)
-    
-    // Usar setTimeout para asegurar que el estado se actualice antes de navegar
-    setTimeout(() => {
-      router.push(`/reportes?store=${storeSlug}`)
-    }, 0)
-  }
+  /** undefined = cargando; si ya terminó y no llegó, una raya. */
+  const show = (text: string | undefined) => text ?? (loading ? undefined : '—')
+  const place = (store: Store) =>
+    [store.id === MAIN_STORE_ID && 'Principal', store.city, store.id === currentStoreId && 'Estás aquí'].filter(Boolean).join(' · ') ||
+    'Sin ciudad'
+  const open = (store: Store) => router.push(`/stores/${store.id}`)
 
   return (
-    <section className="space-y-6">
+    <div className="space-y-4 md:space-y-6">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <h1 className="text-3xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
-            Tiendas
-          </h1>
+          <h1 className="text-3xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">Tiendas</h1>
           <p className="mt-1 text-base text-zinc-500 dark:text-zinc-400">
-            {stores.length} {stores.length === 1 ? 'tienda registrada' : 'tiendas registradas'} · ingresos de hoy, {todayLabel}
+            {stores ? `${count(stores.length, 'tienda', 'tiendas')} · ` : ''}
+            {period}
           </p>
         </div>
-        <Button onClick={onCreate} size="sm" className="h-11 w-full text-base sm:w-auto">
-          <Plus className="h-4 w-4 shrink-0" strokeWidth={2} />
-          Nueva tienda
-        </Button>
+        <div className="flex w-full items-center gap-2 sm:w-auto">
+          <Button onClick={onRefresh} variant="outline" size="sm" className="h-11 flex-1 text-base sm:flex-none">
+            <RefreshCcw className={cn('h-4 w-4 shrink-0', loading && 'animate-spin')} strokeWidth={1.5} />
+            Actualizar
+          </Button>
+          <Button onClick={onCreate} size="sm" className="h-11 flex-1 text-base sm:flex-none">
+            <Plus className="h-4 w-4 shrink-0" strokeWidth={2} />
+            Nueva tienda
+          </Button>
+        </div>
       </header>
+
+      {failed && !loading && (
+        <p role="alert" className="text-base text-red-600 dark:text-red-400">
+          Algunos datos no cargaron. Revisa la conexión y presiona Actualizar.
+        </p>
+      )}
+
       <div>
-        {stores.length === 0 ? (
-          <div className="p-8 text-center">
-            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-dashed border-zinc-300 dark:border-zinc-600">
-              <StoreIcon className="h-5 w-5 text-zinc-400" strokeWidth={1.5} />
-            </div>
-            <p className="text-zinc-500 dark:text-zinc-400">No hay tiendas registradas</p>
-            <Button
-              onClick={onCreate}
-              size="sm"
-              className="mt-4 border border-emerald-600 bg-emerald-600 text-white hover:border-emerald-500 hover:bg-emerald-500 dark:border-emerald-500 dark:bg-emerald-500 dark:hover:border-emerald-400 dark:hover:bg-emerald-400"
-            >
-              Crear primera tienda
-            </Button>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 xl:grid-cols-3 xl:gap-5">
-                {stores.map((store) => {
-                  const isMainStore = store.id === MAIN_STORE_ID
-                  const isCurrentStore = store.id === currentStoreId
-                  const salesSummary =
-                    salesByStore[store.id] ?? { revenueToday: 0 }
-                  
-                  return (
-                    <StoreCard
-                      key={store.id}
-                      store={store}
-                      salesSummary={salesSummary}
-                      todayLabel={todayLabel}
-                      isMainStore={isMainStore}
-                      isCurrentStore={isCurrentStore}
-                      isSuperAdmin={isSuperAdmin || false}
-                      onStoreClick={(e) => handleStoreClick(store, e)}
-                      onEdit={() => onEdit(store)}
-                    />
-                  )
-                })}
-          </div>
+        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+          <ReportStat label="Vendido este mes" value={show(month && formatCurrency(month.total))} hint={month && salesLabel(month)} />
+          <ReportStat label="Vendido hoy" value={show(today && formatCurrency(today.total))} hint={today && salesLabel(today)} />
+          <ReportStat label="Te deben" value={show(owed && formatCurrency(owed.total))} hint={owed && creditsLabel(owed)} />
+          <ReportStat
+            label="Vendiendo este mes"
+            value={show(selling !== undefined && stores ? `${selling} de ${stores.length}` : undefined)}
+            hint="tiendas"
+          />
+        </div>
+        {month && sales.betweenStores > 0 && (
+          <p className="mt-3 text-base text-zinc-600 dark:text-zinc-300">
+            De lo vendido este mes, {formatCurrency(sales.betweenStores)} fue de una tienda tuya a otra. Sin eso, vendiste{' '}
+            {formatCurrency(month.total - sales.betweenStores)} a clientes.
+          </p>
         )}
       </div>
-    </section>
+
+      <section className={cn(cardShell, 'overflow-hidden')}>
+        {!sorted ? (
+          loading ? (
+            <PayableLoading>Cargando tiendas…</PayableLoading>
+          ) : (
+            <PayableEmpty title="No se pudieron cargar las tiendas" hint="Revisa la conexión y presiona Actualizar." />
+          )
+        ) : (
+          <>
+            <ul className="divide-y divide-zinc-100 dark:divide-zinc-800/80 lg:hidden">
+              {sorted.map((store) => (
+                <li key={store.id}>
+                  <button
+                    type="button"
+                    onClick={() => open(store)}
+                    className="block w-full px-4 py-4 text-left text-base text-zinc-900 transition-colors hover:bg-zinc-50 dark:text-zinc-100 dark:hover:bg-zinc-800/30"
+                  >
+                    <span className="flex items-center gap-3">
+                      <StoreLogo store={store} />
+                      <span className="min-w-0">
+                        <span className="block break-words font-semibold">{store.name}</span>
+                        <span className={cn('block', mutedClass)}>{place(store)}</span>
+                      </span>
+                    </span>
+                    <span className="mt-3 grid grid-cols-2 gap-3">
+                      <span>
+                        <span className={cn('block', mutedClass)}>Este mes</span>
+                        <Figure value={sales} loading={loading}>
+                          {(s) => <span className="font-semibold tabular-nums">{formatCurrency(amountOf(s.month, store.id).total)}</span>}
+                        </Figure>
+                      </span>
+                      <span>
+                        <span className={cn('block', mutedClass)}>Hoy</span>
+                        <Figure value={sales} loading={loading}>
+                          {(s) => <span className="tabular-nums">{formatCurrency(amountOf(s.today, store.id).total)}</span>}
+                        </Figure>
+                      </span>
+                    </span>
+                    {sales && previous && (
+                      <span className="mt-3 flex flex-wrap items-center gap-2">
+                        <GrowthBadge current={amountOf(sales.month, store.id)} previous={amountOf(previous, store.id)} />
+                        {amountOf(sales.month, store.id).count > 0 && <span className={mutedClass}>frente a {previousMonth}</span>}
+                      </span>
+                    )}
+                  </button>
+                </li>
+              ))}
+            </ul>
+
+            <div className="hidden overflow-x-auto lg:block">
+              <table className="w-full min-w-[960px] border-collapse text-base">
+                <thead>
+                  <tr className="border-b border-zinc-200 text-left text-sm text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
+                    <th scope="col" className="py-3 pl-6 pr-4 font-medium">Tienda</th>
+                    <th scope="col" className="whitespace-nowrap px-4 py-3 font-medium">Vendido este mes</th>
+                    <th scope="col" className="whitespace-nowrap px-4 py-3 font-medium" title={`Los mismos días de ${previousMonth}`}>
+                      Frente a {previousMonth}
+                    </th>
+                    <th scope="col" className="px-4 py-3 font-medium">Hoy</th>
+                    <th scope="col" className="whitespace-nowrap px-4 py-3 font-medium">Le deben</th>
+                    <th scope="col" className="px-4 py-3 font-medium">Inventario</th>
+                    <th className="px-4 py-3" />
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/80">
+                  {sorted.map((store) => (
+                    <tr
+                      key={store.id}
+                      onClick={() => open(store)}
+                      className="cursor-pointer text-zinc-900 transition-colors hover:bg-zinc-50 dark:text-zinc-100 dark:hover:bg-zinc-800/30"
+                    >
+                      <td className="py-3 pl-6 pr-4">
+                        <span className="flex items-center gap-3">
+                          <StoreLogo store={store} />
+                          <span className="min-w-0">
+                            <button
+                              type="button"
+                              className="block text-left font-semibold hover:underline"
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                open(store)
+                              }}
+                            >
+                              {store.name}
+                            </button>
+                            <span className={cn('block', mutedClass)}>{place(store)}</span>
+                          </span>
+                        </span>
+                      </td>
+                      <td className="px-4 py-3">
+                        <Figure value={sales} loading={loading}>
+                          {(s) => {
+                            const amount = amountOf(s.month, store.id)
+                            const share = month?.total ? (amount.total / month.total) * 100 : 0
+                            return (
+                              <>
+                                <Money amount={amount} hint={`${salesLabel(amount)} · ${Math.round(share)}%`} strong />
+                                <span className="zonat-preserve-surface mt-1.5 block h-1.5 w-32 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800" aria-hidden>
+                                  <span className="zonat-preserve-surface block h-full rounded-full bg-emerald-600 dark:bg-emerald-500" style={{ width: `${share}%` }} />
+                                </span>
+                              </>
+                            )
+                          }}
+                        </Figure>
+                      </td>
+                      <td className="px-4 py-3">
+                        <Figure value={sales && previous} loading={loading}>
+                          {(before) => <GrowthBadge current={amountOf(sales!.month, store.id)} previous={amountOf(before, store.id)} />}
+                        </Figure>
+                      </td>
+                      <td className="px-4 py-3">
+                        <Figure value={sales} loading={loading}>
+                          {(s) => <Money amount={amountOf(s.today, store.id)} hint={salesLabel(amountOf(s.today, store.id))} />}
+                        </Figure>
+                      </td>
+                      <td className="px-4 py-3">
+                        <Figure value={debt} loading={loading}>
+                          {(map) => <Money amount={amountOf(map, store.id)} hint={creditsLabel(amountOf(map, store.id))} />}
+                        </Figure>
+                      </td>
+                      <td className="px-4 py-3">
+                        <Figure value={stock} loading={loading}>
+                          {(map) => (
+                            <>
+                              <span className="block whitespace-nowrap tabular-nums">{count(stockOf(map, store.id).units, 'unidad', 'unidades')}</span>
+                              <span className={cn('block whitespace-nowrap', mutedClass)}>{count(stockOf(map, store.id).products, 'producto', 'productos')}</span>
+                            </>
+                          )}
+                        </Figure>
+                      </td>
+                      <td className="py-3 pl-2 pr-5 text-right" onClick={(e) => e.stopPropagation()}>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="h-10 text-base"
+                          onClick={() => enterStore(store)}
+                          title={`Trabajar en ${store.name}`}
+                        >
+                          Entrar
+                          <ArrowRight className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden />
+                        </Button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
+      </section>
+    </div>
   )
 }

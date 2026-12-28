@@ -192,7 +192,7 @@ async function searchSupplierInvoicesLite(term: string): Promise<GlobalSearchHit
       hits.push({
         id: `si-${inv.id}`,
         kind: 'supplier_invoice',
-        label: inv.invoice_number || 'Factura proveedor',
+        label: inv.invoice_number || 'Factura de proveedor',
         sublabel: supplier?.name ? `Proveedor: ${supplier.name}` : undefined,
         href: `/purchases/invoices/${inv.id}`,
       })
@@ -228,7 +228,7 @@ const SECTION_META: Record<
   product: { title: 'Productos', module: 'products' },
   sale: { title: 'Ventas', module: 'sales' },
   credit: { title: 'Créditos', module: 'payments' },
-  supplier_invoice: { title: 'Facturas proveedor', module: 'supplier_invoices' },
+  supplier_invoice: { title: 'Facturas de proveedores', module: 'supplier_invoices' },
   supplier: { title: 'Proveedores', module: 'supplier_invoices' },
   transfer: { title: 'Transferencias', module: 'transfers' },
   warranty: { title: 'Garantías', module: 'warranties' },

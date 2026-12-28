@@ -229,7 +229,7 @@ export async function createTiendaWebOrder(
 
   const { items, subtotal } = await validateCartLines(storeId, lines)
   const clientId = await findOrCreateWebClient(storeId, customer)
-  const invoiceNumber = await SalesService.getNextInvoiceNumber(storeId)
+  const proposedInvoiceNumber = await SalesService.getNextInvoiceNumber(storeId)
   const checkoutToken = randomUUID()
   const deadline = new Date(Date.now() + TIENDA_PAYMENT_PROOF_MINUTES * 60 * 1000)
 
@@ -244,7 +244,7 @@ export async function createTiendaWebOrder(
       discount: 0,
       status: 'pending',
       payment_method: 'transfer',
-      invoice_number: invoiceNumber,
+      invoice_number: proposedInvoiceNumber,
       seller_id: null,
       seller_name: 'Tienda web',
       seller_email: null,
@@ -263,6 +263,9 @@ export async function createTiendaWebOrder(
   if (saleError || !sale) {
     throw new Error('No se pudo crear el pedido')
   }
+
+  // La base pudo cambiarlo si otra venta ya lo había usado
+  const invoiceNumber = String(sale.invoice_number ?? proposedInvoiceNumber)
 
   const saleItems = items.map((item) => ({
     sale_id: sale.id,

@@ -1,120 +1,72 @@
 'use client'
 
-import { useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { toast } from 'sonner'
 import { WarrantyTable } from '@/components/warranties/warranty-table'
 import { WarrantyModal } from '@/components/warranties/warranty-modal'
-import { useWarranties } from '@/contexts/warranty-context'
-import { Warranty } from '@/types'
+import { useAuth } from '@/contexts/auth-context'
+import { WarrantyService } from '@/lib/warranty-service'
+import type { Warranty } from '@/types'
 
 export default function WarrantiesPage() {
-  const router = useRouter()
-  const {
-    warranties,
-    loading,
-    createWarranty,
-    updateWarrantyStatus,
-    searchWarranties,
-    refreshWarranties
-  } = useWarranties()
-
+  const { user } = useAuth()
+  const [warranties, setWarranties] = useState<Warranty[]>([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [loadFailed, setLoadFailed] = useState(false)
   const [showCreateModal, setShowCreateModal] = useState(false)
-  const [showDetailModal, setShowDetailModal] = useState(false)
-  const [showEditModal, setShowEditModal] = useState(false)
-  const [selectedWarranty, setSelectedWarranty] = useState<Warranty | null>(null)
-  const [searchResults, setSearchResults] = useState<Warranty[]>([])
-  const [isSearching, setIsSearching] = useState(false)
+  const lastLoad = useRef(0)
 
-  const handleRefresh = async () => {
-    await refreshWarranties()
-  }
-
-  const handleCreateWarranty = () => {
-    setSelectedWarranty(null)
-    setShowCreateModal(true)
-  }
-
-  const handleViewWarranty = (warranty: Warranty) => {
-    router.push(`/warranties/${warranty.id}`)
-  }
-
-  const handleEditWarranty = (warranty: Warranty) => {
-    // Modal de edición eliminado - las garantías se completan automáticamente
-
-  }
-
-  const handleSaveWarranty = async (warrantyData: Omit<Warranty, 'id' | 'createdAt' | 'updatedAt'>) => {
+  const loadWarranties = useCallback(async () => {
+    // Si hay varias cargas a la vez, solo cuenta la última
+    const request = ++lastLoad.current
+    setIsLoading(true)
     try {
-      await createWarranty(warrantyData)
-      setShowCreateModal(false)
-      setShowEditModal(false)
-      await refreshWarranties()
+      const list = await WarrantyService.getWarrantyList()
+      if (request !== lastLoad.current) return
+      setWarranties(list)
+      setLoadFailed(false)
     } catch (error) {
-      // Error silencioso en producción
-    }
-  }
-
-  const handleStatusChange = async (warrantyId: string, newStatus: string, notes?: string) => {
-    try {
-      await updateWarrantyStatus(warrantyId, newStatus, notes)
-      await refreshWarranties()
-    } catch (error) {
-      // Error silencioso en producción
-    }
-  }
-
-  const handleSearch = async (searchTerm: string) => {
-    if (!searchTerm.trim()) {
-      setSearchResults([])
-      setIsSearching(false)
-      return
-    }
-
-    setIsSearching(true)
-    try {
-      const results = await searchWarranties(searchTerm)
-      setSearchResults(results)
-    } catch (error) {
-      // Error silencioso en producción
-      setSearchResults([])
+      if (request !== lastLoad.current) return
+      console.error('[Garantías] No cargaron:', error)
+      setWarranties([])
+      setLoadFailed(true)
     } finally {
-      setIsSearching(false)
+      if (request === lastLoad.current) setIsLoading(false)
+    }
+  }, [])
+
+  // Una sola carga cuando se conoce el usuario, y otra si cambia de tienda
+  const userId = user?.id
+  const storeId = user?.storeId
+  useEffect(() => {
+    if (!userId) return
+    setWarranties([])
+    loadWarranties()
+  }, [userId, storeId, loadWarranties])
+
+  const handleSave = async (warranty: Omit<Warranty, 'id' | 'createdAt' | 'updatedAt'>) => {
+    try {
+      await WarrantyService.createWarranty({ ...warranty, createdBy: userId })
+      toast.success('Garantía registrada')
+    } finally {
+      // Si falla, la ventana queda abierta con el aviso y la lista muestra si alcanzó a guardarse
+      loadWarranties()
     }
   }
-
-  const warrantiesToShow = searchResults.length > 0 ? searchResults : warranties
 
   return (
     <div className="space-y-4 bg-white py-4 dark:bg-neutral-950 max-xl:pb-1 md:space-y-6 md:py-6">
       <WarrantyTable
-          warranties={warrantiesToShow}
-          loading={loading || isSearching}
-          onCreate={handleCreateWarranty}
-          onView={handleViewWarranty}
-          onEdit={handleEditWarranty}
-          onStatusChange={handleStatusChange}
-          onSearch={handleSearch}
-          onRefresh={handleRefresh}
-        />
+        warranties={warranties}
+        isLoading={isLoading}
+        loadFailed={loadFailed}
+        onCreate={() => setShowCreateModal(true)}
+        onRefresh={loadWarranties}
+      />
 
-        {/* Modales */}
-        {showCreateModal && (
-          <WarrantyModal
-            isOpen={showCreateModal}
-            onClose={() => setShowCreateModal(false)}
-            onSave={handleSaveWarranty}
-          />
-        )}
-
-        {showEditModal && selectedWarranty && (
-          <WarrantyModal
-            isOpen={showEditModal}
-            onClose={() => setShowEditModal(false)}
-            onSave={handleSaveWarranty}
-            warranty={selectedWarranty}
-          />
-        )}
-
+      {showCreateModal && (
+        <WarrantyModal isOpen onClose={() => setShowCreateModal(false)} onSave={handleSave} />
+      )}
     </div>
   )
 }

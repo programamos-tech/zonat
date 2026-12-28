@@ -31,12 +31,17 @@ import { cn } from '@/lib/utils'
 import { cardShell } from '@/lib/card-shell'
 import { CreditStatusBadge } from '@/components/credits/credit-status-badge'
 import { ReportStat } from '@/components/reports/report-ui'
+import { ListPagination } from '@/components/ui/list-pagination'
+import { useGoBack } from '@/hooks/use-go-back'
+import { useListParams } from '@/hooks/use-list-params'
 import { UserAvatar } from '@/components/ui/user-avatar'
 import {
   formatCreditDueDate,
   getEffectiveCreditStatus,
   isCreditCancelled,
 } from '@/lib/credit-status-ui'
+
+const PAGE_SIZE = 20
 
 function isCreditPayable(credit: Credit): boolean {
   return (
@@ -50,6 +55,8 @@ export default function ClientCreditsPage() {
   const params = useParams()
   const router = useRouter()
   const clientId = params.clientId as string
+  const goBack = useGoBack('/payments')
+  const { page, setPage } = useListParams()
   
   const [credits, setCredits] = useState<Credit[]>([])
   const [isLoading, setIsLoading] = useState(true)
@@ -87,6 +94,9 @@ export default function ClientCreditsPage() {
       setIsLoading(false)
     }
   }
+
+  const currentPage = Math.min(page, Math.max(1, Math.ceil(credits.length / PAGE_SIZE)))
+  const pageCredits = credits.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
 
   const payableCredits = useMemo(() => credits.filter(isCreditPayable), [credits])
 
@@ -441,7 +451,7 @@ export default function ClientCreditsPage() {
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Button
-              onClick={() => router.push('/payments')}
+              onClick={goBack}
               variant="outline"
               size="sm"
               className="h-11 flex-1 sm:flex-none"
@@ -553,7 +563,7 @@ export default function ClientCreditsPage() {
             <div className="h-px w-full shrink-0 bg-zinc-200 dark:bg-zinc-800" aria-hidden />
             <CardContent className="p-0">
               <div className="space-y-2 p-3 lg:hidden">
-                {credits.map((credit) => {
+                {pageCredits.map((credit) => {
                   const payable = isCreditPayable(credit)
                   const displayStatus = getEffectiveCreditStatus(credit)
                   return (
@@ -690,7 +700,7 @@ export default function ClientCreditsPage() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/80">
-                      {credits.map((credit) => {
+                      {pageCredits.map((credit) => {
                         const payable = isCreditPayable(credit)
                         const displayStatus = getEffectiveCreditStatus(credit)
                         return (
@@ -805,6 +815,8 @@ export default function ClientCreditsPage() {
                   </table>
                 </div>
               </div>
+
+              <ListPagination page={currentPage} pageSize={PAGE_SIZE} total={credits.length} onPageChange={setPage} />
             </CardContent>
           </Card>
         )}

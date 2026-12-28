@@ -79,7 +79,7 @@ export function AppTopBar({ className }: { className?: string }) {
     quickActions.push({ label: 'Nuevo producto', href: '/inventory/products', icon: Package })
   }
   if (canCreate('supplier_invoices')) {
-    quickActions.push({ label: 'Factura proveedor', href: '/purchases/invoices', icon: FileText })
+    quickActions.push({ label: 'Factura de proveedor', href: '/purchases/invoices', icon: FileText })
   }
   if (canCreate('transfers')) {
     quickActions.push({ label: 'Traslado', href: '/inventory/transfers', icon: Truck })

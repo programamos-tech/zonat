@@ -244,6 +244,7 @@ export function WarrantyModal({ isOpen, onClose, onSave, warranty }: WarrantyMod
     if (!validateForm() || !selectedDefectiveProduct) return
 
     setLoading(true)
+    setErrors({})
     try {
       let replacementProductSnapshot = selectedReplacementProduct
 
@@ -292,7 +293,7 @@ export function WarrantyModal({ isOpen, onClose, onSave, warranty }: WarrantyMod
     } catch (error) {
       setErrors(prev => ({
         ...prev,
-        replacementProduct: 'No se pudo verificar el stock del producto de reemplazo. Intenta nuevamente.'
+        save: 'No se pudo guardar. Antes de intentar otra vez, revisa si la garantía ya aparece en la lista.'
       }))
       setLoading(false)
       return
@@ -618,7 +619,7 @@ export function WarrantyModal({ isOpen, onClose, onSave, warranty }: WarrantyMod
                 </div>
                   )}
                   <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
-                    Puedes seleccionar un cliente existente o escribir un nombre personalizado.
+                    Déjalo vacío si el cliente no está registrado.
                   </p>
                 </div>
 
@@ -656,6 +657,13 @@ export function WarrantyModal({ isOpen, onClose, onSave, warranty }: WarrantyMod
             </div>
           </div>
         </div>
+
+        {errors.save && (
+          <p role="alert" className="flex items-center gap-2 px-4 pb-4 text-base text-red-600 dark:text-red-400 sm:px-5">
+            <AlertTriangle className="h-5 w-5 shrink-0" aria-hidden />
+            {errors.save}
+          </p>
+        )}
 
         <div
           className="flex shrink-0 justify-end gap-2 border-t border-zinc-200/90 bg-white px-3 pb-3 pt-4 dark:border-zinc-800 dark:bg-zinc-900 sm:gap-2.5 sm:px-5"

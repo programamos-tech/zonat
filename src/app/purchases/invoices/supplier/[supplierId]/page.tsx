@@ -1,191 +1,121 @@
 'use client'
 
-import { useState, useEffect, useCallback, useMemo } from 'react'
-import { useParams, useRouter } from 'next/navigation'
-import Link from 'next/link'
-import { ArrowLeft, Pencil } from 'lucide-react'
+import { useCallback, useEffect, useState } from 'react'
+import { useParams } from 'next/navigation'
+import { ArrowLeft, CheckCircle2, FileText, Pencil, Plus, ShoppingBag } from 'lucide-react'
 import { RoleProtectedRoute } from '@/components/auth/role-protected-route'
+import { Button } from '@/components/ui/button'
+import { UserAvatar } from '@/components/ui/user-avatar'
+import { PayableStats } from '@/components/supplier-invoices/payable-ui'
 import { SupplierInvoiceTable } from '@/components/supplier-invoices/supplier-invoice-table'
 import { SupplierInvoiceModal } from '@/components/supplier-invoices/supplier-invoice-modal'
 import { SupplierEditModal } from '@/components/supplier-invoices/supplier-edit-modal'
-import { groupInvoicesBySupplier } from '@/components/supplier-invoices/supplier-payable-summary-table'
-import { SupplierInvoice } from '@/types'
-import { SupplierInvoicesService } from '@/lib/supplier-invoices-service'
-import { useAuth } from '@/contexts/auth-context'
+import { useGoBack } from '@/hooks/use-go-back'
 import { usePermissions } from '@/hooks/usePermissions'
-import { cn } from '@/lib/utils'
-import { UserAvatar } from '@/components/ui/user-avatar'
-
-const SIN_PROVEEDOR_SEGMENT = '__sin_proveedor__'
-
-function parseSupplierRouteParam(param: string): string {
-  const decoded = decodeURIComponent(param)
-  return decoded === SIN_PROVEEDOR_SEGMENT ? '' : decoded
-}
+import { useSupplierInvoices } from '@/hooks/use-supplier-invoices'
+import { NO_SUPPLIER, groupInvoicesBySupplier } from '@/lib/supplier-payables'
+import { SupplierInvoicesService } from '@/lib/supplier-invoices-service'
+import type { Supplier } from '@/types'
 
 export default function SupplierPayablesDetailPage() {
   const params = useParams()
-  const router = useRouter()
-  const rawParam = typeof params?.supplierId === 'string' ? params.supplierId : ''
-  const supplierKey = rawParam ? parseSupplierRouteParam(rawParam) : ''
+  const segment = decodeURIComponent(String(params?.supplierId ?? ''))
+  const supplierId = segment === NO_SUPPLIER ? '' : segment
 
-  const { user } = useAuth()
+  const goBack = useGoBack('/purchases/invoices')
   const { canCreate, canEdit } = usePermissions()
-  const [invoices, setInvoices] = useState<SupplierInvoice[]>([])
-  const [loading, setLoading] = useState(true)
+  const { invoices, isLoading, loadFailed, reload } = useSupplierInvoices(supplierId)
+  const [supplier, setSupplier] = useState<Supplier | null>(null)
   const [invoiceModalOpen, setInvoiceModalOpen] = useState(false)
   const [supplierEditOpen, setSupplierEditOpen] = useState(false)
 
-  const loadAll = useCallback(async () => {
-    try {
-      setLoading(true)
-      const inv = await SupplierInvoicesService.getInvoices()
-      setInvoices(inv)
-    } catch {
-      setInvoices([])
-    } finally {
-      setLoading(false)
-    }
-  }, [])
+  // Nombre y contacto; si no cargan, el nombre sale de las facturas
+  const loadSupplier = useCallback(async () => {
+    setSupplier(supplierId ? await SupplierInvoicesService.getSupplierById(supplierId).catch(() => null) : null)
+  }, [supplierId])
 
   useEffect(() => {
-    loadAll()
-  }, [loadAll])
+    loadSupplier()
+  }, [loadSupplier])
 
-  useEffect(() => {
-    if (user) loadAll()
-  }, [user?.storeId, loadAll])
-
-  const supplierInvoices = useMemo(
-    () => invoices.filter((i) => (i.supplierId || '') === supplierKey),
-    [invoices, supplierKey]
-  )
-
-  const supplierName = useMemo(() => {
-    const fromInv = supplierInvoices.find((i) => (i.supplierName || '').trim())?.supplierName?.trim()
-    if (fromInv) return fromInv
-    if (supplierKey === '') return 'Sin proveedor'
-    const groups = groupInvoicesBySupplier(invoices)
-    const g = groups.find((x) => (x.supplierId || '') === supplierKey)
-    return g?.supplierName || 'Proveedor'
-  }, [supplierInvoices, supplierKey, invoices])
-
-  const formatCurrency = (amount: number) =>
-    new Intl.NumberFormat('es-CO', {
-      style: 'currency',
-      currency: 'COP',
-      minimumFractionDigits: 0,
-    }).format(amount)
-
-  const pendingTotal = useMemo(
-    () =>
-      supplierInvoices
-        .filter((i) => i.status !== 'cancelled' && i.status !== 'paid')
-        .reduce((sum, i) => sum + Math.max(0, i.totalAmount - i.paidAmount), 0),
-    [supplierInvoices]
-  )
-
-  const goToDetail = (inv: SupplierInvoice) => {
-    router.push(`/purchases/invoices/${inv.id}`)
-  }
-
-  const defaultSupplierIdForModal = supplierKey
-  const canEditThisSupplier = Boolean(supplierKey) && canEdit('supplier_invoices')
-
-  const notFound = !loading && supplierKey !== '' && supplierInvoices.length === 0 && invoices.length > 0
+  const group = groupInvoicesBySupplier(invoices)[0]
+  const name = supplier?.name || group?.supplierName || (supplierId ? 'Proveedor' : 'Sin proveedor')
+  const contact = [supplier?.contact, supplier?.phone, supplier?.email].filter(Boolean).join(' · ')
+  const ready = invoices.length > 0 || (!isLoading && !loadFailed)
 
   return (
     <RoleProtectedRoute module="supplier_invoices" requiredAction="view">
-      <div className="min-h-screen pb-24 xl:pb-8 bg-white dark:bg-neutral-950">
-        <div>
-          <div className="flex w-full min-w-0 flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 md:py-6">
-            <div className="flex min-w-0 flex-1 items-center gap-3">
-              <UserAvatar
-                name={supplierName}
-                seed={supplierKey || SIN_PROVEEDOR_SEGMENT}
-                size="lg"
-                className="shrink-0 ring-2 ring-zinc-300 dark:ring-zinc-700"
-              />
-              <div className="min-w-0">
-                <h1 className="text-2xl font-semibold md:text-3xl truncate tracking-tight text-zinc-900 dark:text-zinc-50">
-                  {supplierName}
-                </h1>
-                <p className="text-sm text-zinc-500 dark:text-zinc-400">
-                  {supplierInvoices.length} factura{supplierInvoices.length !== 1 ? 's' : ''} · Por pagar{' '}
-                  <span className="font-medium tabular-nums text-zinc-700 dark:text-zinc-300">
-                    {formatCurrency(pendingTotal)}
-                  </span>
-                </p>
-              </div>
-            </div>
-            <div className="flex shrink-0 flex-wrap items-center gap-2 self-start sm:self-auto">
-              {canEditThisSupplier && (
-                <button
-                  type="button"
-                  onClick={() => setSupplierEditOpen(true)}
-                  className={cn(
-                    'inline-flex h-10 items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3.5 text-base font-medium text-zinc-800 transition-colors',
-                    'hover:bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-950/40 dark:text-zinc-200 dark:hover:bg-zinc-900/70'
-                  )}
-                >
-                  <Pencil className="h-4 w-4" strokeWidth={1.5} />
-                  Editar proveedor
-                </button>
-              )}
-              <Link
-                href="/purchases/invoices"
-                className={cn(
-                  'inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3.5 text-base font-medium text-zinc-800 transition-colors',
-                  'hover:bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-950/40 dark:text-zinc-200 dark:hover:bg-zinc-900/70'
-                )}
-              >
-                <ArrowLeft className="h-4 w-4" strokeWidth={1.5} />
-                Volver
-              </Link>
+      <div className="min-h-screen space-y-4 bg-white py-4 pb-24 dark:bg-neutral-950 md:space-y-6 md:py-6 xl:pb-8">
+        <header className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex min-w-0 items-center gap-4">
+            <UserAvatar name={name} seed={supplierId || NO_SUPPLIER} size="lg" className="shrink-0" />
+            <div className="min-w-0">
+              <h1 className="break-words text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 md:text-3xl">
+                {name}
+              </h1>
+              <p className="mt-1 break-words text-base text-zinc-500 dark:text-zinc-400">{contact || 'Proveedor'}</p>
             </div>
           </div>
-        </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button type="button" variant="outline" size="sm" className="h-11 flex-1 sm:flex-none" onClick={goBack}>
+              <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden />
+              Volver
+            </Button>
+            {supplierId && canEdit('supplier_invoices') && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-11 flex-1 sm:flex-none"
+                onClick={() => setSupplierEditOpen(true)}
+              >
+                <Pencil className="h-4 w-4 shrink-0" aria-hidden />
+                <span>
+                  Editar<span className="hidden sm:inline"> proveedor</span>
+                </span>
+              </Button>
+            )}
+            {canCreate('supplier_invoices') && (
+              <Button type="button" size="sm" className="h-11 w-full sm:w-auto" onClick={() => setInvoiceModalOpen(true)}>
+                <Plus className="h-4 w-4 shrink-0" aria-hidden />
+                Nueva factura
+              </Button>
+            )}
+          </div>
+        </header>
 
-        <div className="pb-6">
-          {notFound ? (
-            <div className="mx-auto max-w-md px-4 py-16 text-center text-sm text-zinc-500 dark:text-zinc-400">
-              No hay facturas para este proveedor en esta tienda.
-              <div className="mt-4">
-                <Link
-                  href="/purchases/invoices"
-                  className="font-medium text-zinc-800 underline dark:text-zinc-200"
-                >
-                  Ir al listado de proveedores
-                </Link>
-              </div>
-            </div>
-          ) : (
-            <SupplierInvoiceTable
-              variant="embedded"
-              invoices={supplierInvoices}
-              suppliers={[]}
-              onView={goToDetail}
-              onCreate={() => setInvoiceModalOpen(true)}
-              canCreate={canCreate('supplier_invoices')}
-              isLoading={loading}
-              onRefresh={loadAll}
-            />
-          )}
-        </div>
+        <PayableStats
+          ready={ready}
+          stats={[
+            { label: 'Por pagar', value: group?.pendingAmount ?? 0, icon: FileText, tone: 'amber' },
+            {
+              label: 'Ya pagado',
+              value: (group?.totalAmount ?? 0) - (group?.pendingAmount ?? 0),
+              icon: CheckCircle2,
+              tone: 'green',
+            },
+            { label: 'Total comprado', value: group?.totalAmount ?? 0, icon: ShoppingBag, tone: 'sky' },
+          ]}
+        />
+
+        <SupplierInvoiceTable invoices={invoices} isLoading={isLoading} loadFailed={loadFailed} />
 
         <SupplierInvoiceModal
           isOpen={invoiceModalOpen}
           onClose={() => setInvoiceModalOpen(false)}
-          onSaved={loadAll}
+          onSaved={reload}
           invoice={null}
-          defaultSupplierId={defaultSupplierIdForModal}
+          defaultSupplierId={supplierId}
         />
 
         <SupplierEditModal
           isOpen={supplierEditOpen}
           onClose={() => setSupplierEditOpen(false)}
-          supplierId={supplierKey || null}
-          onSaved={loadAll}
+          supplierId={supplierId || null}
+          onSaved={() => {
+            loadSupplier()
+            reload()
+          }}
         />
       </div>
     </RoleProtectedRoute>

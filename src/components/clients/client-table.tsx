@@ -1,10 +1,12 @@
 'use client'
 
-import { useState, useEffect, useMemo, useCallback } from 'react'
+import { useState, useMemo, useCallback } from 'react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { Search, Plus, Edit, Trash2, Users, Store, UserPlus, RefreshCcw, Eye, ChevronLeft, ChevronRight } from 'lucide-react'
+import { Search, Plus, Edit, Trash2, Users, Store, UserPlus, RefreshCcw, Eye } from 'lucide-react'
 import { Client } from '@/types'
+import { ListPagination } from '@/components/ui/list-pagination'
+import { useListParams, useSearchParam } from '@/hooks/use-list-params'
 import { StoreBadge } from '@/components/ui/store-badge'
 import { UserAvatar } from '@/components/ui/user-avatar'
 import { isStoreClient } from '@/lib/client-helpers'
@@ -130,16 +132,19 @@ export function ClientTable({
   onCreate,
   onRefresh,
 }: ClientTableProps) {
-  const [searchTerm, setSearchTerm] = useState('')
-  const [filterType, setFilterType] = useState('all')
-  const [currentPage, setCurrentPage] = useState(1)
+  const { searchParams, setParams, page, setPage } = useListParams()
+  const [searchTerm, setSearchTerm] = useSearchParam(searchParams, setParams)
+  const typeParam = searchParams.get('type')
+  const filterType = TYPE_FILTERS.find(([value]) => value === typeParam)?.[0] ?? 'all'
+  const sortParam = searchParams.get('sort')
   const itemsPerPage = 20
-  const [sort, setSort] = useState<SortOption>('recent')
   const [refresh, setRefresh] = useState(0)
 
   // El valor vendido solo lo ven los administradores
   const { currentUser } = usePermissions()
   const canSeeTotals = (currentUser?.role ?? '').toLowerCase().includes('admin')
+  const sort: SortOption =
+    sortParam === 'oldest' || sortParam === 'debt' || (sortParam === 'top' && canSeeTotals) ? sortParam : 'recent'
   const storeKey = currentUser?.storeId ?? ''
   const counterIds = useMemo(
     () => clients.filter((c) => !isRankable(c)).map((c) => c.id).sort().join(','),
@@ -202,6 +207,7 @@ export function ClientTable({
   }, [filteredClients, sort, totals, debts])
 
   const totalPages = Math.max(1, Math.ceil(filteredClients.length / itemsPerPage))
+  const currentPage = Math.min(page, totalPages)
   const startIndex = (currentPage - 1) * itemsPerPage
   const paginatedClients = sortedClients.slice(startIndex, startIndex + itemsPerPage)
 
@@ -223,19 +229,6 @@ export function ClientTable({
     return source.data.totals ?? (source.loading ? 'loading' : 'failed')
   }
   const debtsState: Loaded<ClientDebt> = debts ?? (insights.loading ? 'loading' : 'failed')
-
-  useEffect(() => {
-    setCurrentPage(1)
-  }, [searchTerm, filterType, sort])
-
-  useEffect(() => {
-    setCurrentPage((p) => Math.min(p, totalPages))
-  }, [totalPages])
-
-  const goToPage = (page: number) => {
-    setCurrentPage(page)
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
 
   return (
     <div className="space-y-4 md:space-y-6">
@@ -299,7 +292,7 @@ export function ClientTable({
             <button
               key={value}
               type="button"
-              onClick={() => setFilterType(value)}
+              onClick={() => setParams({ type: value === 'all' ? null : value, page: null })}
               aria-pressed={filterType === value}
               className={cn(
                 'h-10 rounded-full px-4 text-base font-medium transition-colors',
@@ -327,7 +320,7 @@ export function ClientTable({
         </div>
         <select
           value={sort}
-          onChange={(e) => setSort(e.target.value as SortOption)}
+          onChange={(e) => setParams({ sort: e.target.value === 'recent' ? null : e.target.value, page: null })}
           aria-label="Ordenar clientes"
           className="h-11 w-full rounded-xl border border-zinc-300 bg-white px-3 text-base text-zinc-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:border-zinc-700 dark:bg-zinc-900/60 dark:text-zinc-100 lg:w-auto"
         >
@@ -527,42 +520,7 @@ export function ClientTable({
                 </div>
               </div>
 
-              {filteredClients.length > 0 && (
-                <div className="flex flex-col items-center gap-3 border-t border-zinc-100 px-3 py-4 dark:border-zinc-800 sm:flex-row sm:justify-between sm:gap-4">
-                  <p className="order-2 text-center text-sm tabular-nums text-zinc-500 dark:text-zinc-400 sm:order-1 sm:text-left">
-                    Mostrando{' '}
-                    <span className="font-medium text-zinc-700 dark:text-zinc-300">
-                      {startIndex + 1}–{Math.min(startIndex + itemsPerPage, filteredClients.length)}
-                    </span>{' '}
-                    de <span className="font-medium text-zinc-700 dark:text-zinc-300">{filteredClients.length}</span>
-                  </p>
-                  {totalPages > 1 && (
-                    <div className="order-1 flex flex-wrap items-center justify-center gap-3 sm:order-2">
-                      <button
-                        type="button"
-                        onClick={() => goToPage(currentPage - 1)}
-                        disabled={currentPage === 1}
-                        className="flex h-8 w-8 items-center justify-center rounded-md text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-800 disabled:cursor-not-allowed disabled:opacity-40 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
-                        aria-label="Página anterior"
-                      >
-                        <ChevronLeft className="h-4 w-4" />
-                      </button>
-                      <span className="min-w-[10rem] text-center text-sm tabular-nums text-zinc-600 dark:text-zinc-400">
-                        Página {currentPage} de {totalPages}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => goToPage(currentPage + 1)}
-                        disabled={currentPage >= totalPages}
-                        className="flex h-8 w-8 items-center justify-center rounded-md text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-800 disabled:cursor-not-allowed disabled:opacity-40 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
-                        aria-label="Página siguiente"
-                      >
-                        <ChevronRight className="h-4 w-4" />
-                      </button>
-                    </div>
-                  )}
-                </div>
-              )}
+              <ListPagination page={currentPage} pageSize={itemsPerPage} total={filteredClients.length} onPageChange={setPage} />
             </>
           )}
         </CardContent>

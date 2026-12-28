@@ -190,6 +190,8 @@ export interface Warranty {
   updatedAt: string
   completedAt?: string
   createdBy?: string
+  /** Nombre de quien la registró. */
+  createdByName?: string
   quantityReceived?: number
   quantityDelivered?: number
   // Relaciones

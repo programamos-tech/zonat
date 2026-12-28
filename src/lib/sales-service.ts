@@ -29,73 +29,61 @@ export class SalesService {
    * Sin argumento usa la tienda del usuario; con `forStoreId` la tienda indicada (traslados/admin).
    * Las facturas legacy (#661) no se mezclan en la secuencia nueva.
    *
-   * Importante: PostgREST/Supabase limitan ~1000 filas por request. Un .limit(5000)
-   * sin paginar solo ve un lote viejo y el máximo queda congelado (p. ej. siempre ZT-00996).
+   * Solo mira las facturas más recientes: leerlas todas tardaba segundos y, en ese
+   * rato, otra venta podía tomar el mismo número. Es una propuesta: si dos cajas
+   * facturan a la vez, la base asigna el siguiente libre al guardar, así que
+   * después del insert hay que usar el `invoice_number` que devuelve la venta.
+   *
+   * Si no se puede leer el consecutivo lanza error, en vez de facturar con uno falso.
    */
   static async getNextInvoiceNumber(forStoreId?: string): Promise<string> {
     const { formatStoreInvoiceNumber, deriveInvoicePrefix, normalizeInvoicePrefix } = await import(
       './invoice-number'
     )
-    try {
-      const MAIN_STORE_ID = '00000000-0000-0000-0000-000000000001'
-      const useExplicit = typeof forStoreId === 'string' && forStoreId.length > 0
-      const storeId = useExplicit ? forStoreId : getCurrentUserStoreId() || MAIN_STORE_ID
-      const resolvedStoreId = storeId || MAIN_STORE_ID
+    const MAIN_STORE_ID = '00000000-0000-0000-0000-000000000001'
+    const RECENT_INVOICES = 200
+    const storeId = forStoreId || getCurrentUserStoreId() || MAIN_STORE_ID
 
-      const { data: storeRow } = await supabaseAdmin
-        .from('stores')
-        .select('id, name, invoice_prefix')
-        .eq('id', resolvedStoreId)
-        .maybeSingle()
+    const { data: storeRow, error: storeError } = await supabaseAdmin
+      .from('stores')
+      .select('id, name, invoice_prefix')
+      .eq('id', storeId)
+      .maybeSingle()
 
-      const prefix = normalizeInvoicePrefix(
-        storeRow?.invoice_prefix || deriveInvoicePrefix(storeRow?.name || 'ZT')
-      )
-
-      const seqRe = new RegExp(`^${prefix}-(\\d+)$`, 'i')
-      const PAGE = 1000
-      let maxSeq = 0
-      let offset = 0
-
-      // Paginar todas las facturas del prefijo en esta tienda para obtener el máximo real.
-      while (offset <= 200000) {
-        let pageQuery = supabaseAdmin
-          .from('sales')
-          .select('invoice_number')
-          .ilike('invoice_number', `${prefix}-%`)
-          .order('invoice_number', { ascending: false })
-          .range(offset, offset + PAGE - 1)
-
-        if (resolvedStoreId === MAIN_STORE_ID) {
-          pageQuery = pageQuery.or(`store_id.is.null,store_id.eq.${MAIN_STORE_ID}`)
-        } else {
-          pageQuery = pageQuery.eq('store_id', resolvedStoreId)
-        }
-
-        const { data: rows, error } = await pageQuery
-        if (error) {
-          console.error('[SalesService.getNextInvoiceNumber]', error)
-          return formatStoreInvoiceNumber(prefix, Math.max(1, maxSeq + 1))
-        }
-        if (!rows?.length) break
-
-        for (const row of rows) {
-          const m = String(row.invoice_number || '').match(seqRe)
-          if (m) {
-            const n = Number(m[1])
-            if (Number.isFinite(n) && n > maxSeq) maxSeq = n
-          }
-        }
-
-        if (rows.length < PAGE) break
-        offset += PAGE
-      }
-
-      return formatStoreInvoiceNumber(prefix, maxSeq + 1)
-    } catch (error) {
-      console.error('[SalesService.getNextInvoiceNumber] exception', error)
-      return formatStoreInvoiceNumber('XX', 1)
+    if (storeError || !storeRow) {
+      console.error('[SalesService.getNextInvoiceNumber] store', storeError)
+      throw new Error('No se pudo obtener el número de factura. Intenta de nuevo.')
     }
+
+    const prefix = normalizeInvoicePrefix(
+      storeRow.invoice_prefix || deriveInvoicePrefix(storeRow.name || 'ZT')
+    )
+
+    let recentQuery = supabaseAdmin
+      .from('sales')
+      .select('invoice_number')
+      .ilike('invoice_number', `${prefix}-%`)
+      .order('created_at', { ascending: false })
+      .limit(RECENT_INVOICES)
+
+    recentQuery =
+      storeId === MAIN_STORE_ID
+        ? recentQuery.or(`store_id.is.null,store_id.eq.${MAIN_STORE_ID}`)
+        : recentQuery.eq('store_id', storeId)
+
+    const { data: rows, error } = await recentQuery
+    if (error) {
+      console.error('[SalesService.getNextInvoiceNumber]', error)
+      throw new Error('No se pudo obtener el número de factura. Intenta de nuevo.')
+    }
+
+    const seqRe = new RegExp(`^${prefix}-(\\d+)$`, 'i')
+    const maxSeq = (rows ?? []).reduce((max, row) => {
+      const match = String(row.invoice_number || '').match(seqRe)
+      return match ? Math.max(max, Number(match[1])) : max
+    }, 0)
+
+    return formatStoreInvoiceNumber(prefix, maxSeq + 1)
   }
 
   static async getAllSales(page: number = 1, limit: number = SALES_PAGE_SIZE, paymentFilter: 'all' | 'cash' | 'credit' = 'all'): Promise<{ sales: Sale[], total: number, hasMore: boolean }> {
@@ -829,14 +817,14 @@ export class SalesService {
 
   static async createSale(saleData: Omit<Sale, 'id' | 'createdAt'>, currentUserId: string): Promise<Sale> {
     try {
-      // Generar número de factura secuencial
-      const invoiceNumber = await this.getNextInvoiceNumber()
-
       // Obtener información del usuario actual
       const currentUser = await AuthService.getCurrentUser()
 
       // Obtener store_id del usuario actual
       const storeId = getCurrentUserStoreId()
+
+      // Pedir el número justo antes de guardar, para no dejarlo viejo
+      const proposedInvoiceNumber = await this.getNextInvoiceNumber()
 
       // Crear la venta
       const { data: sale, error: saleError } = await supabase
@@ -850,7 +838,7 @@ export class SalesService {
           discount: saleData.discount,
           status: saleData.status,
           payment_method: saleData.paymentMethod,
-          invoice_number: invoiceNumber,
+          invoice_number: proposedInvoiceNumber,
           seller_id: currentUser?.id || currentUserId,
           seller_name: currentUser?.name || 'Usuario',
           seller_email: currentUser?.email || '',
@@ -863,6 +851,9 @@ export class SalesService {
         // Error silencioso en producción
         throw saleError
       }
+
+      // La base pudo cambiarlo si otra caja ya lo había usado
+      const invoiceNumber: string = sale.invoice_number ?? proposedInvoiceNumber
 
       // Crear los items de la venta y descontar stock (solo si no es borrador)
       let itemsWithStockInfo: Array<any> = []
@@ -1816,6 +1807,10 @@ export class SalesService {
       const numericValue = cleanTerm.replace('#', '')
       const isNumber = !isNaN(Number(numericValue)) && numericValue.length > 0
 
+      // Cliente o factura (ZT-21222). Sin comas ni paréntesis, que rompen el filtro.
+      const textTerm = cleanTerm.replace(/[,()"\\]/g, ' ').trim()
+      const textMatch = `client_name.ilike.%${textTerm}%,invoice_number.ilike.%${textTerm}%`
+
       const storeId = getCurrentUserStoreId()
       const MAIN_STORE_ID = '00000000-0000-0000-0000-000000000001'
       const isMainStore = !storeId || storeId === MAIN_STORE_ID
@@ -1855,7 +1850,7 @@ export class SalesService {
         } else {
           query = query
             .or(`store_id.is.null,store_id.eq.${MAIN_STORE_ID}`)
-            .ilike('client_name', `%${cleanTerm}%`)
+            .or(textMatch)
         }
       } else {
         query = query.eq('store_id', storeId)
@@ -1866,9 +1861,7 @@ export class SalesService {
             `invoice_number.eq.${invoiceExact},invoice_number.ilike.%${numericValue}%,invoice_number.ilike.%-${padded5},invoice_number.ilike.%-${numericValue},client_name.ilike.%${cleanTerm}%`
           )
         } else {
-          query = query.or(
-            `client_name.ilike.%${cleanTerm}%,invoice_number.ilike.%${cleanTerm}%`
-          )
+          query = query.or(textMatch)
         }
       }
 
@@ -2334,116 +2327,6 @@ export class SalesService {
       throw error
     }
     return { total, count }
-  }
-
-  static async getTodayCompletedRevenueByStore(): Promise<Record<string, number>> {
-    const MAIN_STORE_ID = '00000000-0000-0000-0000-000000000001'
-    const map: Record<string, number> = {}
-    const storeKey = (storeId: string | null | undefined) =>
-      !storeId || storeId === MAIN_STORE_ID ? MAIN_STORE_ID : storeId
-
-    const { startIso, endIsoExclusive } = bogotaDayQueryBounds()
-    const pageSize = 1000
-
-    const add = (key: string, amount: number) => {
-      if (!amount) return
-      map[key] = (map[key] ?? 0) + amount
-    }
-
-    try {
-      let from = 0
-      for (;;) {
-        const { data, error } = await supabase
-          .from('sales')
-          .select(
-            `
-            store_id,
-            total,
-            payment_method,
-            sale_payments (
-              payment_type,
-              amount
-            )
-          `
-          )
-          .not('status', 'eq', 'cancelled')
-          .not('status', 'eq', 'draft')
-          .gte('created_at', startIso)
-          .lt('created_at', endIsoExclusive)
-          .order('created_at', { ascending: true })
-          .range(from, from + pageSize - 1)
-
-        if (error) {
-          console.error('getTodayCompletedRevenueByStore:', error)
-          break
-        }
-        if (!data?.length) break
-
-        for (const row of data) {
-          const key = storeKey(row.store_id)
-          const payments = row.sale_payments as
-            | Array<{ payment_type?: string; amount?: number }>
-            | null
-            | undefined
-
-          if (payments && payments.length > 0) {
-            for (const payment of payments) {
-              if (
-                payment.payment_type === 'cash' ||
-                payment.payment_type === 'transfer'
-              ) {
-                add(key, Number(payment.amount) || 0)
-              }
-            }
-          } else if (
-            row.payment_method === 'cash' ||
-            row.payment_method === 'transfer'
-          ) {
-            add(key, Number(row.total) || 0)
-          }
-        }
-
-        if (data.length < pageSize) break
-        from += pageSize
-      }
-
-      // Abonos de crédito del día (efectivo / transferencia), igual que Reportes.
-      from = 0
-      for (;;) {
-        const { data, error } = await supabase
-          .from('payment_records')
-          .select('store_id, amount, payment_method, status')
-          .gte('payment_date', startIso)
-          .lt('payment_date', endIsoExclusive)
-          .order('payment_date', { ascending: true })
-          .range(from, from + pageSize - 1)
-
-        if (error) {
-          console.error('getTodayCompletedRevenueByStore (abonos):', error)
-          break
-        }
-        if (!data?.length) break
-
-        for (const row of data) {
-          if (row.status === 'cancelled') continue
-          const method = String(row.payment_method || '').toLowerCase()
-          if (
-            method !== 'cash' &&
-            method !== 'efectivo' &&
-            method !== 'transfer'
-          ) {
-            continue
-          }
-          add(storeKey(row.store_id), Number(row.amount) || 0)
-        }
-
-        if (data.length < pageSize) break
-        from += pageSize
-      }
-    } catch (e) {
-      console.error('getTodayCompletedRevenueByStore:', e)
-    }
-    return map
   }
 
   /** Productos más vendidos (últimos N días) para rejilla POS. */

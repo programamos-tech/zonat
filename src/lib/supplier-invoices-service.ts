@@ -6,6 +6,7 @@ import {
   SupplierPaymentRecord
 } from '@/types'
 import { getCurrentUserStoreId, getCurrentUser } from './store-helper'
+import { fetchAllPages } from './supabase-pages'
 
 const MAIN_STORE_ID = '00000000-0000-0000-0000-000000000001'
 
@@ -229,18 +230,22 @@ export class SupplierInvoicesService {
     return mapSupplier(data as Record<string, unknown>)
   }
 
-  static async getInvoices(): Promise<SupplierInvoice[]> {
-    let query = supabase
-      .from('supplier_invoices')
-      .select('*, suppliers(id, name)')
-      .order('issue_date', { ascending: false })
-      .order('created_at', { ascending: false })
-    query = applyStoreFilter(query)
-    const { data, error } = await query
-    if (error) throw error
-    return (data || []).map((r) =>
-      mapInvoice(r as Record<string, unknown>)
-    )
+  /** `supplierId`: solo las facturas de ese proveedor (cadena vacía = sin proveedor). */
+  static async getInvoices(supplierId?: string): Promise<SupplierInvoice[]> {
+    const rows = await fetchAllPages<Record<string, unknown>>((from, to) => {
+      let query = applyStoreFilter(
+        supabase
+          .from('supplier_invoices')
+          .select('*, suppliers(id, name)')
+          .order('issue_date', { ascending: false })
+          .order('created_at', { ascending: false })
+          .order('id', { ascending: true })
+      )
+      if (supplierId) query = query.eq('supplier_id', supplierId)
+      else if (supplierId === '') query = query.is('supplier_id', null)
+      return query.range(from, to)
+    })
+    return rows.map((r) => mapInvoice(r))
   }
 
   static async getInvoiceById(id: string): Promise<SupplierInvoice | null> {

@@ -2,45 +2,51 @@
 
 import { useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
-import Link from 'next/link'
-import { ArrowLeft, Shield } from 'lucide-react'
-import { cn } from '@/lib/utils'
+import { ArrowLeft } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { PayableEmpty, PayableLoading } from '@/components/supplier-invoices/payable-ui'
+import { WarrantyBadge } from '@/components/warranties/warranty-badge'
 import { WarrantyDetailContent } from '@/components/warranties/warranty-detail-content'
+import { useAuth } from '@/contexts/auth-context'
+import { useGoBack } from '@/hooks/use-go-back'
+import { cardShell } from '@/lib/card-shell'
 import { WarrantyService } from '@/lib/warranty-service'
-import { Warranty } from '@/types'
+import type { Warranty } from '@/types'
 
 export default function WarrantyDetailPage() {
   const params = useParams()
-  const id = typeof params.id === 'string' ? params.id : ''
+  const id = String(params?.id ?? '')
+  const { user } = useAuth()
+  const goBack = useGoBack('/warranties')
 
-  const [warranty, setWarranty] = useState<Warranty | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [notFound, setNotFound] = useState(false)
+  /** undefined = cargando, null = no existe o no es de esta tienda. */
+  const [warranty, setWarranty] = useState<Warranty | null | undefined>(undefined)
+  const [history, setHistory] = useState<Warranty[] | null | undefined>(undefined)
+  const [loadFailed, setLoadFailed] = useState(false)
 
+  const userId = user?.id
+  const storeId = user?.storeId
   useEffect(() => {
-    if (!id) {
-      setLoading(false)
-      setNotFound(true)
-      return
-    }
-
+    if (!userId) return
     let cancelled = false
+    setWarranty(undefined)
+    setHistory(undefined)
+    setLoadFailed(false)
 
     async function load() {
-      setLoading(true)
-      setNotFound(false)
       try {
-        const w = await WarrantyService.getWarrantyById(id)
+        const found = await WarrantyService.getWarrantyById(id)
         if (cancelled) return
-        if (w) {
-          setWarranty(w)
-        } else {
-          setNotFound(true)
-        }
-      } catch {
-        if (!cancelled) setNotFound(true)
-      } finally {
-        if (!cancelled) setLoading(false)
+        setWarranty(found)
+        if (!found) return
+        // La garantía se ve de una vez; las otras del mismo producto llegan un momento después
+        const list = await WarrantyService.getWarrantiesOfProduct(found.productReceivedId).catch(() => null)
+        if (!cancelled) setHistory(list)
+      } catch (error) {
+        if (cancelled) return
+        console.error('[Garantías] No cargó la garantía:', error)
+        setLoadFailed(true)
+        setWarranty(null)
       }
     }
 
@@ -48,59 +54,47 @@ export default function WarrantyDetailPage() {
     return () => {
       cancelled = true
     }
-  }, [id])
+  }, [id, userId, storeId])
 
-  const shortId = id ? id.slice(-6) : ''
+  const backButton = (
+    <Button type="button" variant="outline" size="sm" className="h-11 w-full sm:w-auto" onClick={goBack}>
+      <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden />
+      Volver
+    </Button>
+  )
 
   return (
-    <div className="min-h-screen pb-28 xl:pb-8 bg-white dark:bg-neutral-950">
-      <div>
-        <div className="flex w-full min-w-0 items-center justify-between gap-4 py-4 md:py-6">
-          <div className="flex min-w-0 flex-1 items-center gap-2.5">
-            <Shield className="h-6 w-6 shrink-0 text-brand-coral" strokeWidth={1.5} />
-            <div className="min-w-0">
-              <h1 className="text-2xl font-semibold md:text-3xl truncate tracking-tight text-zinc-900 dark:text-zinc-50">
-                Garantía #{shortId}
-              </h1>
-              <p className="text-sm text-zinc-500 dark:text-zinc-400">Detalle del registro</p>
-            </div>
-          </div>
-          <Link
-            href="/warranties"
-            className={cn(
-              'inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3.5 text-base font-medium text-zinc-800 transition-colors',
-              'hover:bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-950/40 dark:text-zinc-200 dark:hover:bg-zinc-900/70'
+    <div className="min-h-screen space-y-4 bg-white py-4 pb-28 dark:bg-neutral-950 md:space-y-6 md:py-6 xl:pb-8">
+      {!warranty ? (
+        <>
+          <div className="flex">{backButton}</div>
+          <section className={cardShell}>
+            {warranty === undefined ? (
+              <PayableLoading>Cargando garantía…</PayableLoading>
+            ) : (
+              <PayableEmpty
+                title={loadFailed ? 'No se pudo cargar la garantía' : 'No se encontró esta garantía'}
+                hint={loadFailed ? 'Revisa la conexión y vuelve a abrir esta página.' : 'No existe o pertenece a otra tienda.'}
+              />
             )}
-          >
-            <ArrowLeft className="h-4 w-4" strokeWidth={1.5} />
-            Volver
-          </Link>
-        </div>
-      </div>
-
-      <div className="w-full min-w-0 pb-6">
-        {loading ? (
-          <div className="flex flex-col items-center justify-center gap-3 py-24">
-            <div className="h-10 w-10 animate-spin rounded-full border-2 border-zinc-200 border-t-zinc-600 dark:border-zinc-700 dark:border-t-zinc-300" />
-            <p className="text-sm text-zinc-500 dark:text-zinc-400">Cargando garantía…</p>
-          </div>
-        ) : notFound || !warranty ? (
-          <div className="rounded-xl border border-zinc-200 bg-white p-8 text-center dark:border-zinc-800 dark:bg-zinc-900/40">
-            <p className="text-base font-medium text-zinc-900 dark:text-zinc-100">No se encontró la garantía</p>
-            <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
-              Puede que no exista o no tengas permiso para verla.
-            </p>
-            <Link
-              href="/warranties"
-              className="mt-6 inline-flex h-12 items-center justify-center rounded-xl bg-zinc-900 px-6 text-base font-semibold text-white transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
-            >
-              Volver a garantías
-            </Link>
-          </div>
-        ) : (
-          <WarrantyDetailContent warranty={warranty} />
-        )}
-      </div>
+          </section>
+        </>
+      ) : (
+        <>
+          <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0">
+              <h1 className="break-words text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 md:text-3xl">
+                Garantía #{warranty.id.slice(-6)}
+              </h1>
+              <div className="mt-2">
+                <WarrantyBadge warranty={warranty} />
+              </div>
+            </div>
+            <div className="shrink-0">{backButton}</div>
+          </header>
+          <WarrantyDetailContent warranty={warranty} history={history} />
+        </>
+      )}
     </div>
   )
 }

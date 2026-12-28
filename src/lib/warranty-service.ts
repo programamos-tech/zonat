@@ -3,180 +3,63 @@ import { Warranty, WarrantyProduct, WarrantyStatusHistory } from '@/types'
 import { AuthService } from './auth-service'
 import { getCurrentUserStoreId, canAccessAllStores, getCurrentUser } from './store-helper'
 import { bogotaDayRangeForInstant } from './bogota-day'
+import { fetchAllPages } from './supabase-pages'
 
 export class WarrantyService {
-  // Obtener todas las garantías con paginación
-  static async getAllWarranties(page: number = 1, limit: number = 20): Promise<{
-    warranties: Warranty[]
-    total: number
-    hasMore: boolean
-  }> {
-    try {
-      const offset = (page - 1) * limit
-      const user = getCurrentUser()
-      const storeId = getCurrentUserStoreId()
+  /** Todas las garantías de la tienda, solo con lo que muestra la lista. */
+  static async getWarrantyList(): Promise<Warranty[]> {
+    return this.fetchWarrantyList()
+  }
 
-      // Obtener garantías con relaciones
-      let warrantiesQuery = supabase
+  /** Las veces que un producto ha vuelto por garantía, de la más reciente a la más vieja. */
+  static async getWarrantiesOfProduct(productId: string): Promise<Warranty[]> {
+    return this.fetchWarrantyList(productId)
+  }
+
+  private static async fetchWarrantyList(productId?: string): Promise<Warranty[]> {
+    const MAIN_STORE_ID = '00000000-0000-0000-0000-000000000001'
+    const storeId = getCurrentUserStoreId()
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const rows = await fetchAllPages<any>((from, to) => {
+      let query = supabase
         .from('warranties')
         .select(`
-          *,
-          original_sale:sales!original_sale_id (
-            id,
-            invoice_number,
-            total,
-            created_at
-          ),
-          client:clients!client_id (
-            id,
-            name,
-            email,
-            phone
-          ),
-          product_received:products!product_received_id (
-            id,
-            name,
-            reference,
-            price
-          ),
-          product_delivered:products!product_delivered_id (
-            id,
-            name,
-            reference,
-            price
-          ),
-          warranty_products (
-            id,
-            product_id,
-            serial_number,
-            condition,
-            notes,
-            created_at,
-            product:products (
-              id,
-              name,
-              reference
-            )
-          ),
-          warranty_status_history (
-            id,
-            previous_status,
-            new_status,
-            notes,
-            changed_at,
-            changed_by_user:users (
-              id,
-              name
-            )
-          )
+          id, client_id, client_name, reason, status, notes, created_at, updated_at,
+          product_received_id, product_received_name, quantity_received,
+          product_delivered_id, product_delivered_name, quantity_delivered,
+          product_received:products!product_received_id (reference),
+          product_delivered:products!product_delivered_id (reference),
+          created_by_user:users!created_by (name)
         `)
-
-      const MAIN_STORE_ID = '00000000-0000-0000-0000-000000000001'
-
-      // Filtrar por store_id:
-      // - Si storeId es null o MAIN_STORE_ID, solo mostrar garantías de la tienda principal (store_id = MAIN_STORE_ID o null)
-      // - Si storeId es una microtienda, solo mostrar garantías de esa microtienda
-      if (!storeId || storeId === MAIN_STORE_ID) {
-        // Tienda principal: solo garantías de la tienda principal (store_id = MAIN_STORE_ID o null)
-        warrantiesQuery = warrantiesQuery.or(`store_id.is.null,store_id.eq.${MAIN_STORE_ID}`)
-      } else {
-        // Microtienda: solo garantías de esa microtienda
-        warrantiesQuery = warrantiesQuery.eq('store_id', storeId)
-      }
-
-      const { data: warranties, error: warrantiesError } = await warrantiesQuery
         .order('created_at', { ascending: false })
-        .range(offset, offset + limit - 1)
-
-      if (warrantiesError) {
-        throw warrantiesError
-      }
-
-      // Obtener total de garantías
-      let countQuery = supabase
-        .from('warranties')
-        .select('*', { count: 'exact', head: true })
-
-      // Filtrar por store_id:
-      // - Si storeId es null o MAIN_STORE_ID, solo contar garantías de la tienda principal (store_id = MAIN_STORE_ID o null)
-      // - Si storeId es una microtienda, solo contar garantías de esa microtienda
-      if (!storeId || storeId === MAIN_STORE_ID) {
-        // Tienda principal: solo contar garantías de la tienda principal (store_id = MAIN_STORE_ID o null)
-        countQuery = countQuery.or(`store_id.is.null,store_id.eq.${MAIN_STORE_ID}`)
-      } else {
-        // Microtienda: solo contar garantías de esa microtienda
-        countQuery = countQuery.eq('store_id', storeId)
-      }
-
-      const { count, error: countError } = await countQuery
-
-      if (countError) {
-        throw countError
-      }
-
-      // Mapear datos a la interfaz TypeScript
-      const mappedWarranties: Warranty[] = warranties.map(warranty => ({
-        id: warranty.id,
-        originalSaleId: warranty.original_sale_id ?? null,
-        clientId: warranty.client_id ?? null,
-        clientName: warranty.client_name ?? 'Cliente sin factura',
-        productReceivedId: warranty.product_received_id,
-        productReceivedName: warranty.product_received_name,
-        productReceivedSerial: warranty.product_received_serial,
-        productDeliveredId: warranty.product_delivered_id,
-        productDeliveredName: warranty.product_delivered_name,
-        reason: warranty.reason,
-        status: warranty.status,
-        notes: warranty.notes,
-        storeId: warranty.store_id || undefined,
-        createdAt: warranty.created_at,
-        updatedAt: warranty.updated_at,
-        completedAt: warranty.completed_at,
-        createdBy: warranty.created_by,
-        quantityReceived: warranty.quantity_received ?? 1,
-        quantityDelivered: warranty.quantity_delivered ?? 1,
-        // Relaciones
-        originalSale: warranty.original_sale ? {
-          id: warranty.original_sale.id,
-          invoiceNumber: warranty.original_sale.invoice_number,
-          total: warranty.original_sale.total,
-          createdAt: warranty.original_sale.created_at
-        } as any : undefined,
-        client: warranty.client,
-        productReceived: warranty.product_received,
-        productDelivered: warranty.product_delivered,
-        warrantyProducts: warranty.warranty_products?.map(wp => ({
-          id: wp.id,
-          warrantyId: wp.warranty_id,
-          productId: wp.product_id,
-          serialNumber: wp.serial_number,
-          condition: wp.condition,
-          notes: wp.notes,
-          createdAt: wp.created_at,
-          updatedAt: wp.updated_at,
-          product: wp.product
-        })),
-        statusHistory: warranty.warranty_status_history?.map(sh => ({
-          id: sh.id,
-          warrantyId: sh.warranty_id,
-          previousStatus: sh.previous_status,
-          newStatus: sh.new_status,
-          notes: sh.notes,
-          changedBy: sh.changed_by,
-          changedAt: sh.changed_at,
-          changedByUser: sh.changed_by_user
-        }))
-      }))
-
-      return {
-        warranties: mappedWarranties,
-        total: count || 0,
-        hasMore: (count || 0) > offset + limit
-      }
-    } catch (error) {
-      // Error silencioso en producción
-      throw error
-    }
+        .order('id', { ascending: true })
+      query =
+        !storeId || storeId === MAIN_STORE_ID
+          ? query.or(`store_id.is.null,store_id.eq.${MAIN_STORE_ID}`)
+          : query.eq('store_id', storeId)
+      if (productId) query = query.eq('product_received_id', productId)
+      return query.range(from, to)
+    })
+    return rows.map((row) => ({
+      id: row.id,
+      originalSaleId: null,
+      clientId: row.client_id ?? null,
+      clientName: row.client_name ?? 'Cliente sin factura',
+      productReceivedId: row.product_received_id,
+      productReceivedName: row.product_received_name,
+      productDeliveredId: row.product_delivered_id ?? undefined,
+      productDeliveredName: row.product_delivered_name ?? undefined,
+      reason: row.reason,
+      status: row.status,
+      notes: row.notes ?? undefined,
+      createdAt: row.created_at,
+      updatedAt: row.updated_at,
+      quantityReceived: row.quantity_received ?? 1,
+      quantityDelivered: row.quantity_delivered ?? 1,
+      createdByName: row.created_by_user?.name,
+      productReceived: row.product_received ?? undefined,
+      productDelivered: row.product_delivered ?? undefined,
+    }))
   }
 
   // Método optimizado para dashboard con filtrado por fecha
@@ -361,6 +244,9 @@ export class WarrantyService {
             reference,
             price
           ),
+          created_by_user:users!created_by (
+            name
+          ),
           warranty_products (
             id,
             product_id,
@@ -401,7 +287,7 @@ export class WarrantyService {
         query = query.eq('store_id', storeId)
       }
 
-      const { data, error } = await query.single()
+      const { data, error } = await query.maybeSingle()
 
       if (error) {
         throw error
@@ -428,6 +314,7 @@ export class WarrantyService {
         updatedAt: data.updated_at,
         completedAt: data.completed_at,
         createdBy: data.created_by,
+        createdByName: data.created_by_user?.name,
         quantityReceived: data.quantity_received ?? 1,
         quantityDelivered: data.quantity_delivered ?? 1,
         originalSale: data.original_sale,
@@ -893,57 +780,6 @@ export class WarrantyService {
         client: warranty.client,
         productReceived: warranty.product_received
       }))
-    } catch (error) {
-      // Error silencioso en producción
-      throw error
-    }
-  }
-
-  // Obtener estadísticas de garantías
-  static async getWarrantyStats(): Promise<{
-    total: number
-    pending: number
-    inProgress: number
-    completed: number
-    rejected: number
-    discarded: number
-  }> {
-    try {
-      const user = getCurrentUser()
-      const storeId = getCurrentUserStoreId()
-      const MAIN_STORE_ID = '00000000-0000-0000-0000-000000000001'
-
-      let query = supabase
-        .from('warranties')
-        .select('status')
-
-      // Filtrar por store_id:
-      // - Si storeId es null o MAIN_STORE_ID, solo mostrar garantías de la tienda principal (store_id = MAIN_STORE_ID o null)
-      // - Si storeId es una microtienda, solo mostrar garantías de esa microtienda
-      if (!storeId || storeId === MAIN_STORE_ID) {
-        // Tienda principal: solo garantías de la tienda principal (store_id = MAIN_STORE_ID o null)
-        query = query.or(`store_id.is.null,store_id.eq.${MAIN_STORE_ID}`)
-      } else {
-        // Microtienda: solo garantías de esa microtienda
-        query = query.eq('store_id', storeId)
-      }
-
-      const { data, error } = await query
-
-      if (error) {
-        throw error
-      }
-
-      const stats = {
-        total: data.length,
-        pending: data.filter(w => w.status === 'pending').length,
-        inProgress: data.filter(w => w.status === 'in_progress').length,
-        completed: data.filter(w => w.status === 'completed').length,
-        rejected: data.filter(w => w.status === 'rejected').length,
-        discarded: data.filter(w => w.status === 'discarded').length
-      }
-
-      return stats
     } catch (error) {
       // Error silencioso en producción
       throw error

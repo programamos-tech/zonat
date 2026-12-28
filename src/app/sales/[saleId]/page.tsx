@@ -1,10 +1,11 @@
 'use client'
 
 import { useEffect, useState, useCallback } from 'react'
-import { useParams, useRouter, useSearchParams } from 'next/navigation'
+import { useParams, useSearchParams } from 'next/navigation'
 import { RoleProtectedRoute } from '@/components/auth/role-protected-route'
 import { SaleDetailPageView } from '@/components/sales/sale-detail-page-view'
 import { useSales } from '@/contexts/sales-context'
+import { useGoBack } from '@/hooks/use-go-back'
 import { Sale } from '@/types'
 import { SalesService } from '@/lib/sales-service'
 import { printSaleTicket } from '@/lib/sales-print-ticket'
@@ -17,10 +18,9 @@ function safeReturnPath(from: string | null | undefined, fallback = '/sales'): s
 
 export default function SaleDetailPage() {
   const params = useParams()
-  const router = useRouter()
   const searchParams = useSearchParams()
   const saleId = params.saleId as string
-  const returnTo = safeReturnPath(searchParams.get('from'))
+  const goBack = useGoBack(safeReturnPath(searchParams.get('from')))
 
   const { cancelSale, refreshSales } = useSales()
 
@@ -84,10 +84,10 @@ export default function SaleDetailPage() {
             <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">No existe o no tienes acceso.</p>
             <button
               type="button"
-              onClick={() => router.push(returnTo)}
+              onClick={goBack}
               className="mt-6 inline-flex h-12 items-center justify-center rounded-xl bg-zinc-900 px-6 text-base font-semibold text-white transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
             >
-              Volver al listado
+              Volver
             </button>
           </div>
         </div>
@@ -99,7 +99,7 @@ export default function SaleDetailPage() {
     <RoleProtectedRoute module="sales" requiredAction="view">
       <SaleDetailPageView
         sale={sale}
-        onBack={() => router.push(returnTo)}
+        onBack={goBack}
         onPrint={handlePrint}
         onCancel={handleCancelSale}
       />

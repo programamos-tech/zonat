@@ -101,7 +101,7 @@ export function storeFilter(scope: ReportScope): string {
 }
 
 /** Las filas antiguas sin tienda son de la principal. */
-const storeOf = (row: { store_id: string | null }) => row.store_id || MAIN_STORE_ID
+export const storeOf = (row: { store_id: string | null }) => row.store_id || MAIN_STORE_ID
 
 /** Parte el rango en tramos cortos para pedirlos al mismo tiempo, sin días futuros. */
 function splitRange({ start, end }: ReportRange): ReportRange[] {
@@ -145,6 +145,12 @@ export const fetchReportSales = (scope: ReportScope, range: ReportRange, isCurre
     'id, total, status, payment_method, created_at, store_id, client_id, sale_payments(payment_type, amount)',
     isCurrent
   )
+
+export type SoldSale = Pick<ReportSale, 'id' | 'total' | 'status' | 'created_at' | 'store_id' | 'client_id'>
+
+/** Solo lo necesario para sumar lo vendido, sin los pagos. */
+export const fetchSoldSales = (scope: ReportScope, range: ReportRange, isCurrent: () => boolean = () => true) =>
+  fetchSales<SoldSale>(scope, range, 'id, total, status, created_at, store_id, client_id', isCurrent)
 
 const fetchSalesWithItems = (scope: ReportScope, range: ReportRange, isCurrent: () => boolean) =>
   fetchSales<ReportSaleWithItems>(
@@ -287,7 +293,7 @@ export async function fetchStoreClientIds(): Promise<Set<string>> {
 }
 
 /** Lo que una tienda propia le vendió a otra: al sumar todas, esa mercancía cuenta dos veces. */
-export const soldBetweenStores = (sales: ReportSale[], storeClientIds: Set<string>): number =>
+export const soldBetweenStores = (sales: SoldSale[], storeClientIds: Set<string>): number =>
   sales
     .filter((sale) => isActive(sale) && sale.client_id && storeClientIds.has(sale.client_id))
     .reduce((sum, sale) => sum + (Number(sale.total) || 0), 0)
@@ -363,6 +369,33 @@ async function fetchCosts(productIds: string[], storeIds: string[]) {
     Math.max(0, own.get(`${storeId}|${productId}`) || base.get(productId || '') || 0)
 }
 
+/** Unidades y dinero de cada producto en estas ventas. */
+function tallyProducts(sales: ReportSaleWithItems[]): TopProduct[] {
+  const products = new Map<string, TopProduct>()
+  for (const sale of sales) {
+    for (const item of sale.sale_items || []) {
+      const id = item.product_id || item.product_name
+      const product = products.get(id) || { id, name: item.product_name, quantity: 0, revenue: 0 }
+      product.quantity += Number(item.quantity) || 0
+      product.revenue += itemRevenue(item)
+      products.set(id, product)
+    }
+  }
+  return Array.from(products.values())
+}
+
+/** Los productos que más dinero venden. */
+export async function fetchTopByRevenue(
+  scope: ReportScope,
+  range: ReportRange,
+  isCurrent: () => boolean
+): Promise<TopProduct[]> {
+  const sales = await fetchSalesWithItems(scope, range, isCurrent)
+  return tallyProducts(sales.filter(isActive))
+    .sort((a, b) => b.revenue - a.revenue || b.quantity - a.quantity)
+    .slice(0, 5)
+}
+
 export type Profit = { sales: number; abonos: number }
 
 /** Productos más vendidos y, si se pide, ganancia bruta de cada tienda (ventas cobradas + abonos). */
@@ -383,17 +416,7 @@ export async function fetchProductReport(
   ])
   const active = sales.filter(isActive)
 
-  const products = new Map<string, TopProduct>()
-  for (const sale of active) {
-    for (const item of sale.sale_items || []) {
-      const id = item.product_id || item.product_name
-      const product = products.get(id) || { id, name: item.product_name, quantity: 0, revenue: 0 }
-      product.quantity += Number(item.quantity) || 0
-      product.revenue += itemRevenue(item)
-      products.set(id, product)
-    }
-  }
-  const topProducts = Array.from(products.values())
+  const topProducts = tallyProducts(active)
     .sort((a, b) => b.quantity - a.quantity || b.revenue - a.revenue)
     .slice(0, 5)
 

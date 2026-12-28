@@ -1,155 +1,169 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useParams } from 'next/navigation'
-import Link from 'next/link'
-import { ArrowLeft, FileText, Pencil } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import { RoleProtectedRoute } from '@/components/auth/role-protected-route'
+import { Button } from '@/components/ui/button'
+import { UserAvatar } from '@/components/ui/user-avatar'
+import { PayableEmpty, PayableLoading } from '@/components/supplier-invoices/payable-ui'
+import { PayableStatusBadge } from '@/components/supplier-invoices/payable-status-badge'
 import { SupplierInvoiceDetailView } from '@/components/supplier-invoices/supplier-invoice-detail-view'
 import { SupplierInvoiceHeaderActions } from '@/components/supplier-invoices/supplier-invoice-header-actions'
 import { SupplierInvoiceModal } from '@/components/supplier-invoices/supplier-invoice-modal'
 import { SupplierPaymentModal } from '@/components/supplier-invoices/supplier-payment-modal'
 import { SupplierEditModal } from '@/components/supplier-invoices/supplier-edit-modal'
-import { SupplierInvoice } from '@/types'
-import { SupplierInvoicesService } from '@/lib/supplier-invoices-service'
+import { useAuth } from '@/contexts/auth-context'
+import { useGoBack } from '@/hooks/use-go-back'
 import { usePermissions } from '@/hooks/usePermissions'
-import { cn } from '@/lib/utils'
+import { cardShell } from '@/lib/card-shell'
+import { NO_SUPPLIER, invoicePending, invoiceStatus, supplierPath } from '@/lib/supplier-payables'
+import { SupplierInvoicesService } from '@/lib/supplier-invoices-service'
+import type { SupplierInvoice, SupplierPaymentRecord } from '@/types'
 
 export default function SupplierInvoiceDetailPage() {
   const params = useParams()
-  const invoiceId = typeof params?.invoiceId === 'string' ? params.invoiceId : ''
-  const shortId = invoiceId ? invoiceId.slice(-6) : ''
-
+  const invoiceId = String(params?.invoiceId ?? '')
+  const { user } = useAuth()
   const { canCreate, canEdit, canCancel } = usePermissions()
-  const [invoice, setInvoice] = useState<SupplierInvoice | null>(null)
-  const [loading, setLoading] = useState(true)
+
+  /** undefined = cargando, null = no existe o no es de esta tienda. */
+  const [invoice, setInvoice] = useState<SupplierInvoice | null | undefined>(undefined)
+  const [payments, setPayments] = useState<SupplierPaymentRecord[] | null | undefined>(undefined)
+  const [loadFailed, setLoadFailed] = useState(false)
   const [invoiceModalOpen, setInvoiceModalOpen] = useState(false)
   const [paymentModalOpen, setPaymentModalOpen] = useState(false)
   const [supplierEditOpen, setSupplierEditOpen] = useState(false)
+  const lastLoad = useRef(0)
+
+  const goBack = useGoBack(invoice ? supplierPath(invoice.supplierId) : '/purchases/invoices')
 
   const loadInvoice = useCallback(async () => {
-    if (!invoiceId) {
-      setInvoice(null)
-      setLoading(false)
-      return
-    }
-    setLoading(true)
+    const request = ++lastLoad.current
+    // La factura y sus abonos se piden a la vez
+    const history = SupplierInvoicesService.getPaymentHistory(invoiceId).catch(() => null)
     try {
       const data = await SupplierInvoicesService.getInvoiceById(invoiceId)
+      if (request !== lastLoad.current) return
       setInvoice(data)
-    } catch {
+      setLoadFailed(false)
+    } catch (error) {
+      if (request !== lastLoad.current) return
+      console.error('[Proveedores] No cargó la factura:', error)
       setInvoice(null)
-    } finally {
-      setLoading(false)
+      setLoadFailed(true)
     }
+    const list = await history
+    if (request === lastLoad.current) setPayments(list)
   }, [invoiceId])
 
+  const userId = user?.id
+  const storeId = user?.storeId
   useEffect(() => {
+    if (!userId) return
+    setInvoice(undefined)
+    setPayments(undefined)
     loadInvoice()
-  }, [loadInvoice])
+  }, [userId, storeId, loadInvoice])
 
-  const handleSaved = async () => {
-    await loadInvoice()
-    setInvoiceModalOpen(false)
-  }
+  const canPay = Boolean(invoice && canCreate('supplier_invoices') && invoicePending(invoice) > 0)
+
+  const backButton = (
+    <Button type="button" variant="outline" size="sm" className="h-11 flex-1 sm:flex-none" onClick={goBack}>
+      <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden />
+      Volver
+    </Button>
+  )
 
   return (
     <RoleProtectedRoute module="supplier_invoices" requiredAction="view">
-      <div className="min-h-screen pb-28 xl:pb-8 bg-white dark:bg-neutral-950">
-        <div>
-          <div className="flex w-full min-w-0 flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 md:py-6">
-            <div className="flex min-w-0 flex-1 items-center gap-2.5">
-              <FileText className="h-6 w-6 shrink-0 text-brand-gold" strokeWidth={1.5} />
-              <div className="min-w-0">
-                <h1 className="text-2xl font-semibold md:text-3xl truncate tracking-tight text-zinc-900 dark:text-zinc-50">
-                  ID de factura
-                  {shortId ? (
-                    <span className="ml-1.5 font-mono text-base font-normal text-zinc-500 dark:text-zinc-400">
-                      ·{shortId}
-                    </span>
-                  ) : null}
-                </h1>
-                <p className="truncate text-sm text-zinc-500 dark:text-zinc-400">
-                  {invoice?.invoiceNumber
-                    ? `Folio ${invoice.invoiceNumber}`
-                    : loading
-                      ? 'Cargando…'
-                      : 'Detalle del registro'}
-                </p>
-              </div>
-            </div>
-            <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
-              <SupplierInvoiceHeaderActions
-                invoice={invoice}
-                invoiceLoading={loading}
-                onRefresh={loadInvoice}
-                onOpenEdit={() => setInvoiceModalOpen(true)}
-                onOpenAddPayment={() => setPaymentModalOpen(true)}
-                canRecordPayment={canCreate('supplier_invoices')}
-                canEdit={canEdit('supplier_invoices')}
-                canCancel={canCancel('supplier_invoices')}
-              />
-              {invoice?.supplierId && canEdit('supplier_invoices') && (
-                <button
-                  type="button"
-                  onClick={() => setSupplierEditOpen(true)}
-                  className={cn(
-                    'inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3.5 text-base font-medium text-zinc-800 transition-colors',
-                    'hover:bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-950/40 dark:text-zinc-200 dark:hover:bg-zinc-900/70'
-                  )}
-                >
-                  <Pencil className="h-4 w-4" strokeWidth={1.5} />
-                  Proveedor
-                </button>
+      <div className="min-h-screen space-y-4 bg-white py-4 pb-28 dark:bg-neutral-950 md:space-y-6 md:py-6 xl:pb-8">
+        {!invoice ? (
+          <>
+            <div className="flex">{backButton}</div>
+            <section className={cardShell}>
+              {invoice === undefined ? (
+                <PayableLoading>Cargando factura…</PayableLoading>
+              ) : (
+                <PayableEmpty
+                  title={loadFailed ? 'No se pudo cargar la factura' : 'No se encontró esta factura'}
+                  hint={
+                    loadFailed
+                      ? 'Revisa la conexión y vuelve a abrir esta página.'
+                      : 'No existe o pertenece a otra tienda.'
+                  }
+                />
               )}
-              <Link
-                href={
-                  invoice?.supplierId
-                    ? `/purchases/invoices/supplier/${encodeURIComponent(invoice.supplierId)}`
-                    : invoice
-                      ? `/purchases/invoices/supplier/${encodeURIComponent('__sin_proveedor__')}`
-                      : '/purchases/invoices'
-                }
-                className={cn(
-                  'inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3.5 text-base font-medium text-zinc-800 transition-colors',
-                  'hover:bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-950/40 dark:text-zinc-200 dark:hover:bg-zinc-900/70'
-                )}
-              >
-                <ArrowLeft className="h-4 w-4" strokeWidth={1.5} />
-                Volver
-              </Link>
-            </div>
-          </div>
-        </div>
+            </section>
+          </>
+        ) : (
+          <>
+            <header className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+              <div className="flex min-w-0 items-center gap-4">
+                <UserAvatar
+                  name={invoice.supplierName || 'Sin proveedor'}
+                  seed={invoice.supplierId || NO_SUPPLIER}
+                  size="lg"
+                  className="shrink-0"
+                />
+                <div className="min-w-0">
+                  <h1 className="break-words text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 md:text-3xl">
+                    {invoice.supplierName || 'Sin proveedor'}
+                  </h1>
+                  <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-base text-zinc-500 dark:text-zinc-400">
+                    <span className="break-all">Factura {invoice.invoiceNumber}</span>
+                    <PayableStatusBadge status={invoiceStatus(invoice)} />
+                  </div>
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 lg:shrink-0">
+                {backButton}
+                <SupplierInvoiceHeaderActions
+                  invoice={invoice}
+                  onRefresh={loadInvoice}
+                  onOpenEdit={() => setInvoiceModalOpen(true)}
+                  onOpenAddPayment={() => setPaymentModalOpen(true)}
+                  canPay={canPay}
+                  canEdit={canEdit('supplier_invoices')}
+                  canCancel={canCancel('supplier_invoices')}
+                />
+              </div>
+            </header>
 
-        <div className="w-full min-w-0 pb-6">
-          <SupplierInvoiceDetailView
-            invoice={invoice}
-            invoiceLoading={loading}
-            canEdit={canEdit('supplier_invoices')}
-          />
-        </div>
+            <SupplierInvoiceDetailView
+              invoice={invoice}
+              payments={payments}
+              onPay={canPay ? () => setPaymentModalOpen(true) : undefined}
+              onEditSupplier={
+                invoice.supplierId && canEdit('supplier_invoices') ? () => setSupplierEditOpen(true) : undefined
+              }
+            />
 
-        <SupplierInvoiceModal
-          isOpen={invoiceModalOpen}
-          onClose={() => setInvoiceModalOpen(false)}
-          onSaved={handleSaved}
-          invoice={invoice}
-        />
+            <SupplierInvoiceModal
+              isOpen={invoiceModalOpen}
+              onClose={() => setInvoiceModalOpen(false)}
+              onSaved={async () => {
+                await loadInvoice()
+                setInvoiceModalOpen(false)
+              }}
+              invoice={invoice}
+            />
 
-        <SupplierPaymentModal
-          isOpen={paymentModalOpen}
-          onClose={() => setPaymentModalOpen(false)}
-          invoice={invoice}
-          onAddPayment={loadInvoice}
-        />
+            <SupplierPaymentModal
+              isOpen={paymentModalOpen}
+              onClose={() => setPaymentModalOpen(false)}
+              invoice={invoice}
+              onAddPayment={loadInvoice}
+            />
 
-        <SupplierEditModal
-          isOpen={supplierEditOpen}
-          onClose={() => setSupplierEditOpen(false)}
-          supplierId={invoice?.supplierId ?? null}
-          onSaved={loadInvoice}
-        />
+            <SupplierEditModal
+              isOpen={supplierEditOpen}
+              onClose={() => setSupplierEditOpen(false)}
+              supplierId={invoice.supplierId || null}
+              onSaved={loadInvoice}
+            />
+          </>
+        )}
       </div>
     </RoleProtectedRoute>
   )

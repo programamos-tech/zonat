@@ -188,7 +188,8 @@ export class AuthService {
 
       const { data: users, error } = await supabase
         .from('users')
-        .select('*')
+        // Sin la contraseña: la lista no la necesita
+        .select('id, name, email, role, permissions, is_active, store_id, last_login, created_at, updated_at')
         .order('created_at', { ascending: false })
 
       if (error) {
@@ -302,7 +303,7 @@ export class AuthService {
                             p.module === 'sales' ? 'Ventas' :
                             p.module === 'payments' ? 'Abonos' :
                             p.module === 'roles' ? 'Roles' :
-                            p.module === 'logs' ? 'Logs' :
+                            p.module === 'logs' ? 'Historial' :
                             p.module
           
           const actionsText = p.actions.map((action: string) => {
@@ -330,6 +331,9 @@ export class AuthService {
         description = `${actionType}: ${currentUser?.name || 'Usuario Desconocido'}`
       }
 
+      const loggedChanges = { ...updates }
+      delete loggedChanges.password
+
       await this.logActivity(
         currentUserId || '00000000-0000-0000-0000-000000000001', // Usuario actual o Diego Admin
         actionType,
@@ -337,7 +341,7 @@ export class AuthService {
         {
           userId: id,
           userName: currentUser?.name || 'Usuario Desconocido',
-          changes: updates,
+          changes: loggedChanges,
           description: description,
           updatedBy: currentUserId ? 'Usuario Actual' : 'Diego Admin'
         }

@@ -1,20 +1,19 @@
 'use client'
 
-import { useState, useEffect, useMemo } from 'react'
-import { useSearchParams } from 'next/navigation'
+import { useMemo } from 'react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import {
   AlertTriangle,
   Calendar,
-  ChevronLeft,
-  ChevronRight,
   CreditCard,
   Eye,
   Plus,
   RefreshCcw,
   Search,
 } from 'lucide-react'
+import { ListPagination } from '@/components/ui/list-pagination'
+import { useListParams, useSearchParam } from '@/hooks/use-list-params'
 import { StoreBadge } from '@/components/ui/store-badge'
 import { UserAvatar } from '@/components/ui/user-avatar'
 import { CreditStatusBadge } from '@/components/credits/credit-status-badge'
@@ -88,19 +87,13 @@ export function CreditTable({
   onRefresh,
   todayPaymentsTotal
 }: CreditTableProps) {
-  const searchParams = useSearchParams()
-  const [searchTerm, setSearchTerm] = useState('')
-  const [filterStatus, setFilterStatus] = useState('all')
-  const [sort, setSort] = useState<SortOption>('recent')
-  const [currentPage, setCurrentPage] = useState(1)
+  const { searchParams, setParams, page, setPage } = useListParams()
+  const [searchTerm, setSearchTerm] = useSearchParam(searchParams, setParams)
+  const statusParam = searchParams.get('status')
+  const filterStatus = STATUS_FILTERS.find(([value]) => value === statusParam)?.[0] ?? 'all'
+  const sortParam = searchParams.get('sort')
+  const sort: SortOption = sortParam === 'debt' || sortParam === 'due' ? sortParam : 'recent'
   const itemsPerPage = 20
-
-  useEffect(() => {
-    const status = searchParams.get('status')
-    if (status && STATUS_FILTERS.some(([value]) => value === status)) {
-      setFilterStatus(status)
-    }
-  }, [searchParams])
 
   const totalDebt = useMemo(() => credits.reduce((sum, c) => sum + c.pendingAmount, 0), [credits])
   const totalOverdue = useMemo(() => credits.reduce((sum, c) => sum + c.overdueAmount, 0), [credits])
@@ -119,14 +112,10 @@ export function CreditTable({
   /** Mientras carga (o si falló) no se muestran ceros que parezcan reales. */
   const ready = credits.length > 0 || (!isLoading && !loadFailed)
 
-  const totalPages = Math.ceil(filteredCredits.length / itemsPerPage)
+  const totalPages = Math.max(1, Math.ceil(filteredCredits.length / itemsPerPage))
+  const currentPage = Math.min(page, totalPages)
   const startIndex = (currentPage - 1) * itemsPerPage
   const paginatedCredits = filteredCredits.slice(startIndex, startIndex + itemsPerPage)
-
-  const goToPage = (page: number) => {
-    setCurrentPage(page)
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
 
   return (
     <div className="space-y-4 md:space-y-6">
@@ -189,10 +178,7 @@ export function CreditTable({
             <button
               key={value}
               type="button"
-              onClick={() => {
-                setFilterStatus(value)
-                setCurrentPage(1)
-              }}
+              onClick={() => setParams({ status: value === 'all' ? null : value, page: null })}
               aria-pressed={filterStatus === value}
               className={cn(
                 'h-10 rounded-full px-4 text-base font-medium transition-colors',
@@ -211,19 +197,13 @@ export function CreditTable({
             type="text"
             placeholder="Buscar por cliente o factura"
             value={searchTerm}
-            onChange={e => {
-              setSearchTerm(e.target.value)
-              setCurrentPage(1)
-            }}
+            onChange={e => setSearchTerm(e.target.value)}
             className="h-11 w-full pl-10 pr-3 placeholder:text-zinc-500 rounded-xl border border-zinc-300 bg-white text-base text-zinc-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:border-zinc-700 dark:bg-zinc-900/60 dark:text-zinc-100"
           />
         </div>
         <select
           value={sort}
-          onChange={e => {
-            setSort(e.target.value as SortOption)
-            setCurrentPage(1)
-          }}
+          onChange={e => setParams({ sort: e.target.value === 'recent' ? null : e.target.value, page: null })}
           aria-label="Ordenar créditos"
           className="h-11 w-full rounded-xl border border-zinc-300 bg-white px-3 text-base text-zinc-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:border-zinc-700 dark:bg-zinc-900/60 dark:text-zinc-100 lg:w-auto"
         >
@@ -370,31 +350,7 @@ export function CreditTable({
                 </div>
               </div>
 
-              {totalPages > 1 && (
-                <div className="flex flex-wrap items-center justify-center gap-3 border-t border-zinc-100 px-3 py-4 dark:border-zinc-800">
-                  <button
-                    type="button"
-                    onClick={() => goToPage(currentPage - 1)}
-                    disabled={currentPage === 1}
-                    className="flex h-8 w-8 items-center justify-center rounded-md text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-800 disabled:cursor-not-allowed disabled:opacity-40 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
-                    aria-label="Página anterior"
-                  >
-                    <ChevronLeft className="h-4 w-4" />
-                  </button>
-                  <span className="min-w-[10rem] text-center text-sm tabular-nums text-zinc-600 dark:text-zinc-400">
-                    Página {currentPage} de {totalPages}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => goToPage(currentPage + 1)}
-                    disabled={currentPage === totalPages}
-                    className="flex h-8 w-8 items-center justify-center rounded-md text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-800 disabled:cursor-not-allowed disabled:opacity-40 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
-                    aria-label="Página siguiente"
-                  >
-                    <ChevronRight className="h-4 w-4" />
-                  </button>
-                </div>
-              )}
+              <ListPagination page={currentPage} pageSize={itemsPerPage} total={filteredCredits.length} onPageChange={setPage} />
             </>
           )}
         </CardContent>

@@ -7,26 +7,23 @@ import { Plus, Pencil, Ban, AlertTriangle, X } from 'lucide-react'
 import { SupplierInvoice } from '@/types'
 import { SupplierInvoicesService } from '@/lib/supplier-invoices-service'
 import { toast } from 'sonner'
-import { cn } from '@/lib/utils'
 
 interface SupplierInvoiceHeaderActionsProps {
-  invoice: SupplierInvoice | null
-  invoiceLoading: boolean
+  invoice: SupplierInvoice
   onRefresh: () => void | Promise<void>
   onOpenEdit: () => void
   onOpenAddPayment: () => void
-  canRecordPayment: boolean
+  canPay: boolean
   canEdit: boolean
   canCancel: boolean
 }
 
 export function SupplierInvoiceHeaderActions({
   invoice,
-  invoiceLoading,
   onRefresh,
   onOpenEdit,
   onOpenAddPayment,
-  canRecordPayment,
+  canPay,
   canEdit,
   canCancel,
 }: SupplierInvoiceHeaderActionsProps) {
@@ -34,13 +31,6 @@ export function SupplierInvoiceHeaderActions({
   const [cancelReason, setCancelReason] = useState('')
   const [cancelling, setCancelling] = useState(false)
 
-  if (invoiceLoading || !invoice) {
-    return null
-  }
-
-  const pending = Math.max(0, invoice.totalAmount - invoice.paidAmount)
-  const canPay =
-    canRecordPayment && invoice.status !== 'cancelled' && invoice.status !== 'paid' && pending > 0
   const canEditInvoice = canEdit && invoice.status !== 'cancelled' && invoice.status !== 'paid'
   const canCancelInvoice = canCancel && invoice.status !== 'cancelled'
 
@@ -81,33 +71,29 @@ export function SupplierInvoiceHeaderActions({
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-end gap-2">
-        {canPay && (
-          <Button size="sm" onClick={onOpenAddPayment}>
-            <Plus className="h-4 w-4" strokeWidth={2} />
-            Registrar abono
-          </Button>
-        )}
-        {canEditInvoice && (
-          <Button size="sm" variant="outline" onClick={onOpenEdit}>
-            <Pencil className="h-4 w-4" strokeWidth={1.5} />
-            Editar
-          </Button>
-        )}
-        {canCancelInvoice && (
-          <Button
-            size="sm"
-            variant="outline"
-            className={cn(
-              'border-red-500/40 text-red-700 hover:bg-red-500/[0.08] dark:border-red-500/35 dark:bg-transparent dark:text-red-400 dark:hover:bg-red-950/50'
-            )}
-            onClick={openCancelModal}
-          >
-            <Ban className="h-4 w-4" strokeWidth={1.5} />
-            Anular factura
-          </Button>
-        )}
-      </div>
+      {canCancelInvoice && (
+        <Button
+          size="sm"
+          variant="outline"
+          className="h-11 flex-1 text-red-700 hover:text-red-700 dark:text-red-400 dark:hover:text-red-400 sm:flex-none"
+          onClick={openCancelModal}
+        >
+          <Ban className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden />
+          Anular
+        </Button>
+      )}
+      {canEditInvoice && (
+        <Button size="sm" variant="outline" className="h-11 flex-1 sm:flex-none" onClick={onOpenEdit}>
+          <Pencil className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden />
+          Editar
+        </Button>
+      )}
+      {canPay && (
+        <Button size="sm" className="h-11 w-full sm:w-auto" onClick={onOpenAddPayment}>
+          <Plus className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden />
+          Registrar abono
+        </Button>
+      )}
 
       {cancelModalOpen && (
         <div

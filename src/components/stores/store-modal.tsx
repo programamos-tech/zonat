@@ -95,11 +95,12 @@ export function StoreModal({ isOpen, onClose, onSave, store }: StoreModalProps) 
     const storeData: Omit<Store, 'id' | 'createdAt' | 'updatedAt' | 'isActive' | 'deletedAt'> = {
       name: formData.name.trim(),
       invoicePrefix: prefix,
-      nit: formData.nit.trim() || undefined,
-      logo: formData.logo.trim() || undefined,
-      address: formData.address.trim() || undefined,
-      city: formData.city.trim() || undefined,
-      phone: formData.phone.trim() || undefined
+      // Vacío y no undefined: así se puede borrar un dato que ya estaba guardado
+      nit: formData.nit.trim(),
+      logo: formData.logo.trim(),
+      address: formData.address.trim(),
+      city: formData.city.trim(),
+      phone: formData.phone.trim()
     }
     onSave(storeData)
   }

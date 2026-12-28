@@ -1,3 +1,5 @@
+import { Suspense } from 'react'
+import { VisitTracker } from '@/components/layout/visit-tracker'
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Fira_Code } from "next/font/google";
 import "./globals.css";
@@ -8,7 +10,6 @@ import { ClientsProvider } from "@/contexts/clients-context";
 import { ProductsProvider } from "@/contexts/products-context";
 import { CategoriesProvider } from "@/contexts/categories-context";
 import { SalesProvider } from "@/contexts/sales-context";
-import { WarrantyProvider } from "@/contexts/warranty-context";
 import { ProtectedRoute } from "@/components/auth/protected-route";
 import { ConditionalLayout } from "@/components/layout/conditional-layout";
 import { GlobalLoading } from "@/components/ui/global-loading";
@@ -71,14 +72,15 @@ export default function RootLayout({
               <ProductsProvider>
                 <CategoriesProvider>
                   <SalesProvider>
-                    <WarrantyProvider>
-                      <GlobalLoading />
-                      <ConditionalLayout>
-                        {children}
-                      </ConditionalLayout>
-                      <MobileNavWrapper />
-                      <ToasterWrapper />
-                    </WarrantyProvider>
+                    <Suspense fallback={null}>
+                      <VisitTracker />
+                    </Suspense>
+                    <GlobalLoading />
+                    <ConditionalLayout>
+                      {children}
+                    </ConditionalLayout>
+                    <MobileNavWrapper />
+                    <ToasterWrapper />
                   </SalesProvider>
                 </CategoriesProvider>
               </ProductsProvider>
