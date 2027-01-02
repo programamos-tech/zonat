@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { LoginThemeToggle } from '@/components/auth/login-theme-toggle'
+import { BereaSignature } from '@/components/ui/berea-signature'
 import { cn } from '@/lib/utils'
 
 /** Base de las pantallas sin menú: inicio de sesión y selección de tienda. */
@@ -32,13 +33,8 @@ export function AuthShell({
         {children}
       </main>
 
-      <footer className="flex shrink-0 items-center justify-center gap-3 pb-6 text-xs text-zinc-500">
-        <span>Powered by</span>
-        <span className="flex flex-col items-center gap-1">
-          {/* El logo es blanco: en modo claro se invierte */}
-          <img src="/berea.png" alt="Berea" width={320} height={70} className="h-4 w-auto opacity-70 invert dark:invert-0" />
-          <span className="whitespace-nowrap text-[6px] uppercase leading-none">Sistemas comerciales</span>
-        </span>
+      <footer className="flex shrink-0 justify-center pb-6">
+        <BereaSignature className="text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100" />
       </footer>
     </div>
   )
